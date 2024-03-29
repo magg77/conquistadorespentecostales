@@ -39,7 +39,7 @@ android {
         }
 
         getByName("debug") {
-            applicationIdSuffix = ".Login_Sunil"
+            applicationIdSuffix = ".Debug"
             isDebuggable = true
             manifestPlaceholders["cleartextTrafficPermitted"] = true
             resValue("string", "nameApp", "Fruver App[DEBUG]")
@@ -97,7 +97,9 @@ dependencies {
 
     //hilt
         implementation("com.google.dagger:hilt-android:${rootProject.extra["hilt_version"]}")
-        kapt("com.google.dagger:hilt-android-compiler:${rootProject.extra["hilt_version"]}")
+    implementation(platform("androidx.compose:compose-bom:2023.08.00"))
+    androidTestImplementation(platform("androidx.compose:compose-bom:2023.08.00"))
+    kapt("com.google.dagger:hilt-android-compiler:${rootProject.extra["hilt_version"]}")
         annotationProcessor("com.google.dagger:hilt-compiler:${rootProject.extra["hilt_version"]}")
         //kapt "com.google.dagger:hilt-compiler:$rootProject.hilt_version"
         ksp("com.google.dagger:hilt-compiler:${rootProject.extra["hilt_version"]}")

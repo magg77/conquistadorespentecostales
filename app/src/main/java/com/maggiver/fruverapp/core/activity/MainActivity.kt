@@ -1,4 +1,4 @@
-package com.maggiver.fruverapp
+package com.maggiver.fruverapp.core.activity
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
