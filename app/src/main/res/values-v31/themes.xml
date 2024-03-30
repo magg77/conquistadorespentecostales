@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!--SplashScreen Api android >11-->
+    <style name="SplashScreenTheme" parent="Theme.SplashScreen.IconBackground">
+
+        <!--Color de fondo de la pantalla de presentación. El valor predeterminado es el del tema ?attr/colorBackground-->
+        <item name="windowSplashScreenBackground">#F3F0F0</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/group_7073</item>
+        <item name="windowSplashScreenIconBackgroundColor">#FFFFFF</item>
+        <item name="windowSplashScreenAnimationDuration">10</item>
+        <item name="postSplashScreenTheme">@style/Theme.FruverApp</item>
+        <!--<item name="android:windowSplashScreenBrandingImage">@drawable/splash_11_4x</item>-->
+
+    </style>
+
+</resources>
