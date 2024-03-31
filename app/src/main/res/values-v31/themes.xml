@@ -6,7 +6,7 @@
 
         <!--Color de fondo de la pantalla de presentación. El valor predeterminado es el del tema ?attr/colorBackground-->
         <item name="windowSplashScreenBackground">#F3F0F0</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/group_7073</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_api_android_up_30_img</item>
         <item name="windowSplashScreenIconBackgroundColor">#FFFFFF</item>
         <item name="windowSplashScreenAnimationDuration">10</item>
         <item name="postSplashScreenTheme">@style/Theme.FruverApp</item>
