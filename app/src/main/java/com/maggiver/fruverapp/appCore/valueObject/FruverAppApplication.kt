@@ -1,11 +1,13 @@
-package com.maggiver.fruverapp.core.kotlinExtension
+package com.maggiver.fruverapp.appCore.valueObject
+
+import android.app.Application
 
 
 /**
  * Created by
  * @AUTHOR: Daniel Maggiver Acevedo
  * @NICK_NAME: mackgaru
- * @DATE: 27,agosto,2023
+ * @DATE: 03,noviembre,2023
  * @COMPAN: Juice
  * @EMAIL: dmacevedo00@misena.edu.co
  *
@@ -22,5 +24,7 @@ package com.maggiver.fruverapp.core.kotlinExtension
  * @Derecho_de_transformacion_distribucion_y_reproduccion_de_la_obra: facultad que tiene el titular o autor de un software de realizar cambios totales o parciales al código de su obra; ponerla a disposición del público o autorizar su difusión.
  */
 
-class ViewExtension {
-}
+
+
+//@HiltAndroidApp
+class FruverAppApplication : Application()

@@ -1,9 +1,4 @@
-package com.maggiver.fruverapp.core.kotlinExtension
-
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import java.util.TimeZone
+package com.maggiver.fruverapp.appCore.kotlinExtension
 
 
 /**
@@ -27,14 +22,5 @@ import java.util.TimeZone
  * @Derecho_de_transformacion_distribucion_y_reproduccion_de_la_obra: facultad que tiene el titular o autor de un software de realizar cambios totales o parciales al código de su obra; ponerla a disposición del público o autorizar su difusión.
  */
 
-fun String.toDate(): Date? {
-    var formatter = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZZZ", Locale.getDefault())
-    formatter.timeZone = TimeZone.getTimeZone("UTC")
-    var date = formatter.parse(this)
-    if (date != null) {
-        formatter = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Constant.DEFAULT_LOCALE)
-        formatter.timeZone = TimeZone.getTimeZone("UTC")
-        date = formatter.parse(this)
-    }
-    return date
+class TextViewExtension {
 }

@@ -1,4 +1,4 @@
-package com.maggiver.fruverapp.core.kotlinExtension
+package com.maggiver.fruverapp.appCore.kotlinExtension
 
 
 /**

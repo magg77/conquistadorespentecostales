@@ -1,11 +1,11 @@
-package com.maggiver.fruverapp.core.valueObject
+package com.maggiver.fruverapp.auth.ui
 
 
 /**
  * Created by
  * @AUTHOR: Daniel Maggiver Acevedo
  * @NICK_NAME: mackgaru
- * @DATE: 03,noviembre,2023
+ * @DATE: 06,abril,2024
  * @COMPAN: Juice
  * @EMAIL: dmacevedo00@misena.edu.co
  *
@@ -22,8 +22,5 @@ package com.maggiver.fruverapp.core.valueObject
  * @Derecho_de_transformacion_distribucion_y_reproduccion_de_la_obra: facultad que tiene el titular o autor de un software de realizar cambios totales o parciales al código de su obra; ponerla a disposición del público o autorizar su difusión.
  */
 
-/*@Database(entities = [NoteEntity::class], version = 2, exportSchema = true)
-@TypeConverters(DateConverters::class)
-abstract class AppDatabaseRoom : RoomDatabase() {
-    abstract fun noteDato() : LocalServiceInterfaceNote_Dao
-}*/
+class RegisterScreen {
+}

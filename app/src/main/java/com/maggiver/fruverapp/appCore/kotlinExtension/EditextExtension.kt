@@ -1,6 +1,4 @@
-package com.maggiver.fruverapp.core.kotlinExtension
-
-import java.util.Locale
+package com.maggiver.fruverapp.appCore.kotlinExtension
 
 
 /**
@@ -24,9 +22,5 @@ import java.util.Locale
  * @Derecho_de_transformacion_distribucion_y_reproduccion_de_la_obra: facultad que tiene el titular o autor de un software de realizar cambios totales o parciales al código de su obra; ponerla a disposición del público o autorizar su difusión.
  */
 
-object Constant {
-
-    // Cómo ORGANIZAR un Proyecto REAL : ROADMAP
-    val DEFAULT_LOCALE: Locale = Locale.ENGLISH
-
+class EditextExtension {
 }

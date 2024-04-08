@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "791662252412",
+    "project_id": "fruverapp-1a5c9",
+    "storage_bucket": "fruverapp-1a5c9.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:791662252412:android:222ba83306e5ad7408d4f9",
+        "android_client_info": {
+          "package_name": "com.maggiver.fruverapp.Debug"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCe692f3L8s1Dqy3jXGN4sW5zVSvAditS8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
