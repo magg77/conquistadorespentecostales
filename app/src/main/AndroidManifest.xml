@@ -22,7 +22,8 @@
             android:name=".appCore.activity.AuthActivity"
             android:exported="true"
             android:label="@string/title_activity_auth"
-            android:theme="@style/SplashScreenTheme" >
+            android:theme="@style/SplashScreenTheme"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 

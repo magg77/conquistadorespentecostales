@@ -78,6 +78,6 @@ val md_theme_dark_outlineVariant = Color(0xFF53433E)
 val md_theme_dark_scrim = Color(0xFF000000)
 
 
-object LightColors {
+object LightColorsCuston {
     val background = Color(0xFFfffbff)
 }

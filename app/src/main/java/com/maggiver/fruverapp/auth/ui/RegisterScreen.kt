@@ -1,5 +1,8 @@
 package com.maggiver.fruverapp.auth.ui
 
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+
 
 /**
  * Created by
@@ -22,5 +25,11 @@ package com.maggiver.fruverapp.auth.ui
  * @Derecho_de_transformacion_distribucion_y_reproduccion_de_la_obra: facultad que tiene el titular o autor de un software de realizar cambios totales o parciales al código de su obra; ponerla a disposición del público o autorizar su difusión.
  */
 
-class RegisterScreen {
+@Composable
+fun RegisterScreen(
+    navigateToMain: () -> Unit,
+    navigateToLogin: () -> Unit,
+    navigateToForgotePassword: () -> Unit
+) {
+    Text(text = "Register")
 }

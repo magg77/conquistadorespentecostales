@@ -1,4 +1,4 @@
-package com.maggiver.fruverapp.ui.theme
+package com.maggiver.fruverapp.appCore.theme
 
 import android.app.Activity
 import android.os.Build
@@ -14,6 +14,65 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import com.maggiver.fruverapp.ui.theme.Typography
+import com.maggiver.fruverapp.ui.theme.md_theme_dark_background
+import com.maggiver.fruverapp.ui.theme.md_theme_dark_error
+import com.maggiver.fruverapp.ui.theme.md_theme_dark_errorContainer
+import com.maggiver.fruverapp.ui.theme.md_theme_dark_inverseOnSurface
+import com.maggiver.fruverapp.ui.theme.md_theme_dark_inversePrimary
+import com.maggiver.fruverapp.ui.theme.md_theme_dark_inverseSurface
+import com.maggiver.fruverapp.ui.theme.md_theme_dark_onBackground
+import com.maggiver.fruverapp.ui.theme.md_theme_dark_onError
+import com.maggiver.fruverapp.ui.theme.md_theme_dark_onErrorContainer
+import com.maggiver.fruverapp.ui.theme.md_theme_dark_onPrimary
+import com.maggiver.fruverapp.ui.theme.md_theme_dark_onPrimaryContainer
+import com.maggiver.fruverapp.ui.theme.md_theme_dark_onSecondary
+import com.maggiver.fruverapp.ui.theme.md_theme_dark_onSecondaryContainer
+import com.maggiver.fruverapp.ui.theme.md_theme_dark_onSurface
+import com.maggiver.fruverapp.ui.theme.md_theme_dark_onSurfaceVariant
+import com.maggiver.fruverapp.ui.theme.md_theme_dark_onTertiary
+import com.maggiver.fruverapp.ui.theme.md_theme_dark_onTertiaryContainer
+import com.maggiver.fruverapp.ui.theme.md_theme_dark_outline
+import com.maggiver.fruverapp.ui.theme.md_theme_dark_outlineVariant
+import com.maggiver.fruverapp.ui.theme.md_theme_dark_primary
+import com.maggiver.fruverapp.ui.theme.md_theme_dark_primaryContainer
+import com.maggiver.fruverapp.ui.theme.md_theme_dark_scrim
+import com.maggiver.fruverapp.ui.theme.md_theme_dark_secondary
+import com.maggiver.fruverapp.ui.theme.md_theme_dark_secondaryContainer
+import com.maggiver.fruverapp.ui.theme.md_theme_dark_surface
+import com.maggiver.fruverapp.ui.theme.md_theme_dark_surfaceTint
+import com.maggiver.fruverapp.ui.theme.md_theme_dark_surfaceVariant
+import com.maggiver.fruverapp.ui.theme.md_theme_dark_tertiary
+import com.maggiver.fruverapp.ui.theme.md_theme_dark_tertiaryContainer
+import com.maggiver.fruverapp.ui.theme.md_theme_light_background
+import com.maggiver.fruverapp.ui.theme.md_theme_light_error
+import com.maggiver.fruverapp.ui.theme.md_theme_light_errorContainer
+import com.maggiver.fruverapp.ui.theme.md_theme_light_inverseOnSurface
+import com.maggiver.fruverapp.ui.theme.md_theme_light_inversePrimary
+import com.maggiver.fruverapp.ui.theme.md_theme_light_inverseSurface
+import com.maggiver.fruverapp.ui.theme.md_theme_light_onBackground
+import com.maggiver.fruverapp.ui.theme.md_theme_light_onError
+import com.maggiver.fruverapp.ui.theme.md_theme_light_onErrorContainer
+import com.maggiver.fruverapp.ui.theme.md_theme_light_onPrimary
+import com.maggiver.fruverapp.ui.theme.md_theme_light_onPrimaryContainer
+import com.maggiver.fruverapp.ui.theme.md_theme_light_onSecondary
+import com.maggiver.fruverapp.ui.theme.md_theme_light_onSecondaryContainer
+import com.maggiver.fruverapp.ui.theme.md_theme_light_onSurface
+import com.maggiver.fruverapp.ui.theme.md_theme_light_onSurfaceVariant
+import com.maggiver.fruverapp.ui.theme.md_theme_light_onTertiary
+import com.maggiver.fruverapp.ui.theme.md_theme_light_onTertiaryContainer
+import com.maggiver.fruverapp.ui.theme.md_theme_light_outline
+import com.maggiver.fruverapp.ui.theme.md_theme_light_outlineVariant
+import com.maggiver.fruverapp.ui.theme.md_theme_light_primary
+import com.maggiver.fruverapp.ui.theme.md_theme_light_primaryContainer
+import com.maggiver.fruverapp.ui.theme.md_theme_light_scrim
+import com.maggiver.fruverapp.ui.theme.md_theme_light_secondary
+import com.maggiver.fruverapp.ui.theme.md_theme_light_secondaryContainer
+import com.maggiver.fruverapp.ui.theme.md_theme_light_surface
+import com.maggiver.fruverapp.ui.theme.md_theme_light_surfaceTint
+import com.maggiver.fruverapp.ui.theme.md_theme_light_surfaceVariant
+import com.maggiver.fruverapp.ui.theme.md_theme_light_tertiary
+import com.maggiver.fruverapp.ui.theme.md_theme_light_tertiaryContainer
 
 private val LightColors = lightColorScheme(
     primary = md_theme_light_primary,
@@ -101,6 +160,7 @@ fun FruverAppTheme(
         SideEffect {
             val window = (view.context as Activity).window
             window.statusBarColor = colorScheme.primary.toArgb()
+            window.navigationBarColor = colorScheme.primary.toArgb()
             WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = darkTheme
         }
     }

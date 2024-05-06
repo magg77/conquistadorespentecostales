@@ -9,7 +9,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
-import com.maggiver.fruverapp.ui.theme.FruverAppTheme
+import com.maggiver.fruverapp.appCore.theme.FruverAppTheme
 
 class AuthActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
