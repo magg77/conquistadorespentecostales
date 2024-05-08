@@ -1,5 +1,6 @@
 package com.maggiver.fruverapp.appCore.di
 
+import com.maggiver.fruverapp.appCore.utils.NumberPhoneInputVisualTransformation
 import com.maggiver.fruverapp.auth.domain.UserCaseAuth
 import com.maggiver.fruverapp.auth.domain.UserCaseAuthContract
 import dagger.Binds
@@ -31,10 +32,11 @@ import dagger.hilt.android.components.ViewModelComponent
  
 @Module
 @InstallIn(ViewModelComponent::class)
-abstract class BindContractsModule {
+abstract class ModuleBindsContracts {
 
     @Binds
     abstract fun authUserCase(userCaseAuth: UserCaseAuth): UserCaseAuthContract
+
 
 }
 

@@ -53,8 +53,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.maggiver.fruverapp.R
-import com.maggiver.fruverapp.appCore.utils.NumberPhoneInputVisualTransformation
 import com.maggiver.fruverapp.auth.presentation.AuthViewModel
 
 
@@ -101,12 +101,13 @@ fun LoginScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
-            var data = authViewModel.getAuth().value
+            var auth = authViewModel.getAuth().value
+            val authViewM = hiltViewModel<AuthViewModel>()
 
             TitleLogin()
             ImageLogin()
             DescriptionLogin()
-            NumberLogin()
+            NumberLogin(authViewModel)
             PasswordLogin()
             RecoverKey()
             GoToLoginButton { navigateToMain() }
@@ -146,14 +147,14 @@ fun DescriptionLogin() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NumberLogin() {
+fun NumberLogin(authViewM: AuthViewModel) {
 
     var phoneNumber by remember { mutableStateOf("") }
     var isErrorNumber by remember { mutableStateOf(false) }
     var isFocusedNumber by remember { mutableStateOf(false) }
     val interactionSourceNumber = remember { MutableInteractionSource() }
-    val visualTransformationNumber: NumberPhoneInputVisualTransformation =
-        NumberPhoneInputVisualTransformation(true)
+    //val visualTransformationNumber: NumberPhoneInputVisualTransformation = umberPhoneInputVisualTransformation()
+    val visualTransformationNumber = authViewM.visualTransformationNumber
 
     Spacer(modifier = Modifier.height(32.dp))
     //input phoneNumber

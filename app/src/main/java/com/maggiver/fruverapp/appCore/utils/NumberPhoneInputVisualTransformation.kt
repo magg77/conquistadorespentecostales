@@ -4,7 +4,9 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
+import javax.inject.Inject
 import kotlin.math.max
+import kotlin.properties.Delegates
 
 
 /**
@@ -28,8 +30,10 @@ import kotlin.math.max
  * @Derecho_de_transformacion_distribucion_y_reproduccion_de_la_obra: facultad que tiene el titular o autor de un software de realizar cambios totales o parciales al código de su obra; ponerla a disposición del público o autorizar su difusión.
  */
 
-class NumberPhoneInputVisualTransformation(private val fixedCursorAtTheEnd: Boolean = true) :
+class NumberPhoneInputVisualTransformation @Inject constructor() :
     VisualTransformation {
+
+    val fixedCursorAtTheEnd: Boolean by lazy { true }
 
     override fun filter(text: AnnotatedString): TransformedText {
         val inputText = text.text

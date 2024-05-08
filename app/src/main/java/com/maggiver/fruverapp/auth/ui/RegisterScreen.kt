@@ -40,6 +40,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -101,6 +102,8 @@ fun RegisterScreen(
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+
+            var nameRegister = authViewModel.nameRegister.value
 
             TitleRegister()
             IndicatorProgressRegister()
@@ -396,7 +399,7 @@ fun LastNameRegister() {
 @Composable
 fun EmailRegister() {
 
-    var emailRegister by remember { mutableStateOf("") }
+    var emailRegister by rememberSaveable { mutableStateOf("") }
     var isErrorEmailRegister by remember { mutableStateOf(false) }
     var isFocusedEmailRegister by remember { mutableStateOf(false) }
     val interactionSourceEmail = remember { MutableInteractionSource() }
@@ -426,7 +429,7 @@ fun EmailRegister() {
             textDecoration = TextDecoration.None
         ),
         keyboardOptions = KeyboardOptions(
-            keyboardType = KeyboardType.Number,
+            keyboardType = KeyboardType.Email,
             imeAction = ImeAction.Next
         ),
         keyboardActions = KeyboardActions(

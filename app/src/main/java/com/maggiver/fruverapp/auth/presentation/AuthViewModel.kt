@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.liveData
+import com.maggiver.fruverapp.appCore.utils.NumberPhoneInputVisualTransformation
 import com.maggiver.fruverapp.auth.domain.UserCaseAuthContract
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -33,8 +34,17 @@ import javax.inject.Inject
 @HiltViewModel
 class AuthViewModel @Inject constructor(private val userCaseAuth: UserCaseAuthContract): ViewModel()  {
 
-    private val _text = MutableLiveData<String>()
-    val text: LiveData<String> = _text
+    @Inject
+    lateinit var visualTransformationNumber: NumberPhoneInputVisualTransformation
+
+    private val _nameRegister = MutableLiveData<String>()
+    val nameRegister: LiveData<String> = _nameRegister
+
+    private val _lastNameRegister = MutableLiveData<String>()
+    val lastNameRegister: LiveData<String>
+        get() = _lastNameRegister
+
+
 
     fun getAuth() = liveData {
         emit(userCaseAuth.invoke())

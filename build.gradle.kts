@@ -16,7 +16,8 @@ buildscript {
 
     val room_version by extra("2.5.0")
     val retrofit by extra("2.9.0")
-    val hilt_version by extra("2.47")
+    //val hilt_version by extra("2.47")
+    val hilt_version by extra("2.51.1")
 
     val compose_ui by extra("1.5.3")
     /*val compose_navigation by extra("2.6.0")*/
