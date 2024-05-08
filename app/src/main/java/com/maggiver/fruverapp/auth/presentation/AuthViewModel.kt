@@ -1,5 +1,13 @@
 package com.maggiver.fruverapp.auth.presentation
 
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.liveData
+import com.maggiver.fruverapp.auth.domain.UserCaseAuthContract
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+
 
 /**
  * Created by
@@ -22,5 +30,16 @@ package com.maggiver.fruverapp.auth.presentation
  * @Derecho_de_transformacion_distribucion_y_reproduccion_de_la_obra: facultad que tiene el titular o autor de un software de realizar cambios totales o parciales al código de su obra; ponerla a disposición del público o autorizar su difusión.
  */
 
-class AuthViewModel {
+@HiltViewModel
+class AuthViewModel @Inject constructor(private val userCaseAuth: UserCaseAuthContract): ViewModel()  {
+
+    private val _text = MutableLiveData<String>()
+    val text: LiveData<String> = _text
+
+    fun getAuth() = liveData {
+        emit(userCaseAuth.invoke())
+    }
+
+
+
 }

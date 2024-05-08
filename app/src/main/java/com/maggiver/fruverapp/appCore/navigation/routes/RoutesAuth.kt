@@ -24,6 +24,7 @@ package com.maggiver.fruverapp.appCore.navigation.routes
  
 sealed class RoutesAuth(val route: String){
     object ROUTE_AUTH : RoutesAuth(route = "ROUTE_AUTH")
+    object StartRouteAuth : RoutesAuth(route = "START_ROUTE")
     object LoginRoute : RoutesAuth(route = "LOGIN_ROUTE")
     object RegisterRoute : RoutesAuth(route = "REGISTER_ROUTE")
     object ForgotePasswordRoute : RoutesAuth(route = "FORGOTE_PASSWORD_ROUTE")

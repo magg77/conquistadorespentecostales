@@ -6,9 +6,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navigation
 import com.maggiver.fruverapp.appCore.navigation.routes.RootGraph
 import com.maggiver.fruverapp.appCore.navigation.routes.RoutesAuth
+import com.maggiver.fruverapp.auth.presentation.AuthViewModel
 import com.maggiver.fruverapp.auth.ui.ForgotePasswordScreen
 import com.maggiver.fruverapp.auth.ui.LoginScreen
 import com.maggiver.fruverapp.auth.ui.RegisterScreen
+import com.maggiver.fruverapp.auth.ui.StartAuth
 
 
 /**
@@ -32,13 +34,22 @@ import com.maggiver.fruverapp.auth.ui.RegisterScreen
  * @Derecho_de_transformacion_distribucion_y_reproduccion_de_la_obra: facultad que tiene el titular o autor de un software de realizar cambios totales o parciales al código de su obra; ponerla a disposición del público o autorizar su difusión.
  */
 
-fun NavGraphBuilder.navigationGraphAuth(navController: NavController) {
+fun NavGraphBuilder.navigationGraphAuth(navController: NavController, authViewModel: AuthViewModel) {
     navigation(
-        startDestination = RoutesAuth.LoginRoute.route,
+        startDestination = RoutesAuth.StartRouteAuth.route,
         route = RootGraph.ROOT_DESTINATION_AUTH
     ) {
+
+        composable(route = RoutesAuth.StartRouteAuth.route) {
+            StartAuth(
+                navigateToLogin = { navController.navigate(RoutesAuth.LoginRoute.route) },
+                navigateToRegister = { navController.navigate(RoutesAuth.RegisterRoute.route) }
+            )
+        }
+
         composable(route = RoutesAuth.LoginRoute.route) {
             LoginScreen(
+                authViewModel = authViewModel,
                 navigateToMain = {
 
                 },
@@ -53,6 +64,7 @@ fun NavGraphBuilder.navigationGraphAuth(navController: NavController) {
 
         composable(RoutesAuth.RegisterRoute.route) {
             RegisterScreen(
+                authViewModel = authViewModel,
                 navigateToMain = {
 
                 },

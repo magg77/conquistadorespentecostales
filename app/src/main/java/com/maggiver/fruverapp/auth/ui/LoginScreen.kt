@@ -48,15 +48,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maggiver.fruverapp.R
 import com.maggiver.fruverapp.appCore.utils.NumberPhoneInputVisualTransformation
+import com.maggiver.fruverapp.auth.presentation.AuthViewModel
 
 
 /**
@@ -80,17 +79,10 @@ import com.maggiver.fruverapp.appCore.utils.NumberPhoneInputVisualTransformation
  * @Derecho_de_transformacion_distribucion_y_reproduccion_de_la_obra: facultad que tiene el titular o autor de un software de realizar cambios totales o parciales al código de su obra; ponerla a disposición del público o autorizar su difusión.
  */
 
-@Preview
-@Composable
-fun ShowLogin() {
-    LoginScreen(navigateToMain = { /*TODO*/ }, navigateToRegister = { /*TODO*/ }) {
 
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginScreen(
+    authViewModel: AuthViewModel,
     navigateToMain: () -> Unit,
     navigateToRegister: () -> Unit,
     navigateToForgotePassword: () -> Unit
@@ -99,300 +91,335 @@ fun LoginScreen(
 
     Scaffold(
         modifier = Modifier
-    ) { it ->
-
-        var phoneNumber by remember { mutableStateOf("") }
-        var isErrorNumber by remember { mutableStateOf(false) }
-        val interactionSourceNumber = remember { MutableInteractionSource() }
-
-        var password by remember { mutableStateOf("") }
-        var isErrorPassword by remember { mutableStateOf(false) }
-        var passwordVisibility by remember { mutableStateOf(false) }
-        val interactionSourcePassword = remember { MutableInteractionSource() }
-        val visualTransformation: NumberPhoneInputVisualTransformation = NumberPhoneInputVisualTransformation(true)
-
-        var isFocusedCard by remember { mutableStateOf(false) }
-        var searchQuery by remember { mutableStateOf("") }
-
-        Column(Modifier.padding(it)) {}
+    ) { paddingValues ->
 
         Column(
             modifier = Modifier
+                .padding(paddingValues)
                 .fillMaxWidth()
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(text = "Iniciar sesión", style = MaterialTheme.typography.headlineSmall)
+            var data = authViewModel.getAuth().value
 
-            Spacer(modifier = Modifier.height(24.dp))
-            Image(
-                imageVector = ImageVector.vectorResource(id = R.drawable.login_icon),
-                contentDescription = null,
-                modifier = Modifier.size(180.dp)
-            )
+            TitleLogin()
+            ImageLogin()
+            DescriptionLogin()
+            NumberLogin()
+            PasswordLogin()
+            RecoverKey()
+            GoToLoginButton { navigateToMain() }
+            GoToRegisterAccount()
 
-            Spacer(modifier = Modifier.height(32.dp))
-            Text(
-                modifier = Modifier
-                    .fillMaxWidth(),
-                text = "Introduce tu número de teléfono y contraseña para acceder a su cuenta.",
-                textAlign = TextAlign.Justify,
-                style = MaterialTheme.typography.bodyLarge
-            )
-
-            Spacer(modifier = Modifier.height(32.dp))
-            //input phoneNumber
-            BasicTextField(
-                value = phoneNumber,
-                onValueChange = {
-                    phoneNumber = it
-                    isErrorNumber = false
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp)
-                    .clickable { }
-                    .onFocusChanged {
-                        isFocusedCard = it.isFocused
-                    },
-                enabled = true,
-                readOnly = false,
-                textStyle = TextStyle(
-                    fontStyle = FontStyle.Normal,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 24.sp
-                ),
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Number,
-                    imeAction = ImeAction.Next
-                ),
-                keyboardActions = KeyboardActions(
-                    onNext = {
-
-                    }
-                ),
-                singleLine = true,
-                maxLines = 1,
-                visualTransformation = visualTransformation,
-                interactionSource = interactionSourceNumber,
-                cursorBrush = SolidColor(Color.Black)
-            ) { innerTextField ->
-                OutlinedTextFieldDefaults.DecorationBox(
-                    value = phoneNumber,
-                    innerTextField = {
-                        innerTextField()
-                    },
-                    enabled = true,
-                    singleLine = true,
-                    visualTransformation = visualTransformation,
-                    interactionSource = interactionSourceNumber,
-                    isError = isErrorNumber,
-                    placeholder = {
-                        Text(
-                            text = "Celular",
-                            modifier = Modifier.padding(start = 0.dp),
-                            color = LocalContentColor.current.copy(alpha = 0.5f),
-                            style = TextStyle(
-                                fontStyle = FontStyle.Normal,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 16.sp
-                            ),
-                        )
-                    },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.login_bandera),
-                            contentDescription = null,
-                            modifier = Modifier
-                                .padding(start = 16.dp, end = 8.dp)
-                                .size(32.dp),
-                            tint = Color.Unspecified
-                        )
-                    },
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color.Black,
-                        unfocusedBorderColor = Color.Black,
-                    ),
-                    contentPadding = PaddingValues(start = 16.dp),
-                    // update border thickness and shape
-                    container = {
-                        OutlinedTextFieldDefaults.ContainerBox(
-                            enabled = true,
-                            isError = isErrorNumber,
-                            interactionSource = interactionSourceNumber,
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = Color(0xFF000000),
-                                unfocusedBorderColor = Color(0xFF313131),
-                                focusedContainerColor = Color(0xFFF8F8F8),
-                                unfocusedContainerColor = Color(0xFFF2F2F2),
-                                errorBorderColor = Color(0xFFB00020),
-                                errorContainerColor = Color(0xFFE6E6E6)
-                            ),
-                            shape = RoundedCornerShape(8.dp) //OutlinedTextFieldDefaults.shape
-                        )
-                    }
-                )
-            }//END phoneNumber
-
-            Spacer(modifier = Modifier.height(16.dp))
-            //input password
-            BasicTextField(
-                value = password,
-                onValueChange = {
-                    password = it
-                    isErrorPassword = false
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp)
-                    .clickable { }
-                    .onFocusChanged {
-                        isFocusedCard = it.isFocused
-                    },
-                interactionSource = interactionSourcePassword,
-                enabled = true,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Email,
-                    imeAction = ImeAction.Next
-                ),
-                textStyle = TextStyle(
-                    fontStyle = FontStyle.Normal,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 24.sp
-                ),
-                singleLine = true,
-                cursorBrush = SolidColor(Color.Black),
-                visualTransformation = if (passwordVisibility) VisualTransformation.None else PasswordVisualTransformation()
-            ) { innerTextField ->
-                OutlinedTextFieldDefaults.DecorationBox(value = password,
-                    innerTextField = {
-                        innerTextField()
-                    },
-                    enabled = true,
-                    singleLine = true,
-                    isError = isErrorPassword,
-                    placeholder = {
-                        Text(
-                            text = "Clave",
-                            modifier = Modifier.padding(start = 0.dp),
-                            color = LocalContentColor.current.copy(alpha = 0.5f),
-                            style = TextStyle(
-                                fontStyle = FontStyle.Normal,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 16.sp
-                            ),
-                        )
-                    },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Filled.Lock,
-                            contentDescription = null,
-                            modifier = Modifier
-                                .padding(start = 16.dp, end = 8.dp)
-                                .size(32.dp),
-                            tint = Color(0xFFFF5E00)
-                        )
-                    },
-                    trailingIcon = {
-                        IconButton(
-                            onClick = { passwordVisibility = !passwordVisibility },
-                            modifier = Modifier.size(25.dp)
-                        ) {
-                            Icon(
-                                imageVector = if (passwordVisibility) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                contentDescription = null,
-                                tint = if (isFocusedCard) {
-                                    Color(0xFF585858)
-                                } else {
-                                    //LocalContentColor.current.copy(alpha = 0.7f)
-                                    Color(0XFF7F4E1D)
-                                },
-                            )
-                        }
-                    },
-                    visualTransformation = if (passwordVisibility) VisualTransformation.None else PasswordVisualTransformation(),
-                    interactionSource = interactionSourcePassword,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color.Black,
-                        unfocusedBorderColor = Color.Black,
-                    ),
-                    contentPadding = PaddingValues(start = 16.dp),
-                    // update border thickness and shape
-                    container = {
-                        OutlinedTextFieldDefaults.ContainerBox(
-                            enabled = true,
-                            isError = isErrorPassword,
-                            interactionSource = interactionSourcePassword,
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = Color(0xFF000000),
-                                unfocusedBorderColor = Color(0xFF313131),
-                                focusedContainerColor = Color(0xFFF8F8F8),
-                                unfocusedContainerColor = Color(0xFFF2F2F2),
-                                errorBorderColor = Color(0xFFB00020),
-                                errorContainerColor = Color(0xFFE6E6E6)
-                            ),
-                            shape = RoundedCornerShape(8.dp) //OutlinedTextFieldDefaults.shape
-                        )
-                    }
-                )
-            }//END input password
-
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = "Has olvidado tu contraseña",
-                modifier = Modifier.fillMaxWidth(),
-                color = Color(0XFFFF5E00),
-                textDecoration = TextDecoration.Underline,
-                textAlign = TextAlign.End,
-                style = MaterialTheme.typography.bodyMedium,
-
-            )
-
-            Spacer(modifier = Modifier.height(32.dp))
-            Button(
-                onClick = { navigateToRegister() },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
-                colors = ButtonDefaults.elevatedButtonColors(
-                    containerColor = Color(0xFFFF5E00),
-                    contentColor = Color(0XFFFFFFFF)
-                )
-            ) {
-                Text(text = "Enviar", fontSize = 16.sp)
-            }
-
-            Spacer(modifier = Modifier.height(32.dp))
-            Row(
-                horizontalArrangement = Arrangement.Center
-            ) {
-                Text(
-                    text = "¿No tienes una cuenta?,",
-                    modifier = Modifier,
-                    color = Color(0xFF000000),
-                    textAlign = TextAlign.End,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Text(
-                    text = "Registrarse",
-                    modifier = Modifier.padding(start = 8.dp),
-                    color = Color(0XFFFF5E00),
-                    textDecoration = TextDecoration.Underline,
-                    textAlign = TextAlign.End,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
         }
-
-
     }
-
 }
 
-fun handleSearch(query: String) {
-    // Implement your search logic here
-    // You can use the query parameter to perform the search operation
-    // For example, you can launch a new screen or update a list based on the search query
+@Composable
+fun TitleLogin() {
+    Spacer(modifier = Modifier.height(8.dp))
+    Text(text = "Iniciar sesión", style = MaterialTheme.typography.headlineSmall)
+}
+
+@Composable
+fun ImageLogin() {
+    Spacer(modifier = Modifier.height(24.dp))
+    Image(
+        imageVector = ImageVector.vectorResource(id = R.drawable.auth_start_car),
+        contentDescription = null,
+        modifier = Modifier.size(180.dp)
+    )
+}
+
+@Composable
+fun DescriptionLogin() {
+    Spacer(modifier = Modifier.height(32.dp))
+    Text(
+        text = "Introduce tu número de teléfono y contraseña para acceder a su cuenta.",
+        modifier = Modifier
+            .fillMaxWidth(),
+        textAlign = TextAlign.Justify,
+        style = MaterialTheme.typography.bodyLarge
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun NumberLogin() {
+
+    var phoneNumber by remember { mutableStateOf("") }
+    var isErrorNumber by remember { mutableStateOf(false) }
+    var isFocusedNumber by remember { mutableStateOf(false) }
+    val interactionSourceNumber = remember { MutableInteractionSource() }
+    val visualTransformationNumber: NumberPhoneInputVisualTransformation =
+        NumberPhoneInputVisualTransformation(true)
+
+    Spacer(modifier = Modifier.height(32.dp))
+    //input phoneNumber
+    BasicTextField(
+        value = phoneNumber,
+        onValueChange = {
+            phoneNumber = it
+            isErrorNumber = false
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(50.dp)
+            .clickable { }
+            .onFocusChanged {
+                isFocusedNumber = it.isFocused
+            },
+        enabled = true,
+        readOnly = false,
+        textStyle = TextStyle(
+            fontStyle = FontStyle.Normal,
+            fontWeight = FontWeight.Bold,
+            fontSize = 24.sp,
+            textDecoration = TextDecoration.None
+        ),
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Number,
+            imeAction = ImeAction.Next
+        ),
+        keyboardActions = KeyboardActions(
+            onNext = {
+                //IME_ACTION_NEXT  -  IME_ACTION_DONE
+            }
+        ),
+        singleLine = true,
+        maxLines = 1,
+        visualTransformation = visualTransformationNumber,
+        interactionSource = interactionSourceNumber,
+        cursorBrush = SolidColor(Color.Black)
+    ) { innerTextField ->
+        OutlinedTextFieldDefaults.DecorationBox(
+            value = phoneNumber,
+            innerTextField = {
+                innerTextField()
+            },
+            enabled = true,
+            singleLine = true,
+            visualTransformation = visualTransformationNumber,
+            interactionSource = interactionSourceNumber,
+            isError = isErrorNumber,
+            placeholder = {
+                Text(
+                    text = "Celular",
+                    modifier = Modifier.padding(start = 0.dp),
+                    color = LocalContentColor.current.copy(alpha = 0.5f),
+                    style = TextStyle(
+                        fontStyle = FontStyle.Normal,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp
+                    ),
+                )
+            },
+            leadingIcon = {
+                Icon(
+                    imageVector = ImageVector.vectorResource(R.drawable.auth_login_flag),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .padding(start = 16.dp, end = 8.dp)
+                        .size(32.dp),
+                    tint = Color.Unspecified
+                )
+            },
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Color.Black,
+                unfocusedBorderColor = Color.Black,
+            ),
+            contentPadding = PaddingValues(start = 16.dp),
+            // update border thickness and shape
+            container = {
+                OutlinedTextFieldDefaults.ContainerBox(
+                    enabled = true,
+                    isError = isErrorNumber,
+                    interactionSource = interactionSourceNumber,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = Color(0xFF000000),
+                        unfocusedBorderColor = Color(0xFF313131),
+                        focusedContainerColor = Color(0xFFF8F8F8),
+                        unfocusedContainerColor = Color(0xFFF2F2F2),
+                        errorBorderColor = Color(0xFFB00020),
+                        errorContainerColor = Color(0xFFE6E6E6)
+                    ),
+                    shape = RoundedCornerShape(8.dp) //OutlinedTextFieldDefaults.shape
+                )
+            }
+        )
+    }//END phoneNumber
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PasswordLogin() {
+
+    var password by remember { mutableStateOf("") }
+    var isErrorPassword by remember { mutableStateOf(false) }
+    var passwordVisibility by remember { mutableStateOf(false) }
+    val interactionSourcePassword = remember { MutableInteractionSource() }
+    var searchQuery by remember { mutableStateOf("") }
+    var isFocusedPassword by remember { mutableStateOf(false) }
+
+    Spacer(modifier = Modifier.height(16.dp))
+    //input password
+    BasicTextField(
+        value = password,
+        onValueChange = {
+            password = it
+            isErrorPassword = false
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(50.dp)
+            .clickable { }
+            .onFocusChanged {
+                isFocusedPassword = it.isFocused
+            },
+        interactionSource = interactionSourcePassword,
+        enabled = true,
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Email,
+            imeAction = ImeAction.Next
+        ),
+        textStyle = TextStyle(
+            fontStyle = FontStyle.Normal,
+            fontWeight = FontWeight.Bold,
+            fontSize = 24.sp,
+            textDecoration = TextDecoration.None
+        ),
+        singleLine = true,
+        cursorBrush = SolidColor(Color.Black),
+        visualTransformation = if (passwordVisibility) VisualTransformation.None else PasswordVisualTransformation()
+    ) { innerTextField ->
+        OutlinedTextFieldDefaults.DecorationBox(value = password,
+            innerTextField = {
+                innerTextField()
+            },
+            enabled = true,
+            singleLine = true,
+            isError = isErrorPassword,
+            placeholder = {
+                Text(
+                    text = "Clave",
+                    modifier = Modifier.padding(start = 0.dp),
+                    color = LocalContentColor.current.copy(alpha = 0.5f),
+                    style = TextStyle(
+                        fontStyle = FontStyle.Normal,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp,
+                        textDecoration = TextDecoration.None
+                    ),
+                )
+            },
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Filled.Lock,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .padding(start = 16.dp, end = 8.dp)
+                        .size(32.dp),
+                    tint = Color(0xFFFF5E00)
+                )
+            },
+            trailingIcon = {
+                IconButton(
+                    onClick = { passwordVisibility = !passwordVisibility },
+                    modifier = Modifier.size(25.dp)
+                ) {
+                    Icon(
+                        imageVector = if (passwordVisibility) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                        contentDescription = null,
+                        tint = if (isFocusedPassword) {
+                            Color(0xFF585858)
+                        } else {
+                            //LocalContentColor.current.copy(alpha = 0.7f)
+                            Color(0XFF7F4E1D)
+                        },
+                    )
+                }
+            },
+            visualTransformation = if (passwordVisibility) VisualTransformation.None else PasswordVisualTransformation(),
+            interactionSource = interactionSourcePassword,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Color.Black,
+                unfocusedBorderColor = Color.Black,
+            ),
+            contentPadding = PaddingValues(start = 16.dp),
+            // update border thickness and shape
+            container = {
+                OutlinedTextFieldDefaults.ContainerBox(
+                    enabled = true,
+                    isError = isErrorPassword,
+                    interactionSource = interactionSourcePassword,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = Color(0xFF000000),
+                        unfocusedBorderColor = Color(0xFF313131),
+                        focusedContainerColor = Color(0xFFF8F8F8),
+                        unfocusedContainerColor = Color(0xFFF2F2F2),
+                        errorBorderColor = Color(0xFFB00020),
+                        errorContainerColor = Color(0xFFE6E6E6)
+                    ),
+                    shape = RoundedCornerShape(8.dp) //OutlinedTextFieldDefaults.shape
+                )
+            }
+        )
+    }//END input password
+}
+
+@Composable
+fun RecoverKey() {
+    Spacer(modifier = Modifier.height(4.dp))
+    Text(
+        text = "Has olvidado tu contraseña",
+        modifier = Modifier.fillMaxWidth(),
+        color = Color(0XFFFF5E00),
+        textDecoration = TextDecoration.Underline,
+        textAlign = TextAlign.End,
+        style = MaterialTheme.typography.bodyMedium,
+
+        )
+}
+
+@Composable
+fun GoToLoginButton(navigateToMain: () -> Unit) {
+    Spacer(modifier = Modifier.height(32.dp))
+    Button(
+        onClick = { navigateToMain() },
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(50.dp),
+        colors = ButtonDefaults.elevatedButtonColors(
+            containerColor = Color(0xFFFF5E00),
+            contentColor = Color(0XFFFFFFFF)
+        )
+    ) {
+        Text(text = "Ingresar", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+fun GoToRegisterAccount() {
+    Spacer(modifier = Modifier.height(32.dp))
+    Row(
+        horizontalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = "¿No tienes una cuenta?,",
+            modifier = Modifier,
+            color = Color(0xFF000000),
+            textAlign = TextAlign.End,
+            style = MaterialTheme.typography.bodyMedium
+        )
+        Text(
+            text = "Registrarse",
+            modifier = Modifier.padding(start = 8.dp),
+            color = Color(0XFFFF5E00),
+            textDecoration = TextDecoration.Underline,
+            textAlign = TextAlign.End,
+            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.bodyMedium
+        )
+    }
 }

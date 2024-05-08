@@ -3,6 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools" >
 
     <application
+        android:name=".appCore.valueObject.BaseApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -19,7 +20,7 @@
             android:label="@string/title_activity_auth"
             android:theme="@style/Theme.FruverApp" />
         <activity
-            android:name=".appCore.activity.AuthActivity"
+            android:name=".appCore.activity.SplashActivity"
             android:exported="true"
             android:label="@string/title_activity_auth"
             android:theme="@style/SplashScreenTheme"

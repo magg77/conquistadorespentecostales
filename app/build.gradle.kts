@@ -30,7 +30,7 @@ android {
     }
 
     buildTypes {
-        release {
+        getByName("release") {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -106,9 +106,7 @@ dependencies {
 
     //hilt
         implementation("com.google.dagger:hilt-android:${rootProject.extra["hilt_version"]}")
-    implementation(platform("androidx.compose:compose-bom:2023.08.00"))
-    androidTestImplementation(platform("androidx.compose:compose-bom:2023.08.00"))
-    kapt("com.google.dagger:hilt-android-compiler:${rootProject.extra["hilt_version"]}")
+        implementation("androidx.legacy:legacy-support-v4:1.0.0")
         annotationProcessor("com.google.dagger:hilt-compiler:${rootProject.extra["hilt_version"]}")
         //kapt "com.google.dagger:hilt-compiler:$rootProject.hilt_version"
         ksp("com.google.dagger:hilt-compiler:${rootProject.extra["hilt_version"]}")
@@ -133,8 +131,14 @@ dependencies {
         implementation("androidx.core:core-splashscreen:1.0.1")
         implementation("com.google.accompanist:accompanist-systemuicontroller:0.33.2-alpha")
 
+    //lottie
+        implementation("com.airbnb.android:lottie-compose:6.4.0")
+
     //compatibilidad para componentes apis infereriores
         coreLibraryDesugaring ("com.android.tools:desugar_jdk_libs:2.0.4")
+
+    //Logs
+        implementation("com.jakewharton.timber:timber:5.0.1")
 
     //testing
         testImplementation("junit:junit:4.13.2")

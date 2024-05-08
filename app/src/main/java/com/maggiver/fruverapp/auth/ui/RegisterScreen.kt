@@ -1,7 +1,67 @@
 package com.maggiver.fruverapp.auth.ui
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.PersonOutline
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Divider
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.maggiver.fruverapp.R
+import com.maggiver.fruverapp.auth.presentation.AuthViewModel
 
 
 /**
@@ -27,9 +87,466 @@ import androidx.compose.runtime.Composable
 
 @Composable
 fun RegisterScreen(
+    authViewModel: AuthViewModel,
     navigateToMain: () -> Unit,
     navigateToLogin: () -> Unit,
     navigateToForgotePassword: () -> Unit
 ) {
-    Text(text = "Register")
+    Scaffold(modifier = Modifier) { paddingValues ->
+
+        Column(
+            modifier = Modifier
+                .padding(paddingValues)
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+
+            TitleRegister()
+            IndicatorProgressRegister()
+            ImageRegister()
+            NameRegister()
+            LastNameRegister()
+            EmailRegister()
+            //DescriptionRegister()
+            GoToRegisterButton { navigateToMain() }
+            GoToLoginAccount()
+
+        }
+    }
+}
+
+@Composable
+fun TitleRegister() {
+    Spacer(modifier = Modifier.height(8.dp))
+    Text(text = "Registrarse", style = MaterialTheme.typography.headlineSmall)
+}
+
+@Composable
+fun IndicatorProgressRegister() {
+    Spacer(modifier = Modifier.height(24.dp))
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .width(80.dp)
+                .height(10.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(Color(0xFFFF5E00))
+                .border(1.dp, Color.Unspecified, RoundedCornerShape(8.dp))
+        )
+        Box(
+            modifier = Modifier
+                .padding(start = 8.dp)
+                .width(50.dp)
+                .height(10.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(Color(0xFFF3F3F3))
+                .border(1.dp, Color(0XFFA4A4A4), RoundedCornerShape(8.dp))
+        )
+        Box(
+            modifier = Modifier
+                .padding(start = 8.dp)
+                .width(50.dp)
+                .height(10.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(Color(0xFFF3F3F3))
+                .border(1.dp, Color(0XFFA4A4A4), RoundedCornerShape(8.dp))
+        )
+        Box(
+            modifier = Modifier
+                .padding(start = 8.dp)
+                .width(50.dp)
+                .height(10.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(Color(0xFFF3F3F3))
+                .border(1.dp, Color(0XFFA4A4A4), RoundedCornerShape(8.dp))
+        )
+    }
+
+}
+
+@Composable
+fun ImageRegister() {
+    Spacer(modifier = Modifier.height(0.dp))
+    Image(
+        imageVector = ImageVector.vectorResource(id = R.drawable.auth_register_phone),
+        contentDescription = null,
+        modifier = Modifier
+            .size(230.dp)
+        //.border(1.dp, Color.Black, RectangleShape)
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun NameRegister() {
+
+    var nameRegister by remember { mutableStateOf("") }
+    var isErrorNameRegister by remember { mutableStateOf(false) }
+    var isFocusedNameRegister by remember { mutableStateOf(false) }
+    val interactionSourceName = remember { MutableInteractionSource() }
+    val visualTransformationName: VisualTransformation = VisualTransformation.None
+
+    Spacer(modifier = Modifier.height(0.dp))
+    //input phoneNumber
+    BasicTextField(
+        value = nameRegister,
+        onValueChange = {
+            nameRegister = it
+            isErrorNameRegister = false
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(50.dp)
+            .clickable { }
+            .onFocusChanged {
+                isFocusedNameRegister = it.isFocused
+            },
+        enabled = true,
+        readOnly = false,
+        textStyle = TextStyle(
+            fontStyle = FontStyle.Normal,
+            fontWeight = FontWeight.Bold,
+            fontSize = 24.sp,
+            textDecoration = TextDecoration.None
+        ),
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Number,
+            imeAction = ImeAction.Next
+        ),
+        keyboardActions = KeyboardActions(
+            onNext = {
+                //IME_ACTION_NEXT  -  IME_ACTION_DONE
+            }
+        ),
+        singleLine = true,
+        maxLines = 1,
+        visualTransformation = visualTransformationName,
+        interactionSource = interactionSourceName,
+        cursorBrush = SolidColor(Color.Black)
+    ) { innerTextField ->
+        OutlinedTextFieldDefaults.DecorationBox(
+            value = nameRegister,
+            innerTextField = {
+                innerTextField()
+            },
+            enabled = true,
+            singleLine = true,
+            visualTransformation = visualTransformationName,
+            interactionSource = interactionSourceName,
+            isError = isErrorNameRegister,
+            placeholder = {
+                Text(
+                    text = "Nombre",
+                    modifier = Modifier.padding(start = 0.dp),
+                    color = LocalContentColor.current.copy(alpha = 0.5f),
+                    style = TextStyle(
+                        fontStyle = FontStyle.Normal,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp
+                    ),
+                )
+            },
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Outlined.PersonOutline,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .padding(start = 16.dp, end = 8.dp)
+                        .size(32.dp),
+                    tint = Color.Unspecified
+                )
+            },
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Color.Black,
+                unfocusedBorderColor = Color.Black,
+            ),
+            contentPadding = PaddingValues(start = 16.dp),
+            // update border thickness and shape
+            container = {
+                OutlinedTextFieldDefaults.ContainerBox(
+                    enabled = true,
+                    isError = isErrorNameRegister,
+                    interactionSource = interactionSourceName,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = Color(0xFF000000),
+                        unfocusedBorderColor = Color(0xFF313131),
+                        focusedContainerColor = Color(0xFFF8F8F8),
+                        unfocusedContainerColor = Color(0xFFF2F2F2),
+                        errorBorderColor = Color(0xFFB00020),
+                        errorContainerColor = Color(0xFFE6E6E6)
+                    ),
+                    shape = RoundedCornerShape(8.dp) //OutlinedTextFieldDefaults.shape
+                )
+            }
+        )
+    }//END phoneNumber
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LastNameRegister() {
+
+    var lastNameRegister by remember { mutableStateOf("") }
+    var isErrorLastNameRegister by remember { mutableStateOf(false) }
+    var isFocusedLastNameRegister by remember { mutableStateOf(false) }
+    val interactionSourceLastName = remember { MutableInteractionSource() }
+    val visualTransformationLastName: VisualTransformation = VisualTransformation.None
+
+    Spacer(modifier = Modifier.height(16.dp))
+    //input last name register
+    BasicTextField(
+        value = lastNameRegister,
+        onValueChange = {
+            lastNameRegister = it
+            isErrorLastNameRegister = false
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(50.dp)
+            .clickable { }
+            .onFocusChanged {
+                isFocusedLastNameRegister = it.isFocused
+            },
+        enabled = true,
+        readOnly = false,
+        textStyle = TextStyle(
+            fontStyle = FontStyle.Normal,
+            fontWeight = FontWeight.Bold,
+            fontSize = 24.sp,
+            textDecoration = TextDecoration.None
+        ),
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Number,
+            imeAction = ImeAction.Next
+        ),
+        keyboardActions = KeyboardActions(
+            onNext = {
+                //IME_ACTION_NEXT  -  IME_ACTION_DONE
+            }
+        ),
+        singleLine = true,
+        maxLines = 1,
+        visualTransformation = visualTransformationLastName,
+        interactionSource = interactionSourceLastName,
+        cursorBrush = SolidColor(Color.Black)
+    ) { innerTextField ->
+        OutlinedTextFieldDefaults.DecorationBox(
+            value = lastNameRegister,
+            innerTextField = {
+                innerTextField()
+            },
+            enabled = true,
+            singleLine = true,
+            visualTransformation = visualTransformationLastName,
+            interactionSource = interactionSourceLastName,
+            isError = isErrorLastNameRegister,
+            placeholder = {
+                Text(
+                    text = "Apellido",
+                    modifier = Modifier.padding(start = 0.dp),
+                    color = LocalContentColor.current.copy(alpha = 0.5f),
+                    style = TextStyle(
+                        fontStyle = FontStyle.Normal,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp
+                    ),
+                )
+            },
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Outlined.Person,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .padding(start = 16.dp, end = 8.dp)
+                        .size(32.dp),
+                    tint = Color.Unspecified
+                )
+            },
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Color.Black,
+                unfocusedBorderColor = Color.Black,
+            ),
+            contentPadding = PaddingValues(start = 16.dp),
+            // update border thickness and shape
+            container = {
+                OutlinedTextFieldDefaults.ContainerBox(
+                    enabled = true,
+                    isError = isErrorLastNameRegister,
+                    interactionSource = interactionSourceLastName,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = Color(0xFF000000),
+                        unfocusedBorderColor = Color(0xFF313131),
+                        focusedContainerColor = Color(0xFFF8F8F8),
+                        unfocusedContainerColor = Color(0xFFF2F2F2),
+                        errorBorderColor = Color(0xFFB00020),
+                        errorContainerColor = Color(0xFFE6E6E6)
+                    ),
+                    shape = RoundedCornerShape(8.dp) //OutlinedTextFieldDefaults.shape
+                )
+            }
+        )
+    }//END last name
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun EmailRegister() {
+
+    var emailRegister by remember { mutableStateOf("") }
+    var isErrorEmailRegister by remember { mutableStateOf(false) }
+    var isFocusedEmailRegister by remember { mutableStateOf(false) }
+    val interactionSourceEmail = remember { MutableInteractionSource() }
+    val visualTransformationEmail: VisualTransformation = VisualTransformation.None
+
+    Spacer(modifier = Modifier.height(16.dp))
+    //input last name register
+    BasicTextField(
+        value = emailRegister,
+        onValueChange = {
+            emailRegister = it
+            isErrorEmailRegister = false
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(50.dp)
+            .clickable { }
+            .onFocusChanged {
+                isFocusedEmailRegister = it.isFocused
+            },
+        enabled = true,
+        readOnly = false,
+        textStyle = TextStyle(
+            fontStyle = FontStyle.Normal,
+            fontWeight = FontWeight.Bold,
+            fontSize = 24.sp,
+            textDecoration = TextDecoration.None
+        ),
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Number,
+            imeAction = ImeAction.Next
+        ),
+        keyboardActions = KeyboardActions(
+            onNext = {
+                //IME_ACTION_NEXT  -  IME_ACTION_DONE
+            }
+        ),
+        singleLine = true,
+        maxLines = 1,
+        visualTransformation = visualTransformationEmail,
+        interactionSource = interactionSourceEmail,
+        cursorBrush = SolidColor(Color.Black)
+    ) { innerTextField ->
+        OutlinedTextFieldDefaults.DecorationBox(
+            value = emailRegister,
+            innerTextField = {
+                innerTextField()
+            },
+            enabled = true,
+            singleLine = true,
+            visualTransformation = visualTransformationEmail,
+            interactionSource = interactionSourceEmail,
+            isError = isErrorEmailRegister,
+            placeholder = {
+                Text(
+                    text = "Email",
+                    modifier = Modifier.padding(start = 0.dp),
+                    color = LocalContentColor.current.copy(alpha = 0.5f),
+                    style = TextStyle(
+                        fontStyle = FontStyle.Normal,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp
+                    ),
+                )
+            },
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Outlined.Email,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .padding(start = 16.dp, end = 8.dp)
+                        .size(32.dp),
+                    tint = Color.Unspecified
+                )
+            },
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Color.Black,
+                unfocusedBorderColor = Color.Black,
+            ),
+            contentPadding = PaddingValues(start = 16.dp),
+            // update border thickness and shape
+            container = {
+                OutlinedTextFieldDefaults.ContainerBox(
+                    enabled = true,
+                    isError = isErrorEmailRegister,
+                    interactionSource = interactionSourceEmail,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = Color(0xFF000000),
+                        unfocusedBorderColor = Color(0xFF313131),
+                        focusedContainerColor = Color(0xFFF8F8F8),
+                        unfocusedContainerColor = Color(0xFFF2F2F2),
+                        errorBorderColor = Color(0xFFB00020),
+                        errorContainerColor = Color(0xFFE6E6E6)
+                    ),
+                    shape = RoundedCornerShape(8.dp) //OutlinedTextFieldDefaults.shape
+                )
+            }
+        )
+    }//END last name
+}
+
+@Composable
+fun DescriptionRegister() {
+    Spacer(modifier = Modifier.height(32.dp))
+    Text(
+        text = "Necesitamos verificar tu Email. Le enviaremos un correo de verificación, revisalo.",
+        modifier = Modifier.fillMaxWidth(),
+        textAlign = TextAlign.Start,
+        style = MaterialTheme.typography.bodyLarge
+    )
+}
+
+@Composable
+fun GoToRegisterButton(navigateToMain: () -> Unit) {
+    Spacer(modifier = Modifier.height(32.dp))
+    Button(
+        onClick = { navigateToMain() },
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(50.dp),
+        colors = ButtonDefaults.elevatedButtonColors(
+            containerColor = Color(0xFFFF5E00),
+            contentColor = Color(0XFFFFFFFF)
+        )
+    ) {
+        Text(text = "Siguiente", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+fun GoToLoginAccount() {
+    Spacer(modifier = Modifier.height(32.dp))
+    Row(
+        horizontalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = "¿Ya tienes una cuenta?,",
+            modifier = Modifier,
+            color = Color(0xFF000000),
+            textAlign = TextAlign.End,
+            style = MaterialTheme.typography.bodyMedium
+        )
+        Text(
+            text = "Acceso",
+            modifier = Modifier.padding(start = 8.dp),
+            color = Color(0XFFFF5E00),
+            textDecoration = TextDecoration.Underline,
+            textAlign = TextAlign.End,
+            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.bodyMedium
+        )
+    }
 }

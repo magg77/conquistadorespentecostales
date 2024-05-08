@@ -1,6 +1,10 @@
 package com.maggiver.fruverapp.appCore.valueObject
 
 import android.app.Application
+import android.content.Context
+import com.maggiver.fruverapp.BuildConfig
+import dagger.hilt.android.HiltAndroidApp
+import timber.log.Timber
 
 
 /**
@@ -25,6 +29,25 @@ import android.app.Application
  */
 
 
+@HiltAndroidApp
+class BaseApplication : Application() {
 
-//@HiltAndroidApp
-class FruverAppApplication : Application()
+    override fun onCreate() {
+        super.onCreate()
+        instance = this
+
+        if (BuildConfig.DEBUG) {
+            Timber.plant(Timber.DebugTree())
+        }
+
+    }
+
+    companion object {
+        lateinit var instance : BaseApplication
+
+        val CONTEXT_MY_APP: Context
+            get()  {
+                return instance.applicationContext
+            }
+    }
+}

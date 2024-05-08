@@ -162,7 +162,7 @@
       android:strokeColor="#380A0E"/>
   <path
       android:strokeWidth="1"
-      android:pathData="M119.44,11.07C118.77,14.09 115.75,15.43 114.4,15.77C112.45,16.26 109.37,16.44 108.7,19.12"
+      android:pathData="M119.44,11.07C118.77,14.09 115.75,15.43 114.41,15.77C112.45,16.26 109.37,16.44 108.7,19.12"
       android:fillColor="#00000000"
       android:strokeColor="#380A0E"/>
   <path
