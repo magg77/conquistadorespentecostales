@@ -101,13 +101,13 @@ fun LoginScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
-            var auth = authViewModel.getAuth().value
-            val authViewM = hiltViewModel<AuthViewModel>()
+            var authViewModelActivity = authViewModel.getAuth().value
+            val authViewModelHilt = hiltViewModel<AuthViewModel>()
 
             TitleLogin()
             ImageLogin()
             DescriptionLogin()
-            NumberLogin(authViewModel)
+            NumberLogin(authViewModelHilt)
             PasswordLogin()
             RecoverKey()
             GoToLoginButton { navigateToMain() }
@@ -147,14 +147,14 @@ fun DescriptionLogin() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NumberLogin(authViewM: AuthViewModel) {
+fun NumberLogin(authViewModel: AuthViewModel) {
 
     var phoneNumber by remember { mutableStateOf("") }
     var isErrorNumber by remember { mutableStateOf(false) }
     var isFocusedNumber by remember { mutableStateOf(false) }
     val interactionSourceNumber = remember { MutableInteractionSource() }
     //val visualTransformationNumber: NumberPhoneInputVisualTransformation = umberPhoneInputVisualTransformation()
-    val visualTransformationNumber = authViewM.visualTransformationNumber
+    val visualTransformationNumber = authViewModel.visualTransformationNumber
 
     Spacer(modifier = Modifier.height(32.dp))
     //input phoneNumber

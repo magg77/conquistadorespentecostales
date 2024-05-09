@@ -1,6 +1,5 @@
 package com.maggiver.fruverapp.auth.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -22,22 +21,24 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Cancel
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -47,7 +48,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
@@ -61,6 +61,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.maggiver.fruverapp.R
 import com.maggiver.fruverapp.auth.presentation.AuthViewModel
 
@@ -103,16 +105,38 @@ fun RegisterScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
-            var nameRegister = authViewModel.nameRegister.value
+            val authViewModel: AuthViewModel = hiltViewModel<AuthViewModel>()
+            //val authViewModelState: AuthViewModel by authViewModel.emailRegister.collectAsStateWithLifecycle("")
+
+            val nameRegister by authViewModel.nameRegister.observeAsState(initial = "")
+            val lastNameRegister = authViewModel.lastNameRegister.observeAsState(initial = "")
+            val emailRegister = authViewModel.emailRegister.observeAsState(initial = "")
+            val buttonRegisterEnable = authViewModel.buttonRegisterEnable.collectAsStateWithLifecycle()
 
             TitleRegister()
             IndicatorProgressRegister()
             ImageRegister()
-            NameRegister()
-            LastNameRegister()
-            EmailRegister()
+            NameRegister(
+                nameRegister = nameRegister,
+                clearNameRegister = { authViewModel.clearNameRegister() },
+                onTextFieldNameRegisterChange = { authViewModel.onTextFieldNameRegisterChange(it) }
+            )
+            LastNameRegister(
+                lastNameRegister = lastNameRegister,
+                clearLastNameRegister = { authViewModel.clearLastNameRegister() },
+                onTextFieldLastNameRegisterChange = {
+                    authViewModel.onTextFieldLastNameRegisterChange(
+                        it
+                    )
+                }
+            )
+            EmailRegister(
+                emailRegister = emailRegister,
+                clearEmailRegister = { authViewModel.clearEmailRegister() },
+                onTextFieldEmailRegisterChange = { authViewModel.onTextFieldEmailRegisterChange(it) }
+            )
             //DescriptionRegister()
-            GoToRegisterButton { navigateToMain() }
+            GoToRegisterButton(buttonRegisterEnable) { authViewModel.goToRegisterButtonNext() }
             GoToLoginAccount()
 
         }
@@ -185,11 +209,14 @@ fun ImageRegister() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NameRegister() {
+fun NameRegister(
+    nameRegister: String,
+    clearNameRegister: () -> Unit,
+    onTextFieldNameRegisterChange: (String) -> Unit
+) {
 
-    var nameRegister by remember { mutableStateOf("") }
-    var isErrorNameRegister by remember { mutableStateOf(false) }
-    var isFocusedNameRegister by remember { mutableStateOf(false) }
+    var isErrorNameRegister by rememberSaveable { mutableStateOf(false) }
+    var isFocusedNameRegister by rememberSaveable { mutableStateOf(false) }
     val interactionSourceName = remember { MutableInteractionSource() }
     val visualTransformationName: VisualTransformation = VisualTransformation.None
 
@@ -198,7 +225,7 @@ fun NameRegister() {
     BasicTextField(
         value = nameRegister,
         onValueChange = {
-            nameRegister = it
+            onTextFieldNameRegisterChange(it)
             isErrorNameRegister = false
         },
         modifier = Modifier
@@ -217,7 +244,7 @@ fun NameRegister() {
             textDecoration = TextDecoration.None
         ),
         keyboardOptions = KeyboardOptions(
-            keyboardType = KeyboardType.Number,
+            keyboardType = KeyboardType.Text,
             imeAction = ImeAction.Next
         ),
         keyboardActions = KeyboardActions(
@@ -234,6 +261,14 @@ fun NameRegister() {
         OutlinedTextFieldDefaults.DecorationBox(
             value = nameRegister,
             innerTextField = {
+                /* Box(modifier = Modifier) {
+                     if (nameRegister.isEmpty()) {
+                         Text(
+                             text = "Tu Email",
+                             color = LocalContentColor.current.copy(alpha = 0.6f)
+                         )
+                     }
+                 }*/
                 innerTextField()
             },
             enabled = true,
@@ -263,6 +298,23 @@ fun NameRegister() {
                     tint = Color.Unspecified
                 )
             },
+            trailingIcon = {
+                if (isFocusedNameRegister && nameRegister.isNotEmpty()) {
+                    IconButton(
+                        onClick = { clearNameRegister() },
+                        modifier = Modifier.size(64.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Cancel,
+                            contentDescription = null,
+                            modifier = Modifier
+                                .padding(all = 8.dp)
+                                .size(48.dp),
+                            tint = Color.Unspecified
+                        )
+                    }
+                }
+            },
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = Color.Black,
                 unfocusedBorderColor = Color.Black,
@@ -291,9 +343,12 @@ fun NameRegister() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LastNameRegister() {
+fun LastNameRegister(
+    lastNameRegister: State<String>,
+    clearLastNameRegister: () -> Unit,
+    onTextFieldLastNameRegisterChange: (String) -> Unit
+) {
 
-    var lastNameRegister by remember { mutableStateOf("") }
     var isErrorLastNameRegister by remember { mutableStateOf(false) }
     var isFocusedLastNameRegister by remember { mutableStateOf(false) }
     val interactionSourceLastName = remember { MutableInteractionSource() }
@@ -302,9 +357,9 @@ fun LastNameRegister() {
     Spacer(modifier = Modifier.height(16.dp))
     //input last name register
     BasicTextField(
-        value = lastNameRegister,
+        value = lastNameRegister.value,
         onValueChange = {
-            lastNameRegister = it
+            onTextFieldLastNameRegisterChange(it)
             isErrorLastNameRegister = false
         },
         modifier = Modifier
@@ -323,7 +378,7 @@ fun LastNameRegister() {
             textDecoration = TextDecoration.None
         ),
         keyboardOptions = KeyboardOptions(
-            keyboardType = KeyboardType.Number,
+            keyboardType = KeyboardType.Text,
             imeAction = ImeAction.Next
         ),
         keyboardActions = KeyboardActions(
@@ -338,7 +393,7 @@ fun LastNameRegister() {
         cursorBrush = SolidColor(Color.Black)
     ) { innerTextField ->
         OutlinedTextFieldDefaults.DecorationBox(
-            value = lastNameRegister,
+            value = lastNameRegister.value,
             innerTextField = {
                 innerTextField()
             },
@@ -369,6 +424,23 @@ fun LastNameRegister() {
                     tint = Color.Unspecified
                 )
             },
+            trailingIcon = {
+                if (isFocusedLastNameRegister && lastNameRegister.value.isNotEmpty()) {
+                    IconButton(
+                        onClick = { clearLastNameRegister() },
+                        modifier = Modifier.size(64.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Cancel,
+                            contentDescription = null,
+                            modifier = Modifier
+                                .padding(all = 8.dp)
+                                .size(48.dp),
+                            tint = Color.Unspecified
+                        )
+                    }
+                }
+            },
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = Color.Black,
                 unfocusedBorderColor = Color.Black,
@@ -397,9 +469,13 @@ fun LastNameRegister() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EmailRegister() {
+fun EmailRegister(
+    emailRegister: State<String>,
+    clearEmailRegister: () -> Unit,
+    onTextFieldEmailRegisterChange: (String) -> Unit,
+) {
 
-    var emailRegister by rememberSaveable { mutableStateOf("") }
+    //var emailRegister by rememberSaveable { mutableStateOf("") }
     var isErrorEmailRegister by remember { mutableStateOf(false) }
     var isFocusedEmailRegister by remember { mutableStateOf(false) }
     val interactionSourceEmail = remember { MutableInteractionSource() }
@@ -408,9 +484,9 @@ fun EmailRegister() {
     Spacer(modifier = Modifier.height(16.dp))
     //input last name register
     BasicTextField(
-        value = emailRegister,
+        value = emailRegister.value,
         onValueChange = {
-            emailRegister = it
+            onTextFieldEmailRegisterChange(it)
             isErrorEmailRegister = false
         },
         modifier = Modifier
@@ -444,7 +520,7 @@ fun EmailRegister() {
         cursorBrush = SolidColor(Color.Black)
     ) { innerTextField ->
         OutlinedTextFieldDefaults.DecorationBox(
-            value = emailRegister,
+            value = emailRegister.value,
             innerTextField = {
                 innerTextField()
             },
@@ -475,11 +551,28 @@ fun EmailRegister() {
                     tint = Color.Unspecified
                 )
             },
+            trailingIcon = {
+                if (isFocusedEmailRegister && emailRegister.value.isNotEmpty()) {
+                    IconButton(
+                        onClick = { clearEmailRegister() },
+                        modifier = Modifier.size(64.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Cancel,
+                            contentDescription = null,
+                            modifier = Modifier
+                                .padding(all = 8.dp)
+                                .size(48.dp),
+                            tint = Color.Unspecified
+                        )
+                    }
+                }
+            },
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = Color.Black,
                 unfocusedBorderColor = Color.Black,
             ),
-            contentPadding = PaddingValues(start = 16.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp),
             // update border thickness and shape
             container = {
                 OutlinedTextFieldDefaults.ContainerBox(
@@ -513,13 +606,14 @@ fun DescriptionRegister() {
 }
 
 @Composable
-fun GoToRegisterButton(navigateToMain: () -> Unit) {
+fun GoToRegisterButton(buttonRegisterEnable: State<Boolean>, goToRegisterButton: () -> Unit) {
     Spacer(modifier = Modifier.height(32.dp))
     Button(
-        onClick = { navigateToMain() },
+        onClick = { goToRegisterButton() },
         modifier = Modifier
             .fillMaxWidth()
             .height(50.dp),
+        enabled = buttonRegisterEnable.value,
         colors = ButtonDefaults.elevatedButtonColors(
             containerColor = Color(0xFFFF5E00),
             contentColor = Color(0XFFFFFFFF)

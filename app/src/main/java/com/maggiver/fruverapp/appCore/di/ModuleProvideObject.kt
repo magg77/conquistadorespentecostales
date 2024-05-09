@@ -4,7 +4,6 @@ import androidx.compose.ui.text.input.VisualTransformation
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
-import dagger.hilt.android.components.ViewModelComponent
 import dagger.hilt.components.SingletonComponent
 
 @Module

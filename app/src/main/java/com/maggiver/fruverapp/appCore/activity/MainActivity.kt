@@ -17,9 +17,6 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
-    //private val authViewModel: AuthViewModel by viewModels()
-
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
@@ -27,7 +24,8 @@ class MainActivity : ComponentActivity() {
 
                 val contextLocal = LocalContext.current
                 val navController = rememberNavController()
-                val authViewModel: AuthViewModel by viewModels()
+                //val authViewModel: AuthViewModel by viewModels()
+                val authViewModel by viewModels<AuthViewModel>()
 
                 NavHost(
                     navController = navController,

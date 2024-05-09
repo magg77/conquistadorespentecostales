@@ -1,12 +1,19 @@
 package com.maggiver.fruverapp.auth.presentation
 
+import android.util.Patterns
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.liveData
+import androidx.lifecycle.viewModelScope
 import com.maggiver.fruverapp.appCore.utils.NumberPhoneInputVisualTransformation
 import com.maggiver.fruverapp.auth.domain.UserCaseAuthContract
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 
@@ -32,24 +39,130 @@ import javax.inject.Inject
  */
 
 @HiltViewModel
-class AuthViewModel @Inject constructor(private val userCaseAuth: UserCaseAuthContract): ViewModel()  {
+class AuthViewModel @Inject constructor(private val userCaseAuth: UserCaseAuthContract) :
+    ViewModel() {
+
+
+    //fields layout register*********************************************
 
     @Inject
     lateinit var visualTransformationNumber: NumberPhoneInputVisualTransformation
 
-    private val _nameRegister = MutableLiveData<String>()
+    //name register
+    private var _nameRegister = MutableLiveData<String>()
     val nameRegister: LiveData<String> = _nameRegister
 
+    fun onTextFieldNameRegisterChange(name: String) {
+        _nameRegister.value = name
+        onRegisterFieldsValid(
+            nameRegister = nameRegister.value.toString(),
+            lastNameRegister = lastNameRegister.value.toString(),
+            emailRegister = emailRegister.value.toString()
+        )
+    }
+
+    private fun isNameRegisterValid(nameRegister: String): Boolean {
+        return nameRegister.length > 5
+    }
+
+    fun clearNameRegister() {
+        _nameRegister.value = ""
+        onRegisterFieldsValid(
+            nameRegister = nameRegister.value.toString(),
+            lastNameRegister = lastNameRegister.value.toString(),
+            emailRegister = emailRegister.value.toString()
+        )
+    }
+
+
+    //lastname register -------------------------------------------------------
     private val _lastNameRegister = MutableLiveData<String>()
     val lastNameRegister: LiveData<String>
         get() = _lastNameRegister
 
+    fun onTextFieldLastNameRegisterChange(lastName: String) {
+        _lastNameRegister.value = lastName
+        onRegisterFieldsValid(
+            nameRegister = nameRegister.value.toString(),
+            lastNameRegister = lastNameRegister.value.toString(),
+            emailRegister = emailRegister.value.toString()
+        )
+    }
+
+    private fun isLastNameRegisterValid(lastNameRegister: String): Boolean {
+        return lastNameRegister.length > 5
+    }
+
+    fun clearLastNameRegister() {
+        _lastNameRegister.value = ""
+        onRegisterFieldsValid(
+            nameRegister = nameRegister.value.toString(),
+            lastNameRegister = lastNameRegister.value.toString(),
+            emailRegister = emailRegister.value.toString()
+        )
+    }
+
+
+    //email register -------------------------------------------------------
+    private val _emailRegister: MutableLiveData<String> = MutableLiveData("")
+    val emailRegister: LiveData<String>
+        get() = _emailRegister
+
+    fun onTextFieldEmailRegisterChange(email: String) {
+        _emailRegister.value = email
+        onRegisterFieldsValid(
+            nameRegister = nameRegister.value.toString(),
+            lastNameRegister = lastNameRegister.value.toString(),
+            emailRegister = emailRegister.value.toString()
+        )
+    }
+
+    private fun isEmailRegisterValid(emailRegister: String): Boolean =
+        Patterns.EMAIL_ADDRESS.matcher(emailRegister).matches()
+
+    fun clearEmailRegister() {
+        _emailRegister.value = ""
+        onRegisterFieldsValid(
+            nameRegister = nameRegister.value.toString(),
+            lastNameRegister = lastNameRegister.value.toString(),
+            emailRegister = emailRegister.value.toString()
+        )
+    }
+
+    //status validation fields register -------------------------------------------------------
+    private var _buttonRegisterEnable = MutableStateFlow<Boolean>(false)
+    val buttonRegisterEnable: StateFlow<Boolean> = _buttonRegisterEnable.asStateFlow()
+        .stateIn(
+            initialValue = false,
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000)
+        )
+
+    private fun onRegisterFieldsValid(
+        nameRegister: String,
+        lastNameRegister: String,
+        emailRegister: String
+    ) {
+        var valid1 = isNameRegisterValid(nameRegister)
+        var valid2 = isLastNameRegisterValid(lastNameRegister)
+        var valid3 = isEmailRegisterValid(emailRegister)
+
+        _buttonRegisterEnable.value =
+            isNameRegisterValid(nameRegister) &&
+                    isLastNameRegisterValid(lastNameRegister) &&
+                    isEmailRegisterValid(emailRegister)
+    }
+
+    fun goToRegisterButtonNext() {
+
+    }
+
+    //fields layout register*********************************************
 
 
     fun getAuth() = liveData {
         emit(userCaseAuth.invoke())
     }
-
 
 
 }
