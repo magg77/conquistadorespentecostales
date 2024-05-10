@@ -53,6 +53,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.text.isDigitsOnly
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.maggiver.fruverapp.R
 import com.maggiver.fruverapp.auth.presentation.AuthViewModel
@@ -161,7 +162,10 @@ fun NumberLogin(authViewModel: AuthViewModel) {
     BasicTextField(
         value = phoneNumber,
         onValueChange = {
-            phoneNumber = it
+
+            if (it.isDigitsOnly()) phoneNumber = it
+
+
             isErrorNumber = false
         },
         modifier = Modifier

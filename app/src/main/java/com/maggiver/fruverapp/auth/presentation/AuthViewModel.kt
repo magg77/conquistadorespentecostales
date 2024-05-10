@@ -9,11 +9,13 @@ import androidx.lifecycle.viewModelScope
 import com.maggiver.fruverapp.appCore.utils.NumberPhoneInputVisualTransformation
 import com.maggiver.fruverapp.auth.domain.UserCaseAuthContract
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
+import java.util.regex.Pattern
 import javax.inject.Inject
 
 
@@ -49,11 +51,13 @@ class AuthViewModel @Inject constructor(private val userCaseAuth: UserCaseAuthCo
     lateinit var visualTransformationNumber: NumberPhoneInputVisualTransformation
 
     //name register
-    private var _nameRegister = MutableLiveData<String>()
+    private var _nameRegister = MutableLiveData<String>("")
     val nameRegister: LiveData<String> = _nameRegister
 
     fun onTextFieldNameRegisterChange(name: String) {
         _nameRegister.value = name
+
+        isNameRegisterValid(nameRegister.value.toString())
         onRegisterFieldsValid(
             nameRegister = nameRegister.value.toString(),
             lastNameRegister = lastNameRegister.value.toString(),
@@ -61,8 +65,29 @@ class AuthViewModel @Inject constructor(private val userCaseAuth: UserCaseAuthCo
         )
     }
 
+    private var _isErrorNameRegister = MutableLiveData<Boolean>(true)
+    val isErrorNameRegister: LiveData<Boolean> = _isErrorNameRegister
+
     private fun isNameRegisterValid(nameRegister: String): Boolean {
-        return nameRegister.length > 5
+        var nameLenght: Boolean = false
+        if (nameRegister.length > 2) {
+            _isErrorNameRegister.value = true
+            nameLenght = true
+        } else {
+            _isErrorNameRegister.value = false
+            nameLenght = false
+        }
+
+        var nameOnlyCharacters = false
+        if (Pattern.compile("[a-zA-Z]*").matcher(nameRegister).matches()) {
+            _isErrorNameRegister.value = true
+            nameOnlyCharacters = true
+        } else {
+            _isErrorNameRegister.value = false
+            nameOnlyCharacters = false
+        }
+
+        return nameLenght && nameOnlyCharacters
     }
 
     fun clearNameRegister() {
@@ -76,12 +101,14 @@ class AuthViewModel @Inject constructor(private val userCaseAuth: UserCaseAuthCo
 
 
     //lastname register -------------------------------------------------------
-    private val _lastNameRegister = MutableLiveData<String>()
+    private val _lastNameRegister = MutableLiveData<String>("")
     val lastNameRegister: LiveData<String>
         get() = _lastNameRegister
 
     fun onTextFieldLastNameRegisterChange(lastName: String) {
         _lastNameRegister.value = lastName
+
+        isLastNameRegisterValid(lastNameRegister.value.toString())
         onRegisterFieldsValid(
             nameRegister = nameRegister.value.toString(),
             lastNameRegister = lastNameRegister.value.toString(),
@@ -89,8 +116,29 @@ class AuthViewModel @Inject constructor(private val userCaseAuth: UserCaseAuthCo
         )
     }
 
+    private var _isErrorLastNameRegister = MutableLiveData<Boolean>(true)
+    val isErrorLastNameRegister: LiveData<Boolean> = _isErrorLastNameRegister
+
     private fun isLastNameRegisterValid(lastNameRegister: String): Boolean {
-        return lastNameRegister.length > 5
+        var lastNameLenght: Boolean = false
+        if (lastNameRegister.length > 2) {
+            _isErrorLastNameRegister.value = true
+            lastNameLenght = true
+        } else {
+            _isErrorLastNameRegister.value = false
+            lastNameLenght = false
+        }
+
+        var lastNameLengthOnlyCharacters = false
+        if (Pattern.compile("[a-zA-Z]*").matcher(lastNameRegister).matches()) {
+            _isErrorLastNameRegister.value = true
+            lastNameLengthOnlyCharacters = true
+        } else {
+            _isErrorLastNameRegister.value = false
+            lastNameLengthOnlyCharacters = false
+        }
+
+        return lastNameLenght && lastNameLengthOnlyCharacters
     }
 
     fun clearLastNameRegister() {
@@ -110,6 +158,8 @@ class AuthViewModel @Inject constructor(private val userCaseAuth: UserCaseAuthCo
 
     fun onTextFieldEmailRegisterChange(email: String) {
         _emailRegister.value = email
+
+        isEmailRegisterValid(emailRegister.value.toString())
         onRegisterFieldsValid(
             nameRegister = nameRegister.value.toString(),
             lastNameRegister = lastNameRegister.value.toString(),
@@ -117,8 +167,26 @@ class AuthViewModel @Inject constructor(private val userCaseAuth: UserCaseAuthCo
         )
     }
 
-    private fun isEmailRegisterValid(emailRegister: String): Boolean =
-        Patterns.EMAIL_ADDRESS.matcher(emailRegister).matches()
+    private val _isErrorEmailRegister = MutableLiveData<Boolean>(true)
+    val isErrorEmailRegister: LiveData<Boolean> = _isErrorEmailRegister
+
+    private fun isEmailRegisterValid(emailRegister: String): Boolean{
+        if (emailRegister.isNotEmpty()) {
+            var emailRegisterLength: Boolean = false
+            if (Patterns.EMAIL_ADDRESS.matcher(emailRegister).matches()) {
+                _isErrorEmailRegister.value = true
+                emailRegisterLength = true
+            } else {
+                _isErrorEmailRegister.value = false
+                emailRegisterLength = false
+            }
+            return emailRegisterLength
+        } else {
+            return true
+        }
+
+    }
+
 
     fun clearEmailRegister() {
         _emailRegister.value = ""
@@ -130,6 +198,10 @@ class AuthViewModel @Inject constructor(private val userCaseAuth: UserCaseAuthCo
     }
 
     //status validation fields register -------------------------------------------------------
+    private var _isProgressBar = MutableLiveData<Boolean>()
+    val isProgressBar: LiveData<Boolean>
+        get() = _isProgressBar
+
     private var _buttonRegisterEnable = MutableStateFlow<Boolean>(false)
     val buttonRegisterEnable: StateFlow<Boolean> = _buttonRegisterEnable.asStateFlow()
         .stateIn(
@@ -143,18 +215,16 @@ class AuthViewModel @Inject constructor(private val userCaseAuth: UserCaseAuthCo
         lastNameRegister: String,
         emailRegister: String
     ) {
-        var valid1 = isNameRegisterValid(nameRegister)
-        var valid2 = isLastNameRegisterValid(lastNameRegister)
-        var valid3 = isEmailRegisterValid(emailRegister)
-
         _buttonRegisterEnable.value =
             isNameRegisterValid(nameRegister) &&
                     isLastNameRegisterValid(lastNameRegister) &&
                     isEmailRegisterValid(emailRegister)
     }
 
-    fun goToRegisterButtonNext() {
-
+    suspend fun goToRegisterButtonNext() {
+        _isProgressBar.value = true
+        delay(3000)
+        _isProgressBar.value = false
     }
 
     //fields layout register*********************************************
