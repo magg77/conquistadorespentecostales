@@ -2,10 +2,11 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 
-    id("androidx.navigation.safeargs.kotlin")
+    //id("kotlin-kapt")
     id("com.google.devtools.ksp")
-    id("kotlin-kapt")
     id("kotlin-parcelize")
+
+    id("androidx.navigation.safeargs.kotlin")
     id("com.google.dagger.hilt.android")
 
     id("com.google.gms.google-services")  // Add the Google services Gradle plugin
@@ -50,12 +51,13 @@ android {
         }
     }
     compileOptions {
-        isCoreLibraryDesugaringEnabled = true
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
+        //isCoreLibraryDesugaringEnabled = true
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
     }
     kotlinOptions {
-        jvmTarget = "1.8"
+        jvmTarget = "11"
+
     }
     buildFeatures {
         viewBinding = true
@@ -64,6 +66,7 @@ android {
     }
     composeOptions {
         kotlinCompilerExtensionVersion = "1.5.1"
+
     }
     packaging {
         resources {
@@ -78,12 +81,6 @@ dependencies {
         implementation("androidx.core:core-ktx:1.12.0")
         implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
         implementation("androidx.activity:activity-compose:1.9.0")
-
-    //firebase
-        implementation(platform("com.google.firebase:firebase-bom:32.8.0"))
-        implementation("com.google.firebase:firebase-analytics-ktx")
-        implementation("com.google.firebase:firebase-crashlytics-ktx")
-        implementation("com.google.firebase:firebase-auth-ktx")
 
     //constraintLayout
         //implementation ("androidx.constraintlayout:constraintlayout-compose:1.0.1")
@@ -101,17 +98,25 @@ dependencies {
 
     //navigation
         implementation("androidx.navigation:navigation-compose:${rootProject.extra["compose_navigation"]}")
-        implementation("androidx.navigation:navigation-common-ktx:2.7.6")
-        /*implementation("androidx.lifecycle:lifecycle-livedata-ktx:${rootProject.extra["liveData"]}")
-        implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:${rootProject.extra["liveData"]}")*/
+        implementation("androidx.navigation:navigation-common-ktx:${rootProject.extra["compose_navigation"]}")
+
+    //firebase
+        implementation(platform("com.google.firebase:firebase-bom:32.8.0"))
+        implementation("com.google.firebase:firebase-analytics-ktx")
+        implementation("com.google.firebase:firebase-crashlytics-ktx")
+        implementation("com.google.firebase:firebase-auth-ktx")
 
     //hilt
         implementation("com.google.dagger:hilt-android:${rootProject.extra["hilt_version"]}")
-        //implementation("androidx.legacy:legacy-support-v4:1.0.0")
         implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
-        annotationProcessor("com.google.dagger:hilt-compiler:${rootProject.extra["hilt_version"]}")
-        //kapt "com.google.dagger:hilt-compiler:$rootProject.hilt_version"
         ksp("com.google.dagger:hilt-compiler:${rootProject.extra["hilt_version"]}")
+
+    //room
+        implementation("androidx.room:room-runtime:${rootProject.extra["room_version"]}")       //relacionado con la compilacion
+        implementation("androidx.room:room-ktx:${rootProject.extra["room_version"]}")           //compatibilidad para corrutinas destinada a las transacciones de base de datos
+        ksp("androidx.room:room-compiler:${rootProject.extra["room_version"]}")
+        // optional - Paging 3 Integration
+        //implementation("androidx.room:room-paging:${rootProject.extra["room_version"]}")
 
     //compose : such as input and measurement/layout
         implementation(platform("androidx.compose:compose-bom:2024.03.00"))
@@ -121,14 +126,12 @@ dependencies {
         implementation("androidx.compose.ui:ui-util")
 
     //material
-        //implementation("androidx.compose.material3:material3:1.2.1")
-        implementation("androidx.compose.material3:material3:1.3.0-alpha06")
         //implementation("androidx.compose.material3:material3")
+        implementation("androidx.compose.material3:material3:1.3.0-alpha06")
         implementation("androidx.compose.material3:material3-window-size-class")
         implementation("androidx.compose.material3:material3-adaptive:1.0.0-alpha06")
         //implementation("androidx.compose.material3:material3-adaptive-navigation-suite:1.0.0-alpha05")
-        implementation("androidx.compose.material:material-icons-extended-android:1.6.4")
-
+        implementation("androidx.compose.material:material-icons-extended-android:1.6.7")
 
     //splash-screen
         implementation("androidx.core:core-splashscreen:1.0.1")
@@ -138,7 +141,7 @@ dependencies {
         implementation("com.airbnb.android:lottie-compose:6.4.0")
 
     //compatibilidad para componentes apis infereriores
-        coreLibraryDesugaring ("com.android.tools:desugar_jdk_libs:2.0.4")
+        //coreLibraryDesugaring ("com.android.tools:desugar_jdk_libs:2.0.4")
 
     //Logs
         implementation("com.jakewharton.timber:timber:5.0.1")

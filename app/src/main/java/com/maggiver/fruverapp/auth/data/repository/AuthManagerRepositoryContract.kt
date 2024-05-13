@@ -22,5 +22,5 @@ package com.maggiver.fruverapp.auth.data.repository
  * @Derecho_de_transformacion_distribucion_y_reproduccion_de_la_obra: facultad que tiene el titular o autor de un software de realizar cambios totales o parciales al código de su obra; ponerla a disposición del público o autorizar su difusión.
  */
 
-interface RepositoryAuthContract {
+interface AuthManagerRepositoryContract {
 }

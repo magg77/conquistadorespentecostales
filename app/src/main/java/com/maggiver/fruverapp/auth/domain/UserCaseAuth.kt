@@ -1,6 +1,5 @@
 package com.maggiver.fruverapp.auth.domain
 
-import com.maggiver.fruverapp.auth.data.repository.RepositoryAuthContract
 import javax.inject.Inject
 
 

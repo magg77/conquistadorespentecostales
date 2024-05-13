@@ -1,9 +1,8 @@
 
-
 buildscript {
-    val kotlin_version_root by extra("1.8.10")
-    val nav_version_root by extra("2.6.0")
+    val kotlin_version_root by extra("1.9.0")
 
+    val nav_version_root by extra("2.6.0")
     val gson_version by extra("2.10")
     val logging_interceptor by extra("4.11.0")
     val coroutines_android by extra("1.7.0")
@@ -14,14 +13,14 @@ buildscript {
     val recyclerView by extra("1.3.1")
     val recyclerview_selection by extra("1.1.0")
 
-    val room_version by extra("2.5.0")
+    val room_version by extra("2.6.1")
     val retrofit by extra("2.9.0")
     //val hilt_version by extra("2.47")
     val hilt_version by extra("2.51.1")
 
     val compose_ui by extra("1.5.3")
     /*val compose_navigation by extra("2.6.0")*/
-    val compose_navigation by extra("2.7.6")
+    val compose_navigation by extra("2.7.7")
 
     val API_URL_BASE_DEV by extra("https://www.api.com./")
     val API_URL_BASE_PROD by extra("https://www.api.com./")
@@ -32,8 +31,8 @@ buildscript {
     }
 
     dependencies {
-        //classpath("com.android.tools.build:gradle:8.0.0")               //AGP version
-        //classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:${rootProject.extra["kotlin_version_root"]}")
+        classpath("com.android.tools.build:gradle:8.0.0")               //AGP version
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:${rootProject.extra["kotlin_version_root"]}")
 
         classpath("androidx.navigation:navigation-safe-args-gradle-plugin:${rootProject.extra["nav_version_root"]}")
         classpath("com.google.dagger:hilt-android-gradle-plugin:${rootProject.extra["hilt_version"]}")
