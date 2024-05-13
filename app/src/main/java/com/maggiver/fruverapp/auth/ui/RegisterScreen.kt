@@ -17,17 +17,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Mail
 import androidx.compose.material.icons.outlined.Cancel
 import androidx.compose.material.icons.outlined.Email
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.PersonOutline
+import androidx.compose.material.icons.outlined.Security
+import androidx.compose.material.icons.outlined.SystemSecurityUpdateGood
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -39,8 +37,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -53,10 +49,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
@@ -116,15 +117,18 @@ fun RegisterScreen(
 
             val authViewModel: AuthViewModel = hiltViewModel<AuthViewModel>()
             //val authViewModelState: AuthViewModel by authViewModel.emailRegister.collectAsStateWithLifecycle("")
+            val keyboardController = LocalSoftwareKeyboardController.current
+            val focusManager = LocalFocusManager.current
 
-            val nameRegister by authViewModel.nameRegister.observeAsState(initial = "")
-            val isErrorNameRegister by authViewModel.isErrorNameRegister.observeAsState(initial = false)
-
-            val lastNameRegister = authViewModel.lastNameRegister.observeAsState(initial = "")
-            val isErrorLastNameRegister by authViewModel.isErrorLastNameRegister.observeAsState(initial = false)
 
             val emailRegister = authViewModel.emailRegister.observeAsState(initial = "")
             val isErrorEmailRegister by authViewModel.isErrorEmailRegister.observeAsState(initial = false)
+
+            val passwordRegister by authViewModel.passwordRegister.observeAsState(initial = "")
+            val isErrorPasswordRegister by authViewModel.isErrorPasswordRegister.observeAsState(initial = false)
+
+            val confirmPasswordRegister = authViewModel.confirmPasswordRegister.observeAsState(initial = "")
+            val isErrorConfirmPasswordRegister by authViewModel.isErrorPasswordConfirmRegister.observeAsState(initial = false)
 
             val buttonRegisterEnable =
                 authViewModel.buttonRegisterEnable.collectAsStateWithLifecycle()
@@ -138,41 +142,44 @@ fun RegisterScreen(
                 IndicatorProgressRegister()
                 ImageRegister()
 
-                NameRegister(
-                    nameRegister = nameRegister,
-                    isErrorNameRegister = isErrorNameRegister,
-                    clearNameRegister = { authViewModel.clearNameRegister() },
-                    onTextFieldNameRegisterChange = { authViewModel.onTextFieldNameRegisterChange(it) }
-                )
-
-                LastNameRegister(
-                    lastNameRegister = lastNameRegister,
-                    isErrorLastNameRegister = isErrorLastNameRegister,
-                    clearLastNameRegister = { authViewModel.clearLastNameRegister() },
-                    onTextFieldLastNameRegisterChange = {
-                        authViewModel.onTextFieldLastNameRegisterChange(
-                            it
-                        )
-                    }
-                )
-
                 EmailRegister(
                     emailRegister = emailRegister,
                     isErrorEmailRegister = isErrorEmailRegister,
-                    clearEmailRegister = { authViewModel.clearEmailRegister() },
-                    onTextFieldEmailRegisterChange = {
-                        authViewModel.onTextFieldEmailRegisterChange(
-                            it
-                        )
-                    }
+                    focusManager = focusManager,
+                    clearEmailRegister = { authViewModel.clearEmailRegister() }
+                ) {
+                    authViewModel.onTextFieldEmailRegisterChange(
+                        it
+                    )
+                }
+
+                PasswordRegister(
+                    passwordRegister = passwordRegister,
+                    isErrorPasswordRegister = isErrorPasswordRegister,
+                    focusManager = focusManager,
+                    clearPasswordRegister = { authViewModel.clearPasswordRegister() },
+                    onTextFieldPasswordRegister = { authViewModel.onTextFieldNameRegisterChange(it) }
                 )
 
+                ConfirmPasswordRegisterRegister(
+                    confirmPasswordRegister = confirmPasswordRegister,
+                    isErrorConfirmPasswordRegister = isErrorConfirmPasswordRegister,
+                    keyboardController = keyboardController,
+                    clearLastconfirmPasswordRegister = { authViewModel.clearConfirmPasswordRegister() }
+                ) {
+                    authViewModel.onTextFieldLastNameRegisterChange(
+                        it
+                    )
+                }
+
                 //DescriptionRegister()
+
                 GoToRegisterButton(buttonRegisterEnable) {
                     coroutineScope.launch {
-                        authViewModel.goToRegisterButtonNext()
+                        authViewModel.goToRegisterButtonNext(emailRegister, passwordRegister, confirmPasswordRegister)
                     }
                 }
+
                 GoToLoginAccount()
             }
 
@@ -254,291 +261,10 @@ fun ImageRegister() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NameRegister(
-    nameRegister: String,
-    isErrorNameRegister: Boolean,
-    clearNameRegister: () -> Unit,
-    onTextFieldNameRegisterChange: (String) -> Unit,
-) {
-    var isFocusedNameRegister by rememberSaveable { mutableStateOf(false) }
-    val interactionSourceName = remember { MutableInteractionSource() }
-    val visualTransformationName: VisualTransformation = VisualTransformation.None
-
-    Spacer(modifier = Modifier.height(0.dp))
-    //input phoneNumber
-    BasicTextField(
-        value = nameRegister,
-        onValueChange = {
-            onTextFieldNameRegisterChange(it)
-        },
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(50.dp)
-            .clickable { }
-            .onFocusChanged {
-                isFocusedNameRegister = it.isFocused
-            },
-        enabled = true,
-        readOnly = false,
-        textStyle = TextStyle(
-            fontStyle = FontStyle.Normal,
-            fontWeight = FontWeight.Bold,
-            fontSize = 24.sp,
-            textDecoration = TextDecoration.None
-        ),
-        keyboardOptions = KeyboardOptions(
-            capitalization = KeyboardCapitalization.Sentences,
-            keyboardType = KeyboardType.Text,
-            imeAction = ImeAction.Next
-        ),
-        keyboardActions = KeyboardActions(
-            onNext = {
-                //IME_ACTION_NEXT  -  IME_ACTION_DONE
-            }
-        ),
-        singleLine = true,
-        maxLines = 1,
-        visualTransformation = visualTransformationName,
-        interactionSource = interactionSourceName,
-        cursorBrush = SolidColor(Color.Black)
-    ) { innerTextField ->
-        OutlinedTextFieldDefaults.DecorationBox(
-            value = nameRegister,
-            innerTextField = {
-                /* Box(modifier = Modifier) {
-                     if (nameRegister.isEmpty()) {
-                         Text(
-                             text = "Tu Email",
-                             color = LocalContentColor.current.copy(alpha = 0.6f)
-                         )
-                     }
-                 }*/
-                innerTextField()
-            },
-            enabled = true,
-            singleLine = true,
-            visualTransformation = visualTransformationName,
-            interactionSource = interactionSourceName,
-            isError = !isErrorNameRegister,
-            placeholder = {
-                Text(
-                    text = "Nombre",
-                    modifier = Modifier.padding(start = 0.dp),
-                    color = LocalContentColor.current.copy(alpha = 0.5f),
-                    style = TextStyle(
-                        fontStyle = FontStyle.Normal,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp
-                    ),
-                )
-            },
-            leadingIcon = {
-                Icon(
-                    imageVector = Icons.Outlined.PersonOutline,
-                    contentDescription = null,
-                    modifier = Modifier
-                        .padding(start = 16.dp, end = 8.dp)
-                        .size(32.dp),
-                    tint = Color.Unspecified
-                )
-            },
-            trailingIcon = {
-                if (isFocusedNameRegister && nameRegister.isNotEmpty()) {
-                    IconButton(
-                        onClick = { clearNameRegister() },
-                        modifier = Modifier.size(64.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Cancel,
-                            contentDescription = null,
-                            modifier = Modifier
-                                .padding(all = 8.dp)
-                                .size(48.dp),
-                            tint = Color.Unspecified
-                        )
-                    }
-                }
-            },
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Color.Black,
-                unfocusedBorderColor = Color.Black,
-            ),
-            contentPadding = PaddingValues(start = 16.dp),
-            // update border thickness and shape
-            container = {
-                OutlinedTextFieldDefaults.Container(
-                    enabled = true,
-                    isError = !isErrorNameRegister,
-                    interactionSource = interactionSourceName,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color(0xFF000000),
-                        unfocusedBorderColor = Color(0xFF313131),
-                        focusedContainerColor = Color(0xFFF8F8F8),
-                        unfocusedContainerColor = Color(0xFFF2F2F2),
-                        errorBorderColor = Color(0xFFB00020),
-                        errorContainerColor = Color(0xFFE6E6E6)
-                    ),
-                    shape = RoundedCornerShape(8.dp) //OutlinedTextFieldDefaults.shape
-                )
-            }
-        )
-    }//END name register
-
-    if (!isErrorNameRegister && isFocusedNameRegister) {
-        Text(
-            text = "Ingresa  un nombre valido",
-            modifier = Modifier
-                .padding(top = 4.dp)
-                .fillMaxWidth(),
-            color = MaterialTheme.colorScheme.error,
-            textAlign = TextAlign.Start
-        )
-    }
-
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun LastNameRegister(
-    lastNameRegister: State<String>,
-    isErrorLastNameRegister: Boolean,
-    clearLastNameRegister: () -> Unit,
-    onTextFieldLastNameRegisterChange: (String) -> Unit
-) {
-    var isFocusedLastNameRegister by rememberSaveable { mutableStateOf(false) }
-    val interactionSourceLastName = remember { MutableInteractionSource() }
-    val visualTransformationLastName: VisualTransformation = VisualTransformation.None
-
-    Spacer(modifier = Modifier.height(16.dp))
-    //input last name register
-    BasicTextField(
-        value = lastNameRegister.value,
-        onValueChange = {
-            onTextFieldLastNameRegisterChange(it)
-        },
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(50.dp)
-            .clickable { }
-            .onFocusChanged {
-                isFocusedLastNameRegister = it.isFocused
-            },
-        enabled = true,
-        readOnly = false,
-        textStyle = TextStyle(
-            fontStyle = FontStyle.Normal,
-            fontWeight = FontWeight.Bold,
-            fontSize = 24.sp,
-            textDecoration = TextDecoration.None
-        ),
-        keyboardOptions = KeyboardOptions(
-            capitalization = KeyboardCapitalization.Sentences,
-            keyboardType = KeyboardType.Text,
-            imeAction = ImeAction.Next
-        ),
-        keyboardActions = KeyboardActions(
-            onNext = {
-                //IME_ACTION_NEXT  -  IME_ACTION_DONE
-            }
-        ),
-        singleLine = true,
-        maxLines = 1,
-        visualTransformation = visualTransformationLastName,
-        interactionSource = interactionSourceLastName,
-        cursorBrush = SolidColor(Color.Black)
-    ) { innerTextField ->
-        OutlinedTextFieldDefaults.DecorationBox(
-            value = lastNameRegister.value,
-            innerTextField = {
-                innerTextField()
-            },
-            enabled = true,
-            singleLine = true,
-            visualTransformation = visualTransformationLastName,
-            interactionSource = interactionSourceLastName,
-            isError = !isErrorLastNameRegister,
-            placeholder = {
-                Text(
-                    text = "Apellido",
-                    modifier = Modifier.padding(start = 0.dp),
-                    color = LocalContentColor.current.copy(alpha = 0.5f),
-                    style = TextStyle(
-                        fontStyle = FontStyle.Normal,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp
-                    ),
-                )
-            },
-            leadingIcon = {
-                Icon(
-                    imageVector = Icons.Outlined.Person,
-                    contentDescription = null,
-                    modifier = Modifier
-                        .padding(start = 16.dp, end = 8.dp)
-                        .size(32.dp),
-                    tint = Color.Unspecified
-                )
-            },
-            trailingIcon = {
-                if (isFocusedLastNameRegister && lastNameRegister.value.isNotEmpty()) {
-                    IconButton(
-                        onClick = { clearLastNameRegister() },
-                        modifier = Modifier.size(64.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Cancel,
-                            contentDescription = null,
-                            modifier = Modifier
-                                .padding(all = 8.dp)
-                                .size(48.dp),
-                            tint = Color.Unspecified
-                        )
-                    }
-                }
-            },
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Color.Black,
-                unfocusedBorderColor = Color.Black,
-            ),
-            contentPadding = PaddingValues(start = 16.dp),
-            // update border thickness and shape
-            container = {
-                OutlinedTextFieldDefaults.Container(
-                    enabled = true,
-                    isError = !isErrorLastNameRegister,
-                    interactionSource = interactionSourceLastName,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color(0xFF000000),
-                        unfocusedBorderColor = Color(0xFF313131),
-                        focusedContainerColor = Color(0xFFF8F8F8),
-                        unfocusedContainerColor = Color(0xFFF2F2F2),
-                        errorBorderColor = Color(0xFFB00020),
-                        errorContainerColor = Color(0xFFE6E6E6)
-                    ),
-                    shape = RoundedCornerShape(8.dp) //OutlinedTextFieldDefaults.shape
-                )
-            }
-        )
-    }//END last name
-
-    if (!isErrorLastNameRegister && isFocusedLastNameRegister) {
-        Text(
-            text = "Ingresa  un Apellido valido",
-            modifier = Modifier
-                .padding(top = 4.dp)
-                .fillMaxWidth(),
-            color = MaterialTheme.colorScheme.error,
-            textAlign = TextAlign.Start
-        )
-    }
-
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
 fun EmailRegister(
     emailRegister: State<String>,
     isErrorEmailRegister: Boolean,
+    focusManager: FocusManager,
     clearEmailRegister: () -> Unit,
     onTextFieldEmailRegisterChange: (String) -> Unit,
 ) {
@@ -546,7 +272,6 @@ fun EmailRegister(
     val interactionSourceEmail = remember { MutableInteractionSource() }
     val visualTransformationEmail: VisualTransformation = VisualTransformation.None
 
-    Spacer(modifier = Modifier.height(16.dp))
     //input last name register
     BasicTextField(
         value = emailRegister.value,
@@ -574,7 +299,7 @@ fun EmailRegister(
         ),
         keyboardActions = KeyboardActions(
             onNext = {
-                //IME_ACTION_NEXT  -  IME_ACTION_DONE
+                focusManager.moveFocus(FocusDirection.Down)
             }
         ),
         singleLine = true,
@@ -669,8 +394,292 @@ fun EmailRegister(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DescriptionRegister() {
+fun PasswordRegister(
+    passwordRegister: String,
+    isErrorPasswordRegister: Boolean,
+    focusManager: FocusManager,
+    clearPasswordRegister: () -> Unit,
+    onTextFieldPasswordRegister: (String) -> Unit,
+) {
+    var isFocusedPasswordRegister by rememberSaveable { mutableStateOf(false) }
+    val interactionSourcePassword = remember { MutableInteractionSource() }
+    val visualTransformationPassword: VisualTransformation = VisualTransformation.None
+
+    Spacer(modifier = Modifier.height(16.dp))
+    //input passwordRegister
+    BasicTextField(
+        value = passwordRegister,
+        onValueChange = {
+            onTextFieldPasswordRegister(it)
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(50.dp)
+            .clickable { }
+            .onFocusChanged {
+                isFocusedPasswordRegister = it.isFocused
+            },
+        enabled = true,
+        readOnly = false,
+        textStyle = TextStyle(
+            fontStyle = FontStyle.Normal,
+            fontWeight = FontWeight.Bold,
+            fontSize = 24.sp,
+            textDecoration = TextDecoration.None
+        ),
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.None,
+            keyboardType = KeyboardType.Text,
+            imeAction = ImeAction.Next
+        ),
+        keyboardActions = KeyboardActions(
+            onNext = {
+                focusManager.moveFocus(FocusDirection.Down)
+            }
+        ),
+        singleLine = true,
+        maxLines = 1,
+        visualTransformation = visualTransformationPassword,
+        interactionSource = interactionSourcePassword,
+        cursorBrush = SolidColor(Color.Black)
+    ) { innerTextField ->
+        OutlinedTextFieldDefaults.DecorationBox(
+            value = passwordRegister,
+            innerTextField = {
+                /* Box(modifier = Modifier) {
+                     if (nameRegister.isEmpty()) {
+                         Text(
+                             text = "Tu Email",
+                             color = LocalContentColor.current.copy(alpha = 0.6f)
+                         )
+                     }
+                 }*/
+                innerTextField()
+            },
+            enabled = true,
+            singleLine = true,
+            visualTransformation = visualTransformationPassword,
+            interactionSource = interactionSourcePassword,
+            isError = !isErrorPasswordRegister,
+            placeholder = {
+                Text(
+                    text = "Clave",
+                    modifier = Modifier.padding(start = 0.dp),
+                    color = LocalContentColor.current.copy(alpha = 0.5f),
+                    style = TextStyle(
+                        fontStyle = FontStyle.Normal,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp
+                    ),
+                )
+            },
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Outlined.Security,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .padding(start = 16.dp, end = 8.dp)
+                        .size(32.dp),
+                    tint = Color.Unspecified
+                )
+            },
+            trailingIcon = {
+                if (isFocusedPasswordRegister && passwordRegister.isNotEmpty()) {
+                    IconButton(
+                        onClick = { clearPasswordRegister() },
+                        modifier = Modifier.size(64.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Cancel,
+                            contentDescription = null,
+                            modifier = Modifier
+                                .padding(all = 8.dp)
+                                .size(48.dp),
+                            tint = Color.Unspecified
+                        )
+                    }
+                }
+            },
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Color.Black,
+                unfocusedBorderColor = Color.Black,
+            ),
+            contentPadding = PaddingValues(start = 16.dp),
+            // update border thickness and shape
+            container = {
+                OutlinedTextFieldDefaults.Container(
+                    enabled = true,
+                    isError = !isErrorPasswordRegister,
+                    interactionSource = interactionSourcePassword,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = Color(0xFF000000),
+                        unfocusedBorderColor = Color(0xFF313131),
+                        focusedContainerColor = Color(0xFFF8F8F8),
+                        unfocusedContainerColor = Color(0xFFF2F2F2),
+                        errorBorderColor = Color(0xFFB00020),
+                        errorContainerColor = Color(0xFFE6E6E6)
+                    ),
+                    shape = RoundedCornerShape(8.dp) //OutlinedTextFieldDefaults.shape
+                )
+            }
+        )
+    }//END password register
+
+    if (!isErrorPasswordRegister && isFocusedPasswordRegister) {
+        Text(
+            text = "Ingresa  una clave valida",
+            modifier = Modifier
+                .padding(top = 4.dp)
+                .fillMaxWidth(),
+            color = MaterialTheme.colorScheme.error,
+            textAlign = TextAlign.Start
+        )
+    }
+
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ConfirmPasswordRegisterRegister(
+    confirmPasswordRegister: State<String>,
+    isErrorConfirmPasswordRegister: Boolean,
+    keyboardController: SoftwareKeyboardController?,
+    clearLastconfirmPasswordRegister: () -> Unit,
+    onTextFieldconfirmPasswordRegisterChange: (String) -> Unit
+) {
+    var isFocusedLastPassword2Register by rememberSaveable { mutableStateOf(false) }
+    val interactionSourceLastPassword2 = remember { MutableInteractionSource() }
+    val visualTransformationLastPassword2: VisualTransformation = VisualTransformation.None
+
+    Spacer(modifier = Modifier.height(16.dp))
+    //input confirm password register
+    BasicTextField(
+        value = confirmPasswordRegister.value,
+        onValueChange = {
+            onTextFieldconfirmPasswordRegisterChange(it)
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(50.dp)
+            .clickable { }
+            .onFocusChanged {
+                isFocusedLastPassword2Register = it.isFocused
+            },
+        enabled = true,
+        readOnly = false,
+        textStyle = TextStyle(
+            fontStyle = FontStyle.Normal,
+            fontWeight = FontWeight.Bold,
+            fontSize = 24.sp,
+            textDecoration = TextDecoration.None
+        ),
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.None,
+            keyboardType = KeyboardType.Text,
+            imeAction = ImeAction.Done
+        ),
+        keyboardActions = KeyboardActions(
+            onDone =  {
+                keyboardController!!.hide()
+            }
+        ),
+        singleLine = true,
+        maxLines = 1,
+        visualTransformation = visualTransformationLastPassword2,
+        interactionSource = interactionSourceLastPassword2,
+        cursorBrush = SolidColor(Color.Black)
+    ) { innerTextField ->
+        OutlinedTextFieldDefaults.DecorationBox(
+            value = confirmPasswordRegister.value,
+            innerTextField = {
+                innerTextField()
+            },
+            enabled = true,
+            singleLine = true,
+            visualTransformation = visualTransformationLastPassword2,
+            interactionSource = interactionSourceLastPassword2,
+            isError = !isErrorConfirmPasswordRegister,
+            placeholder = {
+                Text(
+                    text = "Cofirmar tu clave",
+                    modifier = Modifier.padding(start = 0.dp),
+                    color = LocalContentColor.current.copy(alpha = 0.5f),
+                    style = TextStyle(
+                        fontStyle = FontStyle.Normal,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp
+                    ),
+                )
+            },
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Outlined.SystemSecurityUpdateGood,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .padding(start = 16.dp, end = 8.dp)
+                        .size(32.dp),
+                    tint = Color.Unspecified
+                )
+            },
+            trailingIcon = {
+                if (isFocusedLastPassword2Register && confirmPasswordRegister.value.isNotEmpty()) {
+                    IconButton(
+                        onClick = { clearLastconfirmPasswordRegister() },
+                        modifier = Modifier.size(64.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Cancel,
+                            contentDescription = null,
+                            modifier = Modifier
+                                .padding(all = 8.dp)
+                                .size(48.dp),
+                            tint = Color.Unspecified
+                        )
+                    }
+                }
+            },
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Color.Black,
+                unfocusedBorderColor = Color.Black,
+            ),
+            contentPadding = PaddingValues(start = 16.dp),
+            // update border thickness and shape
+            container = {
+                OutlinedTextFieldDefaults.Container(
+                    enabled = true,
+                    isError = !isErrorConfirmPasswordRegister,
+                    interactionSource = interactionSourceLastPassword2,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = Color(0xFF000000),
+                        unfocusedBorderColor = Color(0xFF313131),
+                        focusedContainerColor = Color(0xFFF8F8F8),
+                        unfocusedContainerColor = Color(0xFFF2F2F2),
+                        errorBorderColor = Color(0xFFB00020),
+                        errorContainerColor = Color(0xFFE6E6E6)
+                    ),
+                    shape = RoundedCornerShape(8.dp) //OutlinedTextFieldDefaults.shape
+                )
+            }
+        )
+    }//END confirm password register
+
+    if (!isErrorConfirmPasswordRegister && isFocusedLastPassword2Register) {
+        Text(
+            text = "Ingresa  una clave valida valido",
+            modifier = Modifier
+                .padding(top = 4.dp)
+                .fillMaxWidth(),
+            color = MaterialTheme.colorScheme.error,
+            textAlign = TextAlign.Start
+        )
+    }
+
+}
+
+@Composable
+fun RegisterEmailDescription() {
     Spacer(modifier = Modifier.height(32.dp))
     Text(
         text = "Necesitamos verificar tu Email. Le enviaremos un correo de verificación, revisalo.",

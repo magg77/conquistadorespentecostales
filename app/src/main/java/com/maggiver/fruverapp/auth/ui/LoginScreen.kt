@@ -102,7 +102,6 @@ fun LoginScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
-            var authViewModelActivity = authViewModel.getAuth().value
             val authViewModelHilt = hiltViewModel<AuthViewModel>()
 
             TitleLogin()

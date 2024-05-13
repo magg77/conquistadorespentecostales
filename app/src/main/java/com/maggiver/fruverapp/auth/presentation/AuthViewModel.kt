@@ -1,10 +1,11 @@
 package com.maggiver.fruverapp.auth.presentation
 
+import android.util.Log
 import android.util.Patterns
+import androidx.compose.runtime.State
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.liveData
 import androidx.lifecycle.viewModelScope
 import com.maggiver.fruverapp.appCore.utils.NumberPhoneInputVisualTransformation
 import com.maggiver.fruverapp.auth.domain.UserCaseAuthContract
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
+import timber.log.Timber
 import java.util.regex.Pattern
 import javax.inject.Inject
 
@@ -45,111 +47,13 @@ class AuthViewModel @Inject constructor(private val userCaseAuth: UserCaseAuthCo
     ViewModel() {
 
 
-    //fields layout register*********************************************
+    /* fields layout register
+    * *******************************************************************************
+    * ******************************************************************************
+    * ******************************************************************************/
 
     @Inject
     lateinit var visualTransformationNumber: NumberPhoneInputVisualTransformation
-
-    //name register
-    private var _nameRegister = MutableLiveData<String>("")
-    val nameRegister: LiveData<String> = _nameRegister
-
-    fun onTextFieldNameRegisterChange(name: String) {
-        _nameRegister.value = name
-
-        isNameRegisterValid(nameRegister.value.toString())
-        onRegisterFieldsValid(
-            nameRegister = nameRegister.value.toString(),
-            lastNameRegister = lastNameRegister.value.toString(),
-            emailRegister = emailRegister.value.toString()
-        )
-    }
-
-    private var _isErrorNameRegister = MutableLiveData<Boolean>(true)
-    val isErrorNameRegister: LiveData<Boolean> = _isErrorNameRegister
-
-    private fun isNameRegisterValid(nameRegister: String): Boolean {
-        var nameLenght: Boolean = false
-        if (nameRegister.length > 2) {
-            _isErrorNameRegister.value = true
-            nameLenght = true
-        } else {
-            _isErrorNameRegister.value = false
-            nameLenght = false
-        }
-
-        var nameOnlyCharacters = false
-        if (Pattern.compile("[a-zA-Z]*").matcher(nameRegister).matches()) {
-            _isErrorNameRegister.value = true
-            nameOnlyCharacters = true
-        } else {
-            _isErrorNameRegister.value = false
-            nameOnlyCharacters = false
-        }
-
-        return nameLenght && nameOnlyCharacters
-    }
-
-    fun clearNameRegister() {
-        _nameRegister.value = ""
-        onRegisterFieldsValid(
-            nameRegister = nameRegister.value.toString(),
-            lastNameRegister = lastNameRegister.value.toString(),
-            emailRegister = emailRegister.value.toString()
-        )
-    }
-
-
-    //lastname register -------------------------------------------------------
-    private val _lastNameRegister = MutableLiveData<String>("")
-    val lastNameRegister: LiveData<String>
-        get() = _lastNameRegister
-
-    fun onTextFieldLastNameRegisterChange(lastName: String) {
-        _lastNameRegister.value = lastName
-
-        isLastNameRegisterValid(lastNameRegister.value.toString())
-        onRegisterFieldsValid(
-            nameRegister = nameRegister.value.toString(),
-            lastNameRegister = lastNameRegister.value.toString(),
-            emailRegister = emailRegister.value.toString()
-        )
-    }
-
-    private var _isErrorLastNameRegister = MutableLiveData<Boolean>(true)
-    val isErrorLastNameRegister: LiveData<Boolean> = _isErrorLastNameRegister
-
-    private fun isLastNameRegisterValid(lastNameRegister: String): Boolean {
-        var lastNameLenght: Boolean = false
-        if (lastNameRegister.length > 2) {
-            _isErrorLastNameRegister.value = true
-            lastNameLenght = true
-        } else {
-            _isErrorLastNameRegister.value = false
-            lastNameLenght = false
-        }
-
-        var lastNameLengthOnlyCharacters = false
-        if (Pattern.compile("[a-zA-Z]*").matcher(lastNameRegister).matches()) {
-            _isErrorLastNameRegister.value = true
-            lastNameLengthOnlyCharacters = true
-        } else {
-            _isErrorLastNameRegister.value = false
-            lastNameLengthOnlyCharacters = false
-        }
-
-        return lastNameLenght && lastNameLengthOnlyCharacters
-    }
-
-    fun clearLastNameRegister() {
-        _lastNameRegister.value = ""
-        onRegisterFieldsValid(
-            nameRegister = nameRegister.value.toString(),
-            lastNameRegister = lastNameRegister.value.toString(),
-            emailRegister = emailRegister.value.toString()
-        )
-    }
-
 
     //email register -------------------------------------------------------
     private val _emailRegister: MutableLiveData<String> = MutableLiveData("")
@@ -161,17 +65,17 @@ class AuthViewModel @Inject constructor(private val userCaseAuth: UserCaseAuthCo
 
         isEmailRegisterValid(emailRegister.value.toString())
         onRegisterFieldsValid(
-            nameRegister = nameRegister.value.toString(),
-            lastNameRegister = lastNameRegister.value.toString(),
-            emailRegister = emailRegister.value.toString()
+            emailRegister = emailRegister.value.toString(),
+            passwordRegister = passwordRegister.value.toString(),
+            confirmPasswordRegister = confirmPasswordRegister.value.toString()
         )
     }
 
     private val _isErrorEmailRegister = MutableLiveData<Boolean>(true)
     val isErrorEmailRegister: LiveData<Boolean> = _isErrorEmailRegister
 
-    private fun isEmailRegisterValid(emailRegister: String): Boolean{
-        if (emailRegister.isNotEmpty()) {
+    private fun isEmailRegisterValid(emailRegister: String): Boolean {
+        return if (emailRegister.isNotEmpty()) {
             var emailRegisterLength: Boolean = false
             if (Patterns.EMAIL_ADDRESS.matcher(emailRegister).matches()) {
                 _isErrorEmailRegister.value = true
@@ -180,22 +84,135 @@ class AuthViewModel @Inject constructor(private val userCaseAuth: UserCaseAuthCo
                 _isErrorEmailRegister.value = false
                 emailRegisterLength = false
             }
-            return emailRegisterLength
+            emailRegisterLength
         } else {
-            return true
+            true
         }
-
     }
 
 
     fun clearEmailRegister() {
         _emailRegister.value = ""
         onRegisterFieldsValid(
-            nameRegister = nameRegister.value.toString(),
-            lastNameRegister = lastNameRegister.value.toString(),
+            emailRegister = emailRegister.value.toString(),
+            passwordRegister = passwordRegister.value.toString(),
+            confirmPasswordRegister = confirmPasswordRegister.value.toString()
+        )
+    }
+
+
+
+    //password register -------------------------------------------------------
+    private var _passwordRegister = MutableLiveData<String>("")
+    val passwordRegister: LiveData<String> = _passwordRegister
+
+    fun onTextFieldNameRegisterChange(name: String) {
+        _passwordRegister.value = name
+
+        isPasswordRegisterValid(passwordRegister.value.toString())
+        onRegisterFieldsValid(
+            emailRegister = emailRegister.value.toString(),
+            passwordRegister = passwordRegister.value.toString(),
+            confirmPasswordRegister = confirmPasswordRegister.value.toString()
+        )
+    }
+
+    private var _isErrorPasswordRegister = MutableLiveData<Boolean>(true)
+    val isErrorPasswordRegister: LiveData<Boolean> = _isErrorPasswordRegister
+
+    private fun isPasswordRegisterValid(passwordRegister: String): Boolean {
+        var passwordLength: Boolean = false
+        if (passwordRegister.length > 2) {
+            _isErrorPasswordRegister.value = true
+            passwordLength = true
+        } else {
+            _isErrorPasswordRegister.value = false
+            passwordLength = false
+        }
+
+        var nameOnlyCharacters = false
+        if (Pattern.compile("[a-zA-Z]*").matcher(passwordRegister).matches()) {
+            _isErrorPasswordRegister.value = true
+            nameOnlyCharacters = true
+        } else {
+            _isErrorPasswordRegister.value = false
+            nameOnlyCharacters = false
+        }
+
+        return passwordLength && nameOnlyCharacters
+    }
+
+    fun clearPasswordRegister() {
+        _passwordRegister.value = ""
+        onRegisterFieldsValid(
+            emailRegister = emailRegister.value.toString(),
+            passwordRegister = passwordRegister.value.toString(),
+            confirmPasswordRegister = confirmPasswordRegister.value.toString()
+        )
+    }
+
+
+    //confirm password register -------------------------------------------------------
+    private val _confirmPasswordRegister = MutableLiveData<String>("")
+    val confirmPasswordRegister: LiveData<String>
+        get() = _confirmPasswordRegister
+
+    fun onTextFieldLastNameRegisterChange(lastName: String) {
+        _confirmPasswordRegister.value = lastName
+
+        isConfirmPasswordRegisterValid(confirmPasswordRegister.value.toString())
+        onRegisterFieldsValid(
+            emailRegister = emailRegister.value.toString(),
+            passwordRegister = passwordRegister.value.toString(),
+            confirmPasswordRegister = confirmPasswordRegister.value.toString()
+        )
+    }
+
+    private var _isErrorPasswordConfirmRegister = MutableLiveData<Boolean>(true)
+    val isErrorPasswordConfirmRegister: LiveData<Boolean> = _isErrorPasswordConfirmRegister
+
+    private fun isConfirmPasswordRegisterValid(confirPasswordRegister: String): Boolean {
+
+        var confirmPasswordLenght: Boolean = false
+        var confirmPasswordLengthOnlyCharacters = false
+        var confirmPassowrdEquals = false
+
+        if (confirPasswordRegister.length > 2) {
+            _isErrorPasswordConfirmRegister.value = true
+            confirmPasswordLenght = true
+        } else {
+            _isErrorPasswordConfirmRegister.value = false
+            confirmPasswordLenght = false
+        }
+
+        if (Pattern.compile("[a-zA-Z]*").matcher(confirPasswordRegister).matches()) {
+            _isErrorPasswordConfirmRegister.value = true
+            confirmPasswordLengthOnlyCharacters = true
+        } else {
+            _isErrorPasswordConfirmRegister.value = false
+            confirmPasswordLengthOnlyCharacters = false
+        }
+
+        if (confirmPasswordRegister.value.equals(passwordRegister.value)) {
+            _isErrorPasswordConfirmRegister.value = true
+            confirmPassowrdEquals = true
+        } else {
+            _isErrorPasswordConfirmRegister.value = false
+            confirmPassowrdEquals = false
+        }
+
+        return confirmPasswordLenght && confirmPasswordLengthOnlyCharacters && confirmPassowrdEquals
+    }
+
+    fun clearConfirmPasswordRegister() {
+        _confirmPasswordRegister.value = ""
+        onRegisterFieldsValid(
+            passwordRegister = passwordRegister.value.toString(),
+            confirmPasswordRegister = confirmPasswordRegister.value.toString(),
             emailRegister = emailRegister.value.toString()
         )
     }
+
 
     //status validation fields register -------------------------------------------------------
     private var _isProgressBar = MutableLiveData<Boolean>()
@@ -211,28 +228,37 @@ class AuthViewModel @Inject constructor(private val userCaseAuth: UserCaseAuthCo
         )
 
     private fun onRegisterFieldsValid(
-        nameRegister: String,
-        lastNameRegister: String,
-        emailRegister: String
+        emailRegister: String,
+        passwordRegister: String,
+        confirmPasswordRegister: String
     ) {
         _buttonRegisterEnable.value =
-            isNameRegisterValid(nameRegister) &&
-                    isLastNameRegisterValid(lastNameRegister) &&
+            isPasswordRegisterValid(passwordRegister) &&
+                    isConfirmPasswordRegisterValid(confirmPasswordRegister) &&
                     isEmailRegisterValid(emailRegister)
     }
 
-    suspend fun goToRegisterButtonNext() {
+    suspend fun goToRegisterButtonNext(
+        emailRegister: State<String>,
+        passwordRegister: String,
+        confirmPasswordRegister: State<String>
+    ) {
+        Timber.tag("register")
+            .i(emailRegister.value+"\n"
+                    +passwordRegister+"\n"
+                    +confirmPasswordRegister.value)
         _isProgressBar.value = true
         delay(3000)
         _isProgressBar.value = false
     }
 
-    //fields layout register*********************************************
+
+    /* fields layout register
+    * *******************************************************************************
+    * ******************************************************************************
+    * ******************************************************************************/
 
 
-    fun getAuth() = liveData {
-        emit(userCaseAuth.invoke())
-    }
 
 
 }
