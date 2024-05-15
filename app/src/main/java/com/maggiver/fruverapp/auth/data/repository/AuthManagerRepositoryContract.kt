@@ -23,4 +23,5 @@ package com.maggiver.fruverapp.auth.data.repository
  */
 
 interface AuthManagerRepositoryContract {
+
 }

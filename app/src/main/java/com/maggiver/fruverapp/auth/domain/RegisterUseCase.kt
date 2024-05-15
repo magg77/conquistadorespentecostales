@@ -1,5 +1,9 @@
 package com.maggiver.fruverapp.auth.domain
 
+import com.maggiver.fruverapp.appCore.valueObject.StateNetwork
+import com.maggiver.fruverapp.auth.data.repository.RegisterAccountRepositoryContract
+import com.maggiver.fruverapp.auth.domain.domainEntities.UserDomainEntity
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 
@@ -24,10 +28,20 @@ import javax.inject.Inject
  * @Derecho_de_transformacion_distribucion_y_reproduccion_de_la_obra: facultad que tiene el titular o autor de un software de realizar cambios totales o parciales al código de su obra; ponerla a disposición del público o autorizar su difusión.
  */
 
-class UserCaseAuth @Inject constructor() : UserCaseAuthContract {
+class RegisterAccountUseCase @Inject constructor(private val registerAccountRepository: RegisterAccountRepositoryContract) :
+    RegisterAccountUseCaseContract {
 
-    override fun invoke(): String {
-        return "hola"
+    //create account with email and password in firebase auth
+    override suspend fun createAccountWithEmailAndPasswordFirebaseUseCase(
+        userDomainEntity: UserDomainEntity
+    ): Flow<StateNetwork<Boolean>> {
+        return registerAccountRepository.createAccountWithEmailAndPasswordFirebaseRepository(
+            userDomainEntity
+        )
+    }
+
+    override fun validateEmailCreateAccountWithEmailAndPasswordFirebaseUseCase(): Boolean {
+        TODO("Not yet implemented")
     }
 
 

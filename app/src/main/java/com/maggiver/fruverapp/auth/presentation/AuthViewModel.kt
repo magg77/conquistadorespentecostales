@@ -1,22 +1,34 @@
 package com.maggiver.fruverapp.auth.presentation
 
-import android.util.Log
+import android.app.Application
 import android.util.Patterns
-import androidx.compose.runtime.State
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.firebase.auth.FirebaseAuthActionCodeException
+import com.google.firebase.auth.FirebaseAuthEmailException
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
+import com.google.firebase.auth.FirebaseAuthInvalidUserException
+import com.google.firebase.auth.FirebaseAuthMissingActivityForRecaptchaException
+import com.google.firebase.auth.FirebaseAuthMultiFactorException
+import com.google.firebase.auth.FirebaseAuthUserCollisionException
+import com.google.firebase.auth.FirebaseAuthWeakPasswordException
+import com.google.firebase.auth.FirebaseAuthWebException
 import com.maggiver.fruverapp.appCore.utils.NumberPhoneInputVisualTransformation
-import com.maggiver.fruverapp.auth.domain.UserCaseAuthContract
+import com.maggiver.fruverapp.appCore.valueObject.DataModels
+import com.maggiver.fruverapp.appCore.valueObject.StateNetwork
+import com.maggiver.fruverapp.auth.domain.RegisterAccountUseCase
+import com.maggiver.fruverapp.auth.domain.domainEntities.UserDomainEntity
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
-import timber.log.Timber
+import kotlinx.coroutines.launch
 import java.util.regex.Pattern
 import javax.inject.Inject
 
@@ -43,9 +55,11 @@ import javax.inject.Inject
  */
 
 @HiltViewModel
-class AuthViewModel @Inject constructor(private val userCaseAuth: UserCaseAuthContract) :
+class AuthViewModel @Inject constructor(
+    private val registerAccountUseCase: RegisterAccountUseCase,
+    private val application: Application
+) :
     ViewModel() {
-
 
     /* fields layout register
     * *******************************************************************************
@@ -55,11 +69,50 @@ class AuthViewModel @Inject constructor(private val userCaseAuth: UserCaseAuthCo
     @Inject
     lateinit var visualTransformationNumber: NumberPhoneInputVisualTransformation
 
-    //email register -------------------------------------------------------
     private val _emailRegister: MutableLiveData<String> = MutableLiveData("")
     val emailRegister: LiveData<String>
         get() = _emailRegister
 
+    private val _isErrorEmailRegister = MutableLiveData<Boolean>(true)
+    val isErrorEmailRegister: LiveData<Boolean> = _isErrorEmailRegister
+
+    private var _passwordRegister = MutableLiveData<String>("")
+    val passwordRegister: LiveData<String> = _passwordRegister
+
+    private val _confirmPasswordRegister = MutableLiveData<String>("")
+    val confirmPasswordRegister: LiveData<String>
+        get() = _confirmPasswordRegister
+
+    private var _isErrorPasswordRegister = MutableLiveData<Boolean>(true)
+    val isErrorPasswordRegister: LiveData<Boolean> = _isErrorPasswordRegister
+
+    private var _isErrorPasswordConfirmRegister = MutableLiveData<Boolean>(true)
+    val isErrorPasswordConfirmRegister: LiveData<Boolean> = _isErrorPasswordConfirmRegister
+
+    private var _buttonRegisterEnable = MutableStateFlow<Boolean>(false)
+    val buttonRegisterEnable: StateFlow<Boolean> = _buttonRegisterEnable.asStateFlow()
+        .stateIn(
+            initialValue = false,
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000)
+        )
+
+    private var _isProgressBar = MutableLiveData<Boolean>()
+    val isProgressBar: LiveData<Boolean>
+        get() = _isProgressBar
+
+    private var _uiStateRegisterEmailAndPassword: MutableStateFlow<StateNetwork<Boolean>> =
+        MutableStateFlow(StateNetwork.Loading(true))
+    val uiStateRegisterEmailAndPassword: StateFlow<StateNetwork<Boolean>> =
+        _uiStateRegisterEmailAndPassword.asStateFlow()
+            .stateIn(
+                initialValue = StateNetwork.Loading(false),
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000)
+            )
+
+
+    //email register -------------------------------------------------------
     fun onTextFieldEmailRegisterChange(email: String) {
         _emailRegister.value = email
 
@@ -70,9 +123,6 @@ class AuthViewModel @Inject constructor(private val userCaseAuth: UserCaseAuthCo
             confirmPasswordRegister = confirmPasswordRegister.value.toString()
         )
     }
-
-    private val _isErrorEmailRegister = MutableLiveData<Boolean>(true)
-    val isErrorEmailRegister: LiveData<Boolean> = _isErrorEmailRegister
 
     private fun isEmailRegisterValid(emailRegister: String): Boolean {
         return if (emailRegister.isNotEmpty()) {
@@ -101,11 +151,7 @@ class AuthViewModel @Inject constructor(private val userCaseAuth: UserCaseAuthCo
     }
 
 
-
     //password register -------------------------------------------------------
-    private var _passwordRegister = MutableLiveData<String>("")
-    val passwordRegister: LiveData<String> = _passwordRegister
-
     fun onTextFieldNameRegisterChange(name: String) {
         _passwordRegister.value = name
 
@@ -116,9 +162,6 @@ class AuthViewModel @Inject constructor(private val userCaseAuth: UserCaseAuthCo
             confirmPasswordRegister = confirmPasswordRegister.value.toString()
         )
     }
-
-    private var _isErrorPasswordRegister = MutableLiveData<Boolean>(true)
-    val isErrorPasswordRegister: LiveData<Boolean> = _isErrorPasswordRegister
 
     private fun isPasswordRegisterValid(passwordRegister: String): Boolean {
         var passwordLength: Boolean = false
@@ -153,10 +196,6 @@ class AuthViewModel @Inject constructor(private val userCaseAuth: UserCaseAuthCo
 
 
     //confirm password register -------------------------------------------------------
-    private val _confirmPasswordRegister = MutableLiveData<String>("")
-    val confirmPasswordRegister: LiveData<String>
-        get() = _confirmPasswordRegister
-
     fun onTextFieldLastNameRegisterChange(lastName: String) {
         _confirmPasswordRegister.value = lastName
 
@@ -167,9 +206,6 @@ class AuthViewModel @Inject constructor(private val userCaseAuth: UserCaseAuthCo
             confirmPasswordRegister = confirmPasswordRegister.value.toString()
         )
     }
-
-    private var _isErrorPasswordConfirmRegister = MutableLiveData<Boolean>(true)
-    val isErrorPasswordConfirmRegister: LiveData<Boolean> = _isErrorPasswordConfirmRegister
 
     private fun isConfirmPasswordRegisterValid(confirPasswordRegister: String): Boolean {
 
@@ -215,18 +251,6 @@ class AuthViewModel @Inject constructor(private val userCaseAuth: UserCaseAuthCo
 
 
     //status validation fields register -------------------------------------------------------
-    private var _isProgressBar = MutableLiveData<Boolean>()
-    val isProgressBar: LiveData<Boolean>
-        get() = _isProgressBar
-
-    private var _buttonRegisterEnable = MutableStateFlow<Boolean>(false)
-    val buttonRegisterEnable: StateFlow<Boolean> = _buttonRegisterEnable.asStateFlow()
-        .stateIn(
-            initialValue = false,
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000)
-        )
-
     private fun onRegisterFieldsValid(
         emailRegister: String,
         passwordRegister: String,
@@ -238,26 +262,95 @@ class AuthViewModel @Inject constructor(private val userCaseAuth: UserCaseAuthCo
                     isEmailRegisterValid(emailRegister)
     }
 
-    suspend fun goToRegisterButtonNext(
-        emailRegister: State<String>,
-        passwordRegister: String,
-        confirmPasswordRegister: State<String>
-    ) {
-        Timber.tag("register")
-            .i(emailRegister.value+"\n"
-                    +passwordRegister+"\n"
-                    +confirmPasswordRegister.value)
-        _isProgressBar.value = true
-        delay(3000)
-        _isProgressBar.value = false
-    }
-
 
     /* fields layout register
     * *******************************************************************************
     * ******************************************************************************
     * ******************************************************************************/
 
+
+    suspend fun goToRegisterButtonNext(
+        emailRegister: String,
+        passwordRegister: String
+    ) = viewModelScope.launch {
+
+        registerAccountUseCase.createAccountWithEmailAndPasswordFirebaseUseCase(
+            UserDomainEntity(
+                emailUser = emailRegister,
+                passwordUser = passwordRegister,
+            )
+        ).onStart {
+            _uiStateRegisterEmailAndPassword.value = StateNetwork.Loading(true)
+            _isProgressBar.value = true
+        }.catch {
+            _isProgressBar.value = false
+            when (it) {
+
+                //all the exceptions firebase auth
+
+                is FirebaseAuthActionCodeException -> {
+                    //Representa la excepción que es el resultado de un código fuera de banda vencido o no válido.
+                    _uiStateRegisterEmailAndPassword.value = StateNetwork.Error(it, it.message)
+                }
+
+                is FirebaseAuthEmailException -> {
+                    //Representa la excepción que es el resultado de un intento de enviar un correo electrónico a través de Firebase Auth (por ejemplo, un correo electrónico para restablecer la contraseña).
+                    _uiStateRegisterEmailAndPassword.value = StateNetwork.Error(it, it.message)
+                }
+
+                is FirebaseAuthInvalidCredentialsException -> {
+                    //Se lanza cuando una o más de las credenciales pasadas a un método no logran identificar y/o autenticar al usuario sujeto de esa operación. Inspeccione el código de error y el mensaje para descubrir la causa específica.
+                    _uiStateRegisterEmailAndPassword.value = StateNetwork.Error(it, it.message)
+                }
+
+                is FirebaseAuthInvalidUserException -> {
+                    //Se lanza al realizar una operación en una FirebaseUserinstancia que ya no es válida.
+                    _uiStateRegisterEmailAndPassword.value = StateNetwork.Error(it, it.message)
+                }
+
+                is FirebaseAuthMissingActivityForRecaptchaException -> {
+                    //Se produce cuando la solicitud de autenticación intentó recuperar un token reCAPTCHA, pero la actividad falta o es nula.
+                    _uiStateRegisterEmailAndPassword.value = StateNetwork.Error(it, it.message)
+                }
+
+                is FirebaseAuthMultiFactorException -> {
+                    //Esta excepción se devuelve cuando un usuario que inscribió previamente un segundo factor intenta iniciar sesión y pasa el primer factor exitosamente. Esta excepción ayudará a resolver el inicio de sesión brindando información al usuario sobre el desafío del segundo factor requerido para completar la operación de inicio de sesión y brindando el método para finalizar el intento de inicio de sesión.
+                    _uiStateRegisterEmailAndPassword.value = StateNetwork.Error(it, it.message)
+                }
+
+                is FirebaseAuthUserCollisionException -> {
+                    /*FirebaseUserSe lanza cuando no se pudo completar una operación en una instancia debido a un conflicto con otro usuario existente.*/
+                    //The email address is already in use by another account.
+                    _uiStateRegisterEmailAndPassword.value = StateNetwork.Error(it, "Email ya registrado")
+                }
+
+                is FirebaseAuthWeakPasswordException -> {
+                    /*Se produce cuando se utiliza una contraseña débil (menos de 6 caracteres) para crear una cuenta nueva o actualizar la contraseña de una cuenta existente. Úselo getReasonpara recibir un mensaje con el motivo por el cual falló la validación y que pueda mostrar a sus usuarios.*/
+                    //The given password is invalid. [ Password should be at least 6 characters ]
+                    _uiStateRegisterEmailAndPassword.value = StateNetwork.Error(it, it.message)
+                }
+
+                is FirebaseAuthInvalidCredentialsException -> {
+                    _uiStateRegisterEmailAndPassword.value = StateNetwork.Error(it, it.message)
+                }
+
+                is FirebaseAuthWebException -> {
+                    //Se lanza cuando no se puede completar una operación web.
+                    _uiStateRegisterEmailAndPassword.value = StateNetwork.Error(it, it.message)
+                }
+
+                else -> {
+                    //custom error
+                    _uiStateRegisterEmailAndPassword.value = StateNetwork.Error(it, it.message)
+                }
+            }
+        }.collect() {
+            var userEntity = DataModels.userEntity
+            _uiStateRegisterEmailAndPassword.value = it
+            _isProgressBar.value = false
+        }
+
+    }
 
 
 

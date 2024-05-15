@@ -1,8 +1,13 @@
 package com.maggiver.fruverapp.appCore.di
 
-import com.maggiver.fruverapp.appCore.utils.NumberPhoneInputVisualTransformation
-import com.maggiver.fruverapp.auth.domain.UserCaseAuth
-import com.maggiver.fruverapp.auth.domain.UserCaseAuthContract
+import com.maggiver.fruverapp.auth.data.provider.remote.server.NetworkHostFirebaseRemoteBd
+import com.maggiver.fruverapp.auth.data.provider.remote.server.NetworkHostFirebaseRemoteBdContract
+import com.maggiver.fruverapp.auth.data.provider.remote.server.NetworkServiceAuthenticator
+import com.maggiver.fruverapp.auth.data.provider.remote.server.NetworkServiceAuthenticatorContract
+import com.maggiver.fruverapp.auth.data.repository.RegisterAccountRepository
+import com.maggiver.fruverapp.auth.data.repository.RegisterAccountRepositoryContract
+import com.maggiver.fruverapp.auth.domain.RegisterAccountUseCase
+import com.maggiver.fruverapp.auth.domain.RegisterAccountUseCaseContract
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -35,7 +40,17 @@ import dagger.hilt.android.components.ViewModelComponent
 abstract class ModuleBindsContracts {
 
     @Binds
-    abstract fun authUserCase(userCaseAuth: UserCaseAuth): UserCaseAuthContract
+    abstract fun registerUseCase(registerUseCase: RegisterAccountUseCase): RegisterAccountUseCaseContract
+
+    @Binds
+    abstract fun registerRepository(registerRepository: RegisterAccountRepository): RegisterAccountRepositoryContract
+
+    @Binds
+    abstract fun networkServiceAuthenticator(networkServiceAuthenticator: NetworkServiceAuthenticator): NetworkServiceAuthenticatorContract
+
+    @Binds
+    abstract fun netWorkHostFirebaseRemoteBd(networkHostFirebaseRemoteBd: NetworkHostFirebaseRemoteBd): NetworkHostFirebaseRemoteBdContract
+
 
 
 }

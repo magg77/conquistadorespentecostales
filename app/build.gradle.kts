@@ -101,10 +101,11 @@ dependencies {
         implementation("androidx.navigation:navigation-common-ktx:${rootProject.extra["compose_navigation"]}")
 
     //firebase
-        implementation(platform("com.google.firebase:firebase-bom:32.8.0"))
+        implementation(platform("com.google.firebase:firebase-bom:33.0.0"))
         implementation("com.google.firebase:firebase-analytics-ktx")
         implementation("com.google.firebase:firebase-crashlytics-ktx")
         implementation("com.google.firebase:firebase-auth-ktx")
+        implementation("com.google.firebase:firebase-firestore-ktx")
 
     //hilt
         implementation("com.google.dagger:hilt-android:${rootProject.extra["hilt_version"]}")

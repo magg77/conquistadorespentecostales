@@ -1,11 +1,13 @@
-package com.maggiver.fruverapp.auth.data.repository
+package com.maggiver.fruverapp.auth.data.provider.remote.server
+
+import com.maggiver.fruverapp.auth.domain.domainEntities.UserDomainEntity
 
 
 /**
  * Created by
  * @AUTHOR: Daniel Maggiver Acevedo
  * @NICK_NAME: mackgaru
- * @DATE: 11,mayo,2024
+ * @DATE: 13,mayo,2024
  * @COMPAN: Juice
  * @EMAIL: dmacevedo00@misena.edu.co
  *
@@ -22,5 +24,8 @@ package com.maggiver.fruverapp.auth.data.repository
  * @Derecho_de_transformacion_distribucion_y_reproduccion_de_la_obra: facultad que tiene el titular o autor de un software de realizar cambios totales o parciales al código de su obra; ponerla a disposición del público o autorizar su difusión.
  */
 
-interface LoginUserRepositoryContract {
+interface NetworkHostFirebaseRemoteBdContract {
+
+    suspend fun createUserFirebaseRemoteBd(userDomainEntity: UserDomainEntity): Boolean
+
 }

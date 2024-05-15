@@ -1,10 +1,7 @@
 package com.maggiver.fruverapp.appCore.valueObject
 
 import android.app.Application
-import android.content.Context
-import com.maggiver.fruverapp.BuildConfig
 import dagger.hilt.android.HiltAndroidApp
-import timber.log.Timber
 
 
 /**
@@ -32,7 +29,7 @@ import timber.log.Timber
 @HiltAndroidApp
 class BaseApplication : Application() {
 
-    override fun onCreate() {
+    /*override fun onCreate() {
         super.onCreate()
         instance = this
 
@@ -49,5 +46,5 @@ class BaseApplication : Application() {
             get()  {
                 return instance.applicationContext
             }
-    }
+    }*/
 }

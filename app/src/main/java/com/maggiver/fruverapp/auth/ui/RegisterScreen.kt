@@ -1,5 +1,7 @@
 package com.maggiver.fruverapp.auth.ui
 
+import android.util.Log
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -36,8 +38,13 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
@@ -55,6 +62,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController
@@ -73,6 +81,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.maggiver.fruverapp.R
+import com.maggiver.fruverapp.appCore.valueObject.StateNetwork
 import com.maggiver.fruverapp.auth.presentation.AuthViewModel
 import kotlinx.coroutines.launch
 
@@ -105,7 +114,14 @@ fun RegisterScreen(
     navigateToLogin: () -> Unit,
     navigateToForgotePassword: () -> Unit
 ) {
-    Scaffold(modifier = Modifier) { paddingValues ->
+
+    val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    Scaffold(
+        modifier = Modifier,
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+    ) { paddingValues ->
 
         Column(
             modifier = Modifier
@@ -125,73 +141,126 @@ fun RegisterScreen(
             val isErrorEmailRegister by authViewModel.isErrorEmailRegister.observeAsState(initial = false)
 
             val passwordRegister by authViewModel.passwordRegister.observeAsState(initial = "")
-            val isErrorPasswordRegister by authViewModel.isErrorPasswordRegister.observeAsState(initial = false)
+            val isErrorPasswordRegister by authViewModel.isErrorPasswordRegister.observeAsState(
+                initial = false
+            )
 
-            val confirmPasswordRegister = authViewModel.confirmPasswordRegister.observeAsState(initial = "")
-            val isErrorConfirmPasswordRegister by authViewModel.isErrorPasswordConfirmRegister.observeAsState(initial = false)
+            val confirmPasswordRegister =
+                authViewModel.confirmPasswordRegister.observeAsState(initial = "")
+            val isErrorConfirmPasswordRegister by authViewModel.isErrorPasswordConfirmRegister.observeAsState(
+                initial = false
+            )
 
             val buttonRegisterEnable =
                 authViewModel.buttonRegisterEnable.collectAsStateWithLifecycle()
-            val isLoadingRegister = authViewModel.isProgressBar.observeAsState(initial = false)
+            val isProgressBar = authViewModel.isProgressBar.observeAsState(initial = false)
             val coroutineScope = rememberCoroutineScope()
+            val uiStateRegisterEmailAndPassword =
+                authViewModel.uiStateRegisterEmailAndPassword.collectAsStateWithLifecycle().value
+            val context = LocalContext.current
 
-            if (isLoadingRegister.value) {
-                CircularProgressIndicatorRegister()
-            } else {
-                TitleRegister()
-                IndicatorProgressRegister()
-                ImageRegister()
-
-                EmailRegister(
-                    emailRegister = emailRegister,
-                    isErrorEmailRegister = isErrorEmailRegister,
-                    focusManager = focusManager,
-                    clearEmailRegister = { authViewModel.clearEmailRegister() }
-                ) {
-                    authViewModel.onTextFieldEmailRegisterChange(
-                        it
-                    )
+            when (uiStateRegisterEmailAndPassword) {
+                is StateNetwork.Loading -> {
+                    CircularProgressIndicatorRegister(isProgressBar.value)
                 }
 
-                PasswordRegister(
-                    passwordRegister = passwordRegister,
-                    isErrorPasswordRegister = isErrorPasswordRegister,
-                    focusManager = focusManager,
-                    clearPasswordRegister = { authViewModel.clearPasswordRegister() },
-                    onTextFieldPasswordRegister = { authViewModel.onTextFieldNameRegisterChange(it) }
-                )
+                is StateNetwork.Success -> {
+                    CircularProgressIndicatorRegister(isProgressBar.value)
+                    //var data = uiStateRegisterEmailAndPassword.data
 
-                ConfirmPasswordRegisterRegister(
-                    confirmPasswordRegister = confirmPasswordRegister,
-                    isErrorConfirmPasswordRegister = isErrorConfirmPasswordRegister,
-                    keyboardController = keyboardController,
-                    clearLastconfirmPasswordRegister = { authViewModel.clearConfirmPasswordRegister() }
-                ) {
-                    authViewModel.onTextFieldLastNameRegisterChange(
-                        it
-                    )
+                    /*LaunchedEffect(Unit){
+                        navController.navigate(Route){
+                            popUpTo(Route)
+                            inclusive = true
+                            launchSingleTop = true
+                        }
+                    }*/
+
                 }
 
-                //DescriptionRegister()
+                is StateNetwork.Error -> {
+                    CircularProgressIndicatorRegister(isProgressBar.value)
+                    var messageError = uiStateRegisterEmailAndPassword.message
+                    //Toast.makeText(context, messageError, Toast.LENGTH_LONG).show()
+                    scope.launch {
+                        val resultSnackbar = snackbarHostState.showSnackbar(
+                            message = "$messageError",
+                            actionLabel = "",
+                            withDismissAction = true,
+                            duration = SnackbarDuration.Indefinite
+                        )
+                        when (resultSnackbar) {
+                            SnackbarResult.ActionPerformed -> {
+                                Log.i("snackbar", "accionttt")
+                            }
+                            SnackbarResult.Dismissed -> {
+                                Log.i("snackbar", "dimiiissssssssssssssssssss")
+                            }
+                        }
 
-                GoToRegisterButton(buttonRegisterEnable) {
-                    coroutineScope.launch {
-                        authViewModel.goToRegisterButtonNext(emailRegister, passwordRegister, confirmPasswordRegister)
                     }
                 }
 
-                GoToLoginAccount()
+                else -> {}
             }
 
+
+
+
+            TitleRegister()
+            IndicatorProgressRegister()
+            ImageRegister()
+
+            EmailRegister(
+                emailRegister = emailRegister,
+                isErrorEmailRegister = isErrorEmailRegister,
+                focusManager = focusManager,
+                clearEmailRegister = { authViewModel.clearEmailRegister() }
+            ) {
+                authViewModel.onTextFieldEmailRegisterChange(
+                    it
+                )
+            }
+
+            PasswordRegister(
+                passwordRegister = passwordRegister,
+                isErrorPasswordRegister = isErrorPasswordRegister,
+                focusManager = focusManager,
+                clearPasswordRegister = { authViewModel.clearPasswordRegister() },
+                onTextFieldPasswordRegister = { authViewModel.onTextFieldNameRegisterChange(it) }
+            )
+
+            ConfirmPasswordRegisterRegister(
+                confirmPasswordRegister = confirmPasswordRegister,
+                isErrorConfirmPasswordRegister = isErrorConfirmPasswordRegister,
+                keyboardController = keyboardController,
+                clearLastconfirmPasswordRegister = { authViewModel.clearConfirmPasswordRegister() }
+            ) {
+                authViewModel.onTextFieldLastNameRegisterChange(
+                    it
+                )
+            }
+
+            //DescriptionRegister()
+
+            GoToRegisterButton(buttonRegisterEnable) {
+                coroutineScope.launch {
+                    authViewModel.goToRegisterButtonNext(emailRegister.value, passwordRegister)
+                }
+            }
+
+            GoToLoginAccount()
 
         }
     }
 }
 
 @Composable
-fun CircularProgressIndicatorRegister() {
-    Box(modifier = Modifier.fillMaxSize()) {
-        CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+fun CircularProgressIndicatorRegister(statusLoading: Boolean) {
+    if (statusLoading) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+        }
     }
 }
 
@@ -581,7 +650,7 @@ fun ConfirmPasswordRegisterRegister(
             imeAction = ImeAction.Done
         ),
         keyboardActions = KeyboardActions(
-            onDone =  {
+            onDone = {
                 keyboardController!!.hide()
             }
         ),
@@ -667,7 +736,7 @@ fun ConfirmPasswordRegisterRegister(
 
     if (!isErrorConfirmPasswordRegister && isFocusedLastPassword2Register) {
         Text(
-            text = "Ingresa  una clave valida valido",
+            text = "Ingresa  una clave valida.",
             modifier = Modifier
                 .padding(top = 4.dp)
                 .fillMaxWidth(),
