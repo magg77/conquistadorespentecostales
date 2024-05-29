@@ -12,6 +12,7 @@ import com.maggiver.fruverapp.auth.ui.ForgotePasswordScreen
 import com.maggiver.fruverapp.auth.ui.LoginScreen
 import com.maggiver.fruverapp.auth.ui.RegisterScreen
 import com.maggiver.fruverapp.auth.ui.StartAuth
+import com.maggiver.fruverapp.auth.ui.ValidateEmailScreen
 
 
 /**
@@ -35,7 +36,10 @@ import com.maggiver.fruverapp.auth.ui.StartAuth
  * @Derecho_de_transformacion_distribucion_y_reproduccion_de_la_obra: facultad que tiene el titular o autor de un software de realizar cambios totales o parciales al código de su obra; ponerla a disposición del público o autorizar su difusión.
  */
 
-fun NavGraphBuilder.navigationGraphAuth(navController: NavController, authViewModel: AuthViewModel) {
+fun NavGraphBuilder.navigationGraphAuth(
+    navController: NavController,
+    authViewModel: AuthViewModel
+) {
     navigation(
         startDestination = RoutesAuth.StartRouteAuth.route,
         route = RootGraph.ROOT_DESTINATION_AUTH
@@ -65,17 +69,20 @@ fun NavGraphBuilder.navigationGraphAuth(navController: NavController, authViewMo
 
         composable(RoutesAuth.RegisterRoute.route) {
             RegisterScreen(
-                authViewModel = authViewModel,
                 navigateToMain = {
 
                 },
                 navigateToLogin = {
 
                 },
-                navigateToForgotePassword = {
-
+                navigateToValidateEmail = {
+                    navController.navigate(RoutesAuth.ValidateEmailRoute.route)
                 }
             )
+        }
+
+        composable(RoutesAuth.ValidateEmailRoute.route) {
+            ValidateEmailScreen()
         }
 
         composable(RoutesAuth.ForgotePasswordRoute.route) {

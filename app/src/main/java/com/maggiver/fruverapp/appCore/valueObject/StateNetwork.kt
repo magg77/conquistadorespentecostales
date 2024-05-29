@@ -33,8 +33,7 @@ sealed class StateNetwork<T: Any>(
 
     data class Error<T: Any>(val exception: Throwable, val message: String?) : StateNetwork<T>()
 
-    data object Finish : StateNetwork<Nothing>()
-
+    data class Finish<T : Any>(val finish: Boolean) : StateNetwork<T>()
 
 
     override fun toString(): String {

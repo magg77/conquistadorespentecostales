@@ -6,6 +6,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.auth.FirebaseAuthActionCodeException
 import com.google.firebase.auth.FirebaseAuthEmailException
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
@@ -79,11 +80,11 @@ class AuthViewModel @Inject constructor(
     private var _passwordRegister = MutableLiveData<String>("")
     val passwordRegister: LiveData<String> = _passwordRegister
 
-    private val _confirmPasswordRegister = MutableLiveData<String>("")
-    val confirmPasswordRegister: LiveData<String>
-        get() = _confirmPasswordRegister
+    private val _passwordRegisterConfirm = MutableLiveData<String>("")
+    val passwordRegisterConfirm: LiveData<String>
+        get() = _passwordRegisterConfirm
 
-    private var _isErrorPasswordRegister = MutableLiveData<Boolean>(true)
+    private var _isErrorPasswordRegister = MutableLiveData<Boolean>(false)
     val isErrorPasswordRegister: LiveData<Boolean> = _isErrorPasswordRegister
 
     private var _isErrorPasswordConfirmRegister = MutableLiveData<Boolean>(true)
@@ -97,7 +98,7 @@ class AuthViewModel @Inject constructor(
             started = SharingStarted.WhileSubscribed(5000)
         )
 
-    private var _isProgressBar = MutableLiveData<Boolean>()
+    private var _isProgressBar = MutableLiveData<Boolean>(false)
     val isProgressBar: LiveData<Boolean>
         get() = _isProgressBar
 
@@ -112,6 +113,19 @@ class AuthViewModel @Inject constructor(
             )
 
 
+    /* fields layout validate Email register
+    * *******************************************************************************
+    * ******************************************************************************
+    * ******************************************************************************/
+    private var _buttonValidateEmailRegister = MutableLiveData<Boolean>(false)
+    val buttonValidateEmailRegister: LiveData<Boolean> = _buttonValidateEmailRegister
+
+    //back : mostrar dialog para cancelar registro
+    //onDestroy: cancelar registro fallido
+
+
+
+
     //email register -------------------------------------------------------
     fun onTextFieldEmailRegisterChange(email: String) {
         _emailRegister.value = email
@@ -120,7 +134,7 @@ class AuthViewModel @Inject constructor(
         onRegisterFieldsValid(
             emailRegister = emailRegister.value.toString(),
             passwordRegister = passwordRegister.value.toString(),
-            confirmPasswordRegister = confirmPasswordRegister.value.toString()
+            confirmPasswordRegister = passwordRegisterConfirm.value.toString()
         )
     }
 
@@ -146,7 +160,7 @@ class AuthViewModel @Inject constructor(
         onRegisterFieldsValid(
             emailRegister = emailRegister.value.toString(),
             passwordRegister = passwordRegister.value.toString(),
-            confirmPasswordRegister = confirmPasswordRegister.value.toString()
+            confirmPasswordRegister = passwordRegisterConfirm.value.toString()
         )
     }
 
@@ -159,12 +173,14 @@ class AuthViewModel @Inject constructor(
         onRegisterFieldsValid(
             emailRegister = emailRegister.value.toString(),
             passwordRegister = passwordRegister.value.toString(),
-            confirmPasswordRegister = confirmPasswordRegister.value.toString()
+            confirmPasswordRegister = passwordRegisterConfirm.value.toString()
         )
     }
 
     private fun isPasswordRegisterValid(passwordRegister: String): Boolean {
         var passwordLength: Boolean = false
+        var nameOnlyCharacters = false
+
         if (passwordRegister.length > 2) {
             _isErrorPasswordRegister.value = true
             passwordLength = true
@@ -173,7 +189,6 @@ class AuthViewModel @Inject constructor(
             passwordLength = false
         }
 
-        var nameOnlyCharacters = false
         if (Pattern.compile("[a-zA-Z]*").matcher(passwordRegister).matches()) {
             _isErrorPasswordRegister.value = true
             nameOnlyCharacters = true
@@ -190,20 +205,20 @@ class AuthViewModel @Inject constructor(
         onRegisterFieldsValid(
             emailRegister = emailRegister.value.toString(),
             passwordRegister = passwordRegister.value.toString(),
-            confirmPasswordRegister = confirmPasswordRegister.value.toString()
+            confirmPasswordRegister = passwordRegisterConfirm.value.toString()
         )
     }
 
 
     //confirm password register -------------------------------------------------------
     fun onTextFieldLastNameRegisterChange(lastName: String) {
-        _confirmPasswordRegister.value = lastName
+        _passwordRegisterConfirm.value = lastName
 
-        isConfirmPasswordRegisterValid(confirmPasswordRegister.value.toString())
+        isConfirmPasswordRegisterValid(passwordRegisterConfirm.value.toString())
         onRegisterFieldsValid(
             emailRegister = emailRegister.value.toString(),
             passwordRegister = passwordRegister.value.toString(),
-            confirmPasswordRegister = confirmPasswordRegister.value.toString()
+            confirmPasswordRegister = passwordRegisterConfirm.value.toString()
         )
     }
 
@@ -229,22 +244,22 @@ class AuthViewModel @Inject constructor(
             confirmPasswordLengthOnlyCharacters = false
         }
 
-        if (confirmPasswordRegister.value.equals(passwordRegister.value)) {
+        /*if (passwordRegisterConfirm.value.equals(passwordRegister.value)) {
             _isErrorPasswordConfirmRegister.value = true
             confirmPassowrdEquals = true
         } else {
             _isErrorPasswordConfirmRegister.value = false
             confirmPassowrdEquals = false
-        }
+        }*/
 
-        return confirmPasswordLenght && confirmPasswordLengthOnlyCharacters && confirmPassowrdEquals
+        return confirmPasswordLenght && confirmPasswordLengthOnlyCharacters
     }
 
     fun clearConfirmPasswordRegister() {
-        _confirmPasswordRegister.value = ""
+        _passwordRegisterConfirm.value = ""
         onRegisterFieldsValid(
             passwordRegister = passwordRegister.value.toString(),
-            confirmPasswordRegister = confirmPasswordRegister.value.toString(),
+            confirmPasswordRegister = passwordRegisterConfirm.value.toString(),
             emailRegister = emailRegister.value.toString()
         )
     }
@@ -339,16 +354,31 @@ class AuthViewModel @Inject constructor(
                     _uiStateRegisterEmailAndPassword.value = StateNetwork.Error(it, it.message)
                 }
 
+                is FirebaseNetworkException -> {
+                    //A network error (such as timeout, interrupted connection or unreachable host) has occurred.
+                    _uiStateRegisterEmailAndPassword.value = StateNetwork.Error(it, "Se ha presentado un error de conexión")
+                }
+
                 else -> {
                     //custom error
                     _uiStateRegisterEmailAndPassword.value = StateNetwork.Error(it, it.message)
                 }
             }
         }.collect() {
-            var userEntity = DataModels.userEntity
             _uiStateRegisterEmailAndPassword.value = it
             _isProgressBar.value = false
         }
+
+    }
+
+
+    /* fields layout validate Email register
+    * *******************************************************************************
+    * ******************************************************************************
+    * ******************************************************************************/
+
+
+    suspend fun goToRegisterValidateEmailButtonNext() {
 
     }
 

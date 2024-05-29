@@ -58,11 +58,9 @@ class RegisterAccountRepository @Inject constructor(
             var uid2 = UUID.randomUUID()
             var uid3 = responseAuthResult.user!!.uid*/
 
-            //userDomainEntity.uid = responseAuthResult.user!!.uid
-            val updateUser = userDomainEntity.copy(uid = responseAuthResult.user!!.uid)
+            userDomainEntity.uid = responseAuthResult.user!!.uid
 
-            val createDocumentBd =
-                networkHostFirebaseRemoteBd.createUserFirebaseRemoteBd(updateUser)
+            val createDocumentBd = networkHostFirebaseRemoteBd.createUserFirebaseRemoteBd(userDomainEntity)
             if (createDocumentBd) {
                 userDomainEntity.registerSuccesfull = true
                 userEntity = userDomainEntity

@@ -1,0 +1,217 @@
+package com.maggiver.fruverapp.auth.ui
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.maggiver.fruverapp.R
+import com.maggiver.fruverapp.auth.presentation.AuthViewModel
+import kotlinx.coroutines.launch
+
+
+/**
+ * Created by
+ * @AUTHOR: Daniel Maggiver Acevedo
+ * @NICK_NAME: mackgaru
+ * @DATE: 28,mayo,2024
+ * @COMPAN: Juice
+ * @EMAIL: escenariopaloma@gmail.co
+ *
+ * Todos los derechos de @AUTHOR y de Propiedad Intelectual, son reservados y protegidos por su creador y se phohibe su reprodución, edición, copias, conservación, divulgación y comercialización sin consentimiento escrito.
+ * En caso que un tercero haga uso indebidode esta propiedad intelectual, su @AUTHOR, puede ejercer una acción legal indemnizatoria por el uso indebido de sus obras legitimas.
+ * solicitando al juez civil que condene al infractor al pago de perjuicios o, de igual forma, interponga una denuncia por ser víctima del delito de violación a los derechos morales, patrimoniales de autor y demas derechos vulnerados
+ *
+ *
+ * Su @AUTHOR GOZA DE LOS DERECHOS DE:
+ * @Derechos_de_AUTHOR: El software por ser una obra literaria goza de protección legal desde el momento de su creación.
+ * @Derechos_Morales: prerrogativas irrenunciables e inalienables de las que goza el autor legítimo del software que le permite conservar la obra de forma inédita, divulgarla, oponerse a las posibles modificaciones que tenga o retirarla del mercado cuando así lo considere.
+ * @Derechos_Patrimoniales: Prerrogativas de carácter económico que le permiten al autor del software obtener provecho económico de todas las utilidades que genere la reproducción o distribución del software.
+ *                         pueden ser transferibles a terceros con la autorización del titular del software en virtud de la autonomía de su voluntad, en cuyo caso, el autor o titular de la obra denominado cedente transmite total o parcialmente sus derechos a un tercero a través de un contrato de cesión de derechos.
+ * @Derecho_de_transformacion_distribucion_y_reproduccion_de_la_obra: facultad que tiene el titular o autor de un software de realizar cambios totales o parciales al código de su obra; ponerla a disposición del público o autorizar su difusión.
+ */
+
+@Composable
+fun ValidateEmailScreen() {
+
+    val authViewModel: AuthViewModel = hiltViewModel<AuthViewModel>()
+    val scope = rememberCoroutineScope()
+    val buttonValidateEmailRegister = authViewModel.buttonValidateEmailRegister.observeAsState(true)
+
+    Scaffold(
+        modifier = Modifier
+    ) { paddingValues ->
+
+        Column(
+            modifier = Modifier
+                .padding(paddingValues)
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+
+            TitleValidateEmailRegister()
+            IndicatorProgressValidateEmailRegister()
+            ImageValidateEmailRegister()
+            DescriptionValidateEmail()
+            GoToValidateEmailRegisterButton(
+                buttonValidateEmailRegisterEnable = buttonValidateEmailRegister.value
+            ){
+                scope.launch {
+                    authViewModel.goToRegisterValidateEmailButtonNext()
+                }
+            }
+
+        }
+    }
+}
+
+@Composable
+fun TitleValidateEmailRegister() {
+    Spacer(modifier = Modifier.height(8.dp))
+    Text(text = "Registrarse", style = MaterialTheme.typography.headlineSmall)
+}
+
+@Composable
+fun IndicatorProgressValidateEmailRegister() {
+    Spacer(modifier = Modifier.height(24.dp))
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .width(50.dp)
+                .height(10.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(Color(0xFFF3F3F3))
+                .border(1.dp, Color(0XFFA4A4A4), RoundedCornerShape(8.dp))
+        )
+        Box(
+            modifier = Modifier
+                .padding(start = 8.dp)
+                .width(80.dp)
+                .height(10.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(Color(0xFFFF5E00))
+                .border(1.dp, Color.Unspecified, RoundedCornerShape(8.dp))
+        )
+        Box(
+            modifier = Modifier
+                .padding(start = 8.dp)
+                .width(50.dp)
+                .height(10.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(Color(0xFFF3F3F3))
+                .border(1.dp, Color(0XFFA4A4A4), RoundedCornerShape(8.dp))
+        )
+        Box(
+            modifier = Modifier
+                .padding(start = 8.dp)
+                .width(50.dp)
+                .height(10.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(Color(0xFFF3F3F3))
+                .border(1.dp, Color(0XFFA4A4A4), RoundedCornerShape(8.dp))
+        )
+        Box(
+            modifier = Modifier
+                .padding(start = 8.dp)
+                .width(50.dp)
+                .height(10.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(Color(0xFFF3F3F3))
+                .border(1.dp, Color(0XFFA4A4A4), RoundedCornerShape(8.dp))
+        )
+    }
+}
+
+@Composable
+fun ImageValidateEmailRegister() {
+    Spacer(modifier = Modifier.height(0.dp))
+    Image(
+        imageVector = ImageVector.vectorResource(id = R.drawable.auth_register_phone),
+        contentDescription = null,
+        modifier = Modifier
+            .size(230.dp)
+    )
+}
+
+@Composable
+fun DescriptionValidateEmail() {
+    Spacer(modifier = Modifier.height(24.dp))
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(1.dp, Color(0XFFFF5E00), RoundedCornerShape(24.dp))
+            .background(Color(0xFFF3F3F3))
+            .padding(vertical = 48.dp, horizontal = 16.dp)
+    ) {
+        Column {
+            Text(
+                text = "Necesitamos validar tu Email.",
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Justify
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Se ha enviado un correo de validación a la siguiente dirección: ",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Normal,
+                textAlign = TextAlign.Justify
+            )
+        }
+    }
+
+    Spacer(modifier = Modifier.height(8.dp))
+}
+
+@Composable
+fun GoToValidateEmailRegisterButton(
+    buttonValidateEmailRegisterEnable: Boolean,
+    goToRegisterValidateEmailButtonNext: () -> Unit
+) {
+    Spacer(modifier = Modifier.height(64.dp))
+    Button(
+        onClick = { goToRegisterValidateEmailButtonNext() },
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(50.dp),
+        enabled = buttonValidateEmailRegisterEnable,
+        colors = ButtonDefaults.elevatedButtonColors(
+            containerColor = Color(0xFFFF5E00),
+            contentColor = Color(0XFFFFFFFF)
+        )
+    ) {
+        Text(text = "Siguiente", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+    }
+}

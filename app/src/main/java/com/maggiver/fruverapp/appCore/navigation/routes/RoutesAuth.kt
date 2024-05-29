@@ -27,5 +27,6 @@ sealed class RoutesAuth(val route: String){
     object StartRouteAuth : RoutesAuth(route = "START_ROUTE")
     object LoginRoute : RoutesAuth(route = "LOGIN_ROUTE")
     object RegisterRoute : RoutesAuth(route = "REGISTER_ROUTE")
+    object ValidateEmailRoute: RoutesAuth(route = "VALIDATE_EMAIL_ROUTE")
     object ForgotePasswordRoute : RoutesAuth(route = "FORGOTE_PASSWORD_ROUTE")
 }

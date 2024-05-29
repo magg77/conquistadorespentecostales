@@ -1,7 +1,6 @@
 package com.maggiver.fruverapp.auth.ui
 
 import android.util.Log
-import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,12 +23,15 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.Cancel
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.SystemSecurityUpdateGood
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -43,8 +45,10 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
@@ -62,10 +66,12 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
@@ -73,11 +79,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.maggiver.fruverapp.R
@@ -109,14 +117,39 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun RegisterScreen(
-    authViewModel: AuthViewModel,
     navigateToMain: () -> Unit,
     navigateToLogin: () -> Unit,
-    navigateToForgotePassword: () -> Unit
+    navigateToValidateEmail: () -> Unit
 ) {
 
-    val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
+    val authViewModel: AuthViewModel = hiltViewModel<AuthViewModel>()
+
+    val localConfiguration = LocalConfiguration.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+
+    val emailRegister = authViewModel.emailRegister.observeAsState(initial = "")
+    val isErrorEmailRegister by authViewModel.isErrorEmailRegister.observeAsState(initial = true)
+
+    val passwordRegister by authViewModel.passwordRegister.observeAsState(initial = "")
+    val isErrorPasswordRegister by authViewModel.isErrorPasswordRegister.observeAsState(
+        initial = false
+    )
+
+    val passwordRegisterConfirm = authViewModel.passwordRegisterConfirm.observeAsState(initial = "")
+    val isErrorConfirmPasswordRegister by authViewModel.isErrorPasswordConfirmRegister.observeAsState(
+       initial = true
+    )
+
+    val buttonRegisterEnable =
+        authViewModel.buttonRegisterEnable.collectAsStateWithLifecycle()
+    val uiStateIsProgressBar = authViewModel.isProgressBar.observeAsState(initial = false)
+    val coroutineScopeGoToRegisterButton = rememberCoroutineScope()
+    val uiStateRegisterEmailAndPassword =
+        authViewModel.uiStateRegisterEmailAndPassword.collectAsStateWithLifecycle().value
+    val shouldShowDialog = remember { mutableStateOf(false) }
+
 
     Scaffold(
         modifier = Modifier,
@@ -131,81 +164,13 @@ fun RegisterScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
-            val authViewModel: AuthViewModel = hiltViewModel<AuthViewModel>()
-            //val authViewModelState: AuthViewModel by authViewModel.emailRegister.collectAsStateWithLifecycle("")
-            val keyboardController = LocalSoftwareKeyboardController.current
-            val focusManager = LocalFocusManager.current
-
-
-            val emailRegister = authViewModel.emailRegister.observeAsState(initial = "")
-            val isErrorEmailRegister by authViewModel.isErrorEmailRegister.observeAsState(initial = false)
-
-            val passwordRegister by authViewModel.passwordRegister.observeAsState(initial = "")
-            val isErrorPasswordRegister by authViewModel.isErrorPasswordRegister.observeAsState(
-                initial = false
+            ObserverResponseStatusRegister(
+                uiStateIsProgressBar = uiStateIsProgressBar,
+                uiStateRegisterEmailAndPassword = uiStateRegisterEmailAndPassword,
+                snackbarHostState = snackbarHostState,
+                shouldShowDialog = shouldShowDialog,
+                navigateToValidateEmail = { navigateToValidateEmail() }
             )
-
-            val confirmPasswordRegister =
-                authViewModel.confirmPasswordRegister.observeAsState(initial = "")
-            val isErrorConfirmPasswordRegister by authViewModel.isErrorPasswordConfirmRegister.observeAsState(
-                initial = false
-            )
-
-            val buttonRegisterEnable =
-                authViewModel.buttonRegisterEnable.collectAsStateWithLifecycle()
-            val isProgressBar = authViewModel.isProgressBar.observeAsState(initial = false)
-            val coroutineScope = rememberCoroutineScope()
-            val uiStateRegisterEmailAndPassword =
-                authViewModel.uiStateRegisterEmailAndPassword.collectAsStateWithLifecycle().value
-            val context = LocalContext.current
-
-            when (uiStateRegisterEmailAndPassword) {
-                is StateNetwork.Loading -> {
-                    CircularProgressIndicatorRegister(isProgressBar.value)
-                }
-
-                is StateNetwork.Success -> {
-                    CircularProgressIndicatorRegister(isProgressBar.value)
-                    //var data = uiStateRegisterEmailAndPassword.data
-
-                    /*LaunchedEffect(Unit){
-                        navController.navigate(Route){
-                            popUpTo(Route)
-                            inclusive = true
-                            launchSingleTop = true
-                        }
-                    }*/
-
-                }
-
-                is StateNetwork.Error -> {
-                    CircularProgressIndicatorRegister(isProgressBar.value)
-                    var messageError = uiStateRegisterEmailAndPassword.message
-                    //Toast.makeText(context, messageError, Toast.LENGTH_LONG).show()
-                    scope.launch {
-                        val resultSnackbar = snackbarHostState.showSnackbar(
-                            message = "$messageError",
-                            actionLabel = "",
-                            withDismissAction = true,
-                            duration = SnackbarDuration.Indefinite
-                        )
-                        when (resultSnackbar) {
-                            SnackbarResult.ActionPerformed -> {
-                                Log.i("snackbar", "accionttt")
-                            }
-                            SnackbarResult.Dismissed -> {
-                                Log.i("snackbar", "dimiiissssssssssssssssssss")
-                            }
-                        }
-
-                    }
-                }
-
-                else -> {}
-            }
-
-
-
 
             TitleRegister()
             IndicatorProgressRegister()
@@ -231,20 +196,18 @@ fun RegisterScreen(
             )
 
             ConfirmPasswordRegisterRegister(
-                confirmPasswordRegister = confirmPasswordRegister,
+                confirmPasswordRegister = passwordRegisterConfirm.value,
                 isErrorConfirmPasswordRegister = isErrorConfirmPasswordRegister,
                 keyboardController = keyboardController,
                 clearLastconfirmPasswordRegister = { authViewModel.clearConfirmPasswordRegister() }
             ) {
-                authViewModel.onTextFieldLastNameRegisterChange(
-                    it
-                )
+                authViewModel.onTextFieldLastNameRegisterChange(it)
             }
 
             //DescriptionRegister()
 
             GoToRegisterButton(buttonRegisterEnable) {
-                coroutineScope.launch {
+                coroutineScopeGoToRegisterButton.launch {
                     authViewModel.goToRegisterButtonNext(emailRegister.value, passwordRegister)
                 }
             }
@@ -312,8 +275,16 @@ fun IndicatorProgressRegister() {
                 .background(Color(0xFFF3F3F3))
                 .border(1.dp, Color(0XFFA4A4A4), RoundedCornerShape(8.dp))
         )
+        Box(
+            modifier = Modifier
+                .padding(start = 8.dp)
+                .width(50.dp)
+                .height(10.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(Color(0xFFF3F3F3))
+                .border(1.dp, Color(0XFFA4A4A4), RoundedCornerShape(8.dp))
+        )
     }
-
 }
 
 @Composable
@@ -474,7 +445,9 @@ fun PasswordRegister(
 ) {
     var isFocusedPasswordRegister by rememberSaveable { mutableStateOf(false) }
     val interactionSourcePassword = remember { MutableInteractionSource() }
-    val visualTransformationPassword: VisualTransformation = VisualTransformation.None
+    var passwordVisibility by remember { mutableStateOf(false) }
+    val visualTransformationPassword: VisualTransformation =
+        if (passwordVisibility) VisualTransformation.None else PasswordVisualTransformation()
 
     Spacer(modifier = Modifier.height(16.dp))
     //input passwordRegister
@@ -557,16 +530,18 @@ fun PasswordRegister(
             trailingIcon = {
                 if (isFocusedPasswordRegister && passwordRegister.isNotEmpty()) {
                     IconButton(
-                        onClick = { clearPasswordRegister() },
-                        modifier = Modifier.size(64.dp)
+                        onClick = { passwordVisibility = !passwordVisibility },
+                        modifier = Modifier.size(25.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Outlined.Cancel,
+                            imageVector = if (passwordVisibility) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                             contentDescription = null,
-                            modifier = Modifier
-                                .padding(all = 8.dp)
-                                .size(48.dp),
-                            tint = Color.Unspecified
+                            tint = if (isFocusedPasswordRegister) {
+                                Color(0xFF585858)
+                            } else {
+                                //LocalContentColor.current.copy(alpha = 0.7f)
+                                Color(0XFF7F4E1D)
+                            },
                         )
                     }
                 }
@@ -612,7 +587,7 @@ fun PasswordRegister(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ConfirmPasswordRegisterRegister(
-    confirmPasswordRegister: State<String>,
+    confirmPasswordRegister: String,
     isErrorConfirmPasswordRegister: Boolean,
     keyboardController: SoftwareKeyboardController?,
     clearLastconfirmPasswordRegister: () -> Unit,
@@ -620,12 +595,14 @@ fun ConfirmPasswordRegisterRegister(
 ) {
     var isFocusedLastPassword2Register by rememberSaveable { mutableStateOf(false) }
     val interactionSourceLastPassword2 = remember { MutableInteractionSource() }
-    val visualTransformationLastPassword2: VisualTransformation = VisualTransformation.None
+    var passwordVisibility by remember { mutableStateOf(false) }
+    val visualTransformationPassword: VisualTransformation =
+        if (passwordVisibility) VisualTransformation.None else PasswordVisualTransformation()
 
     Spacer(modifier = Modifier.height(16.dp))
     //input confirm password register
     BasicTextField(
-        value = confirmPasswordRegister.value,
+        value = confirmPasswordRegister,
         onValueChange = {
             onTextFieldconfirmPasswordRegisterChange(it)
         },
@@ -656,18 +633,18 @@ fun ConfirmPasswordRegisterRegister(
         ),
         singleLine = true,
         maxLines = 1,
-        visualTransformation = visualTransformationLastPassword2,
+        visualTransformation = visualTransformationPassword,
         interactionSource = interactionSourceLastPassword2,
         cursorBrush = SolidColor(Color.Black)
     ) { innerTextField ->
         OutlinedTextFieldDefaults.DecorationBox(
-            value = confirmPasswordRegister.value,
+            value = confirmPasswordRegister,
             innerTextField = {
                 innerTextField()
             },
             enabled = true,
             singleLine = true,
-            visualTransformation = visualTransformationLastPassword2,
+            visualTransformation = visualTransformationPassword,
             interactionSource = interactionSourceLastPassword2,
             isError = !isErrorConfirmPasswordRegister,
             placeholder = {
@@ -679,7 +656,7 @@ fun ConfirmPasswordRegisterRegister(
                         fontStyle = FontStyle.Normal,
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp
-                    ),
+                    )
                 )
             },
             leadingIcon = {
@@ -693,18 +670,20 @@ fun ConfirmPasswordRegisterRegister(
                 )
             },
             trailingIcon = {
-                if (isFocusedLastPassword2Register && confirmPasswordRegister.value.isNotEmpty()) {
+                if (isFocusedLastPassword2Register && confirmPasswordRegister.isNotEmpty()) {
                     IconButton(
-                        onClick = { clearLastconfirmPasswordRegister() },
-                        modifier = Modifier.size(64.dp)
+                        onClick = { passwordVisibility = !passwordVisibility },
+                        modifier = Modifier.size(25.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Outlined.Cancel,
+                            imageVector = if (passwordVisibility) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                             contentDescription = null,
-                            modifier = Modifier
-                                .padding(all = 8.dp)
-                                .size(48.dp),
-                            tint = Color.Unspecified
+                            tint = if (isFocusedLastPassword2Register) {
+                                Color(0xFF585858)
+                            } else {
+                                //LocalContentColor.current.copy(alpha = 0.7f)
+                                Color(0XFF7F4E1D)
+                            },
                         )
                     }
                 }
@@ -799,4 +778,127 @@ fun GoToLoginAccount() {
             style = MaterialTheme.typography.bodyMedium
         )
     }
+}
+
+
+@Composable
+fun ObserverResponseStatusRegister(
+    uiStateIsProgressBar: State<Boolean>,
+    uiStateRegisterEmailAndPassword: StateNetwork<Boolean>,
+    snackbarHostState: SnackbarHostState,
+    shouldShowDialog: MutableState<Boolean>,
+    navigateToValidateEmail: () -> Unit
+) {
+    when (uiStateRegisterEmailAndPassword) {
+        is StateNetwork.Loading -> {
+            CircularProgressIndicatorRegister(uiStateIsProgressBar.value)
+        }
+
+        is StateNetwork.Success -> {
+            CircularProgressIndicatorRegister(uiStateIsProgressBar.value)
+
+            shouldShowDialog.value = true
+            navigateToValidateEmail()
+            /*DialogConfirmEmailRegister(
+                shouldShowDialog = shouldShowDialog,
+                onConfirmation = {
+                    shouldShowDialog.value = it
+                },
+                dismissButton = {
+                    shouldShowDialog.value = it
+                }
+            )*/
+
+
+        }
+
+        is StateNetwork.Error -> {
+            CircularProgressIndicatorRegister(uiStateIsProgressBar.value)
+            var messageError = uiStateRegisterEmailAndPassword.message
+            //Toast.makeText(context, messageError, Toast.LENGTH_LONG).show()
+            LaunchedEffect(Unit) {
+                val resultSnackbar = snackbarHostState.showSnackbar(
+                    message = "$messageError",
+                    actionLabel = "",
+                    withDismissAction = true,
+                    duration = SnackbarDuration.Indefinite
+                )
+                when (resultSnackbar) {
+                    SnackbarResult.ActionPerformed -> {
+                        Log.i("snackbar", "accionttt")
+                    }
+
+                    SnackbarResult.Dismissed -> {
+                        Log.i("snackbar", "dimiiissssssssssssssssssss")
+                    }
+                }
+
+            }
+        }
+
+        else -> {}
+    }
+}
+
+@Composable
+fun DialogConfirmEmailRegister(
+    shouldShowDialog: MutableState<Boolean>,
+    onConfirmation: (Boolean) -> Unit,
+    dismissButton: (Boolean) -> Unit,
+) {
+    if (shouldShowDialog.value) {
+        Dialog(
+            onDismissRequest = {
+                shouldShowDialog.value = true
+            }
+        ) {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(375.dp)
+                    .padding(16.dp),
+                shape = RoundedCornerShape(16.dp),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize(),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.auth_register_phone),
+                        contentDescription = "imageDescription",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .height(160.dp)
+                    )
+                    Text(
+                        text = "This is a dialog with buttons and an image.",
+                        modifier = Modifier.padding(16.dp),
+                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center,
+                    ) {
+                        TextButton(
+                            onClick = { dismissButton(false) },
+                            modifier = Modifier.padding(8.dp),
+                        ) {
+                            Text("Dismiss")
+                        }
+                        TextButton(
+                            onClick = { onConfirmation(false) },
+                            modifier = Modifier
+                                .padding(8.dp)
+                                .background(Color(0XFFFF5E00)),
+                        ) {
+                            Text("Confirm")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
 }
