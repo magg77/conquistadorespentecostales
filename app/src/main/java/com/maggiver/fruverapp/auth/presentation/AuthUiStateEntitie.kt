@@ -1,5 +1,9 @@
 package com.maggiver.fruverapp.auth.presentation
 
+import android.os.Parcelable
+import com.maggiver.fruverapp.appCore.valueObject.Constants
+import kotlinx.parcelize.Parcelize
+
 data class AuthUiState(
     val isFetchingArticles: Boolean = false,
     val isSignedIn: Boolean = false,
@@ -17,3 +21,43 @@ data class RegisterItemUiState(
 data class Message(
     val type: String
 )
+
+@Parcelize
+data class ListErrorRegisterUiState(
+    var RegisterUiState: MutableList<RegisterErrorsUiState> = mutableListOf(
+        RegisterErrorsUiState(
+            titleError = Constants.EMAIL_REGISTER,
+            messageError = "",
+            focusInput = false,
+            showErrorFieldBorder = false,
+            validationStatusField = false,
+            listErrorsRegisterUiState = mutableListOf()
+        ),
+        RegisterErrorsUiState(
+            titleError = Constants.PASSWORD_REGISTER,
+            messageError = "",
+            focusInput = false,
+            showErrorFieldBorder = false,
+            validationStatusField = false,
+            listErrorsRegisterUiState = mutableListOf()
+        ),
+        RegisterErrorsUiState(
+            titleError = Constants.PASSWORD_REGISTER_CONFIRM,
+            messageError = "",
+            focusInput = false,
+            showErrorFieldBorder = false,
+            validationStatusField = false,
+            listErrorsRegisterUiState = mutableListOf()
+        )
+    )
+) : Parcelable
+
+@Parcelize
+data class RegisterErrorsUiState(
+    var titleError: String = "",
+    var messageError: String = "",
+    var focusInput: Boolean = false,
+    var showErrorFieldBorder: Boolean = false,
+    var validationStatusField: Boolean = false,
+    var listErrorsRegisterUiState: MutableList<String> = mutableListOf<String>()
+) : Parcelable

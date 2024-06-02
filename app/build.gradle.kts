@@ -128,7 +128,8 @@ dependencies {
 
     //material
         //implementation("androidx.compose.material3:material3")
-        implementation("androidx.compose.material3:material3:1.3.0-alpha06")
+        //implementation("androidx.compose.material3:material3:1.3.0-alpha06")
+        implementation("androidx.compose.material3:material3:1.3.0-beta02")
         implementation("androidx.compose.material3:material3-window-size-class")
         implementation("androidx.compose.material3:material3-adaptive:1.0.0-alpha06")
         //implementation("androidx.compose.material3:material3-adaptive-navigation-suite:1.0.0-alpha05")

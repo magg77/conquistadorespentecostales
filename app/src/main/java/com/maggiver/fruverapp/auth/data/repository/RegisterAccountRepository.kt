@@ -1,7 +1,7 @@
 package com.maggiver.fruverapp.auth.data.repository
 
 import com.google.firebase.auth.AuthResult
-import com.maggiver.fruverapp.appCore.valueObject.DataModels.userEntity
+import com.maggiver.fruverapp.appCore.valueObject.Constants.userEntity
 import com.maggiver.fruverapp.appCore.valueObject.StateNetwork
 import com.maggiver.fruverapp.auth.data.provider.remote.server.NetworkHostFirebaseRemoteBdContract
 import com.maggiver.fruverapp.auth.data.provider.remote.server.NetworkServiceAuthenticatorContract
@@ -10,8 +10,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
-import java.io.Serializable
-import java.util.UUID
 import javax.inject.Inject
 
 

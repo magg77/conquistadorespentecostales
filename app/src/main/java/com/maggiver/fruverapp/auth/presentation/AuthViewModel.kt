@@ -18,7 +18,7 @@ import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException
 import com.google.firebase.auth.FirebaseAuthWebException
 import com.maggiver.fruverapp.appCore.utils.NumberPhoneInputVisualTransformation
-import com.maggiver.fruverapp.appCore.valueObject.DataModels
+import com.maggiver.fruverapp.appCore.valueObject.Constants
 import com.maggiver.fruverapp.appCore.valueObject.StateNetwork
 import com.maggiver.fruverapp.auth.domain.RegisterAccountUseCase
 import com.maggiver.fruverapp.auth.domain.domainEntities.UserDomainEntity
@@ -65,6 +65,8 @@ class AuthViewModel @Inject constructor(
     * *******************************************************************************
     * ******************************************************************************/
 
+    //SavedStateHandle - derivedStateOf - parcelize - saver - mapSaver -
+
     @Inject
     lateinit var visualTransformationNumber: NumberPhoneInputVisualTransformation
 
@@ -90,10 +92,10 @@ class AuthViewModel @Inject constructor(
     //button next
     private var _buttonRegisterEnable = MutableStateFlow<Boolean>(false)
     val buttonRegisterEnable: StateFlow<Boolean> = _buttonRegisterEnable.asStateFlow().stateIn(
-            initialValue = false,
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000)
-        )
+        initialValue = false,
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000)
+    )
     private var _isProgressBar = MutableLiveData<Boolean>(false)
     val isProgressBar: LiveData<Boolean> get() = _isProgressBar
 
@@ -102,10 +104,15 @@ class AuthViewModel @Inject constructor(
         MutableStateFlow(StateNetwork.Loading(true))
     val uiStateRegisterEmailAndPassword: StateFlow<StateNetwork<Boolean>> =
         _uiStateRegisterEmailAndPassword.asStateFlow().stateIn(
-                initialValue = StateNetwork.Loading(false),
-                scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(5000)
-            )
+            initialValue = StateNetwork.Loading(false),
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000)
+        )
+
+    //handleErrors
+    private var _registerErrorsUiState =
+        MutableLiveData<ListErrorRegisterUiState>(ListErrorRegisterUiState())
+    val registerErrorsUiState: LiveData<ListErrorRegisterUiState> = _registerErrorsUiState
 
 
     /* fields layout validate Email register
@@ -172,36 +179,89 @@ class AuthViewModel @Inject constructor(
     }
 
     private fun isPasswordRegisterValid(passwordRegister: String): Boolean {
+
+        var passwordIsNotEmpty: Boolean = false
         var passwordLength: Boolean = false
         var nameOnlyCharacters = false
 
-        if (passwordRegister.isNotEmpty()) {
-            passwordLength = passwordRegister.length > 3
+        var messageError2: String = "Validación de Password"
+        var focusInput2: Boolean = false
+        var showErrorFieldBorder: Boolean = false
+        var validationStatusField = false
+        val listErrorsRegisterUiState = mutableListOf<String>()
 
-            nameOnlyCharacters =
-                Pattern.compile("(^[a-zA-Z0-9@#\$&\\-_+()/*\"':;¡!¿?.=%,\\[\\]{}<>~^\\\\]*\$)")
-                    .matcher(passwordRegister).matches()
-        } else {
-            passwordLength = false
-            nameOnlyCharacters = false
-        }
+        val dataState: MutableList<RegisterErrorsUiState>? =
+            _registerErrorsUiState.value?.RegisterUiState
 
-        return if (passwordLength && nameOnlyCharacters) {
-            _isErrorValidationPasswordRegister.value = true
-            Log.i(
-                "password",
-                "if p1: _isErrorValidationPasswordRegister = ${isErrorValidationPasswordRegister.value}"
-            )
+
+        passwordIsNotEmpty = if (passwordRegister.isNotEmpty()) {
             true
         } else {
-            _isErrorValidationPasswordRegister.value = false
-            Log.i(
-                "password",
-                "else p1: _isErrorValidationPasswordRegister = ${isErrorValidationPasswordRegister.value}"
-            )
+            listErrorsRegisterUiState.add("Ingresa una clave")
             false
         }
 
+        passwordLength = if (passwordRegister.length > 5) {
+            true
+        } else {
+            listErrorsRegisterUiState.add("La clave debe ser mayor a 5 caracteres")
+            false
+        }
+
+        nameOnlyCharacters =
+            if (Regex("(^[a-zA-Z0-9@#\$&\\-_+()/*\"':;¡!¿?.=%,\\[\\]{}<>~^\\\\]*$)").matches(passwordRegister)) {
+
+                if (Pattern.compile("^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#\$&\\-_+()/*\"':;¡!¿?.=%,\\[\\]{}<>~^\\\\])([a-zA-Z0-9@#\$&\\-_+()/*\"':;¡!¿?.=%,\\[\\]{}<>~^\\\\])*\\S{6,16}\$")
+                        .matcher(passwordRegister).matches()
+                ) {
+                    true
+                } else {
+                    listErrorsRegisterUiState.add("Ingresa una clave mas fuerte")
+                    false
+                }
+
+            } else {
+                listErrorsRegisterUiState.add("Ingresa caracteres validos")
+                false
+            }
+
+
+
+
+
+
+
+        dataState?.let {
+            it.forEach { registerErrorsUiState ->
+                if (registerErrorsUiState.titleError == Constants.PASSWORD_REGISTER) {
+
+                    validationStatusField =
+                        if (passwordIsNotEmpty && passwordLength && nameOnlyCharacters) {
+                            showErrorFieldBorder = false
+                            true
+                        } else {
+
+                            showErrorFieldBorder = if (passwordIsNotEmpty) {
+                                true //se muestra el error, porque alguna validacion no paso
+                            } else {
+                                false //esta vacio, no se muestra el error
+                            }
+
+                            false //se muestra el error
+                        }
+
+                    registerErrorsUiState.messageError = messageError2
+                    registerErrorsUiState.focusInput = focusInput2
+                    registerErrorsUiState.showErrorFieldBorder = showErrorFieldBorder
+                    registerErrorsUiState.validationStatusField = validationStatusField
+                    registerErrorsUiState.listErrorsRegisterUiState = listErrorsRegisterUiState
+
+                    _isErrorValidationPasswordRegister.value = validationStatusField
+                }
+            }
+        }
+
+        return validationStatusField
     }
 
     fun clearPasswordRegister() {
@@ -232,12 +292,11 @@ class AuthViewModel @Inject constructor(
         var confirmPassowrdEquals = false
 
         if (confirmPasswordRegister.isNotEmpty()) {
-            confirmPasswordLenght = confirmPasswordRegister.length > 3
+            confirmPasswordLenght = confirmPasswordRegister.length > 6
 
             confirmPasswordLengthOnlyCharacters =
-                Regex("^[a-zA-Z0-9@#\$&\\-_+()/*\"':;¡!¿?\\.=%,\\[\\]{}<>~^\\\\]*\$").matches(
-                    confirmPasswordRegister
-                )
+                Regex("^[a-zA-Z0-9@#\$&\\-_+()/*\"':;¡!¿?\\.=%,\\[\\]{}<>~^\\\\]*\$")
+                    .matches(confirmPasswordRegister)
 
             confirmPassowrdEquals = passwordRegisterConfirm.value.equals(passwordRegister.value)
 
@@ -246,13 +305,6 @@ class AuthViewModel @Inject constructor(
             confirmPasswordLengthOnlyCharacters = false
             confirmPassowrdEquals = false
         }
-
-        Log.i("password", "\n\nvvvvvvvvvvvvvvvvvvvvvvv")
-        Log.i("password", "password2 confirmPasswordLenght = $confirmPasswordLenght")
-        Log.i("password", "password2 onlyCharacters = $confirmPasswordLenght")
-        Log.i("password", "password2 confirmPassowrdEquals = $confirmPasswordLenght")
-        Log.i("password", "vvvvvvvvvvvvvvvvvvvvvvv\n\n")
-
         return if (confirmPasswordLenght && confirmPasswordLengthOnlyCharacters && confirmPassowrdEquals) {
             _isErrorValidationPasswordRegisterConfirm.value = true
             true
