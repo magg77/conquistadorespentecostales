@@ -79,15 +79,12 @@ class AuthViewModel @Inject constructor(
     //password register
     private var _passwordRegister = MutableLiveData<String>("")
     val passwordRegister: LiveData<String> = _passwordRegister
-    private var _isErrorValidationPasswordRegister = MutableLiveData<Boolean>(true)
-    val isErrorValidationPasswordRegister: LiveData<Boolean> = _isErrorValidationPasswordRegister
+
 
     //password register confirm
     private val _passwordRegisterConfirm = MutableLiveData<String>("")
     val passwordRegisterConfirm: LiveData<String> get() = _passwordRegisterConfirm
-    private var _isErrorValidationPasswordRegisterConfirm = MutableLiveData<Boolean>(true)
-    val isErrorValidationPasswordRegisterConfirm: LiveData<Boolean> =
-        _isErrorValidationPasswordRegisterConfirm
+
 
     //button next
     private var _buttonRegisterEnable = MutableStateFlow<Boolean>(false)
@@ -140,19 +137,59 @@ class AuthViewModel @Inject constructor(
 
         var emailRegisterValid: Boolean = false
 
+        var messageError: String = "Validación de Email"
+        var focusInput: Boolean = false
+        var showErrorFieldBorder: Boolean = false
+        var validationStatusField = false
+        val listErrorsRegisterUiState = mutableListOf<String>()
+
+        val dataState: MutableList<RegisterErrorsUiState>? =
+            _registerErrorsUiState.value?.RegisterUiState
+
         if (emailRegister.isNotEmpty()) {
             emailRegisterValid = Patterns.EMAIL_ADDRESS.matcher(emailRegister).matches()
         } else {
             emailRegisterValid = false
         }
 
-        return if (emailRegisterValid) {
+        /*return if (emailRegisterValid) {
             _isErrorValidationEmailRegister.value = true
             true
         } else {
+            listErrorsRegisterUiState.add("Ingresa un correo valido")
             _isErrorValidationEmailRegister.value = false
             false
+        }*/
+
+        dataState?.let {
+            it.forEach { registerErrorsUiState ->
+                if (registerErrorsUiState.titleError == Constants.EMAIL_REGISTER) {
+
+                    validationStatusField =
+                        if (emailRegisterValid) {
+                            showErrorFieldBorder = false
+                            true
+                        } else {
+
+                            showErrorFieldBorder = if (emailRegisterValid) {
+                                true //se muestra el error, porque alguna validacion no paso
+                            } else {
+                                false //esta vacio, no se muestra el error
+                            }
+
+                            false //se muestra el error
+                        }
+
+                    registerErrorsUiState.messageError = messageError
+                    registerErrorsUiState.focusInput = focusInput
+                    registerErrorsUiState.showErrorFieldBorder = showErrorFieldBorder
+                    registerErrorsUiState.validationStatusField = validationStatusField
+                    registerErrorsUiState.listErrorsRegisterUiState = listErrorsRegisterUiState
+                }
+            }
         }
+
+        return validationStatusField
 
     }
 
@@ -178,14 +215,15 @@ class AuthViewModel @Inject constructor(
         )
     }
 
-    private fun isPasswordRegisterValid(passwordRegister: String): Boolean {
+    private fun isPasswordRegisterValid(passwordRegisterValidate: String): Boolean {
 
         var passwordIsNotEmpty: Boolean = false
         var passwordLength: Boolean = false
         var nameOnlyCharacters = false
+        var confirmPassowrdEquals = false
 
-        var messageError2: String = "Validación de Password"
-        var focusInput2: Boolean = false
+        var messageError: String = "Validación de Password"
+        var focusInput: Boolean = false
         var showErrorFieldBorder: Boolean = false
         var validationStatusField = false
         val listErrorsRegisterUiState = mutableListOf<String>()
@@ -194,49 +232,58 @@ class AuthViewModel @Inject constructor(
             _registerErrorsUiState.value?.RegisterUiState
 
 
-        passwordIsNotEmpty = if (passwordRegister.isNotEmpty()) {
+        passwordIsNotEmpty = if (passwordRegisterValidate.isNotEmpty()) {
             true
         } else {
-            listErrorsRegisterUiState.add("Ingresa una clave")
+            listErrorsRegisterUiState.add("- Ingresa una clave.")
             false
         }
 
-        passwordLength = if (passwordRegister.length > 5) {
+        passwordLength = if (passwordRegisterValidate.length > 5) {
             true
         } else {
-            listErrorsRegisterUiState.add("La clave debe ser mayor a 5 caracteres")
+            listErrorsRegisterUiState.add("- La clave debe ser mayor a 5 caracteres.")
             false
         }
 
         nameOnlyCharacters =
-            if (Regex("(^[a-zA-Z0-9@#\$&\\-_+()/*\"':;¡!¿?.=%,\\[\\]{}<>~^\\\\]*$)").matches(passwordRegister)) {
+            if (Regex("(^[a-zA-Z0-9@#\$&\\-_+()/*\"':;¡!¿?.=%,\\[\\]{}<>~^\\\\]*$)").matches(
+                    passwordRegisterValidate
+                )
+            ) {
 
-                if (Pattern.compile("^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#\$&\\-_+()/*\"':;¡!¿?.=%,\\[\\]{}<>~^\\\\])([a-zA-Z0-9@#\$&\\-_+()/*\"':;¡!¿?.=%,\\[\\]{}<>~^\\\\])*\\S{6,16}\$")
-                        .matcher(passwordRegister).matches()
+                if (Pattern.compile("^(?=.*[a-z])(?=.*[A-Z])([a-zA-Z0-9@#\$&\\-_+()/*\"':;¡!¿?.=%,\\[\\]{}<>~^\\\\])*\\S{6,16}\$")
+                        .matcher(passwordRegisterValidate).matches()
                 ) {
                     true
                 } else {
-                    listErrorsRegisterUiState.add("Ingresa una clave mas fuerte")
+                    listErrorsRegisterUiState.add("- Ingresa una clave mas fuerte. \n   Min 1 letra minuscula \n   Min 1 letra Mayuscula \n   Opcional 1 numero \n   Opcional 1 caracter especial")
                     false
                 }
 
             } else {
-                listErrorsRegisterUiState.add("Ingresa caracteres validos")
+                listErrorsRegisterUiState.add("- Ingresa caracteres validos.")
                 false
             }
 
-
-
-
-
-
+        confirmPassowrdEquals =
+            if (passwordRegisterConfirm.value!!.isNotEmpty() && passwordRegister.value!!.isNotEmpty()) {
+                if (passwordRegisterConfirm.value.equals(passwordRegister.value)) {
+                    true
+                } else {
+                    listErrorsRegisterUiState.add("- Claves no coinciden.")
+                    false
+                }
+            } else {
+                true
+            }
 
         dataState?.let {
             it.forEach { registerErrorsUiState ->
                 if (registerErrorsUiState.titleError == Constants.PASSWORD_REGISTER) {
 
                     validationStatusField =
-                        if (passwordIsNotEmpty && passwordLength && nameOnlyCharacters) {
+                        if (passwordIsNotEmpty && passwordLength && nameOnlyCharacters && confirmPassowrdEquals) {
                             showErrorFieldBorder = false
                             true
                         } else {
@@ -250,13 +297,11 @@ class AuthViewModel @Inject constructor(
                             false //se muestra el error
                         }
 
-                    registerErrorsUiState.messageError = messageError2
-                    registerErrorsUiState.focusInput = focusInput2
+                    registerErrorsUiState.messageError = messageError
+                    registerErrorsUiState.focusInput = focusInput
                     registerErrorsUiState.showErrorFieldBorder = showErrorFieldBorder
                     registerErrorsUiState.validationStatusField = validationStatusField
                     registerErrorsUiState.listErrorsRegisterUiState = listErrorsRegisterUiState
-
-                    _isErrorValidationPasswordRegister.value = validationStatusField
                 }
             }
         }
@@ -287,32 +332,96 @@ class AuthViewModel @Inject constructor(
 
     private fun isConfirmPasswordRegisterValid(confirmPasswordRegister: String): Boolean {
 
-        var confirmPasswordLenght: Boolean = false
-        var confirmPasswordLengthOnlyCharacters = false
+        var passwordIsNotEmpty: Boolean = false
+        var passwordLength: Boolean = false
+        var nameOnlyCharacters = false
         var confirmPassowrdEquals = false
 
-        if (confirmPasswordRegister.isNotEmpty()) {
-            confirmPasswordLenght = confirmPasswordRegister.length > 6
+        var messageError: String = "Validación de Password"
+        var focusInput: Boolean = false
+        var showErrorFieldBorder: Boolean = false
+        var validationStatusField = false
+        val listErrorsRegisterUiState = mutableListOf<String>()
 
-            confirmPasswordLengthOnlyCharacters =
-                Regex("^[a-zA-Z0-9@#\$&\\-_+()/*\"':;¡!¿?\\.=%,\\[\\]{}<>~^\\\\]*\$")
-                    .matches(confirmPasswordRegister)
+        val dataState: MutableList<RegisterErrorsUiState>? =
+            _registerErrorsUiState.value?.RegisterUiState
 
-            confirmPassowrdEquals = passwordRegisterConfirm.value.equals(passwordRegister.value)
 
-        } else {
-            confirmPasswordLenght = false
-            confirmPasswordLengthOnlyCharacters = false
-            confirmPassowrdEquals = false
-        }
-        return if (confirmPasswordLenght && confirmPasswordLengthOnlyCharacters && confirmPassowrdEquals) {
-            _isErrorValidationPasswordRegisterConfirm.value = true
+        passwordIsNotEmpty = if (confirmPasswordRegister.isNotEmpty()) {
             true
         } else {
-            _isErrorValidationPasswordRegisterConfirm.value = false
+            listErrorsRegisterUiState.add("- Ingresa una clave.")
             false
         }
 
+        passwordLength = if (confirmPasswordRegister.length > 5) {
+            true
+        } else {
+            listErrorsRegisterUiState.add("- La clave debe ser mayor a 5 caracteres.")
+            false
+        }
+
+        nameOnlyCharacters =
+            if (Regex("(^[a-zA-Z0-9@#\$&\\-_+()/*\"':;¡!¿?.=%,\\[\\]{}<>~^\\\\]*$)").matches(
+                    confirmPasswordRegister
+                )
+            ) {
+
+                if (Pattern.compile("^(?=.*[a-z])(?=.*[A-Z])([a-zA-Z0-9@#\$&\\-_+()/*\"':;¡!¿?.=%,\\[\\]{}<>~^\\\\])*\\S{6,16}\$")
+                        .matcher(confirmPasswordRegister).matches()
+                ) {
+                    true
+                } else {
+                    listErrorsRegisterUiState.add("- Ingresa una clave mas fuerte. \n   Min 1 letra minuscula \n   Min 1 letra Mayuscula \n   Opcional 1 numero \n   Opcional 1 caracter especial")
+                    false
+                }
+
+            } else {
+                listErrorsRegisterUiState.add("- Ingresa caracteres validos.")
+                false
+            }
+
+        confirmPassowrdEquals =
+            if (passwordRegisterConfirm.value!!.isNotEmpty() && passwordRegister.value!!.isNotEmpty()) {
+                if (passwordRegisterConfirm.value.equals(passwordRegister.value)) {
+                    true
+                } else {
+                    listErrorsRegisterUiState.add("- Claves no coinciden.")
+                    false
+                }
+            } else {
+                true
+            }
+
+        dataState?.let {
+            it.forEach { registerErrorsUiState ->
+                if (registerErrorsUiState.titleError == Constants.PASSWORD_REGISTER_CONFIRM) {
+
+                    validationStatusField =
+                        if (passwordIsNotEmpty && passwordLength && nameOnlyCharacters && confirmPassowrdEquals) {
+                            showErrorFieldBorder = false
+                            true
+                        } else {
+
+                            showErrorFieldBorder = if (passwordIsNotEmpty) {
+                                true //se muestra el error, porque alguna validacion no paso
+                            } else {
+                                false //esta vacio, no se muestra el error
+                            }
+
+                            false //se muestra el error
+                        }
+
+                    registerErrorsUiState.messageError = messageError
+                    registerErrorsUiState.focusInput = focusInput
+                    registerErrorsUiState.showErrorFieldBorder = showErrorFieldBorder
+                    registerErrorsUiState.validationStatusField = validationStatusField
+                    registerErrorsUiState.listErrorsRegisterUiState = listErrorsRegisterUiState
+                }
+            }
+        }
+
+        return validationStatusField
     }
 
     fun clearConfirmPasswordRegister() {

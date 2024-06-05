@@ -93,7 +93,6 @@ import com.maggiver.fruverapp.appCore.valueObject.Constants
 import com.maggiver.fruverapp.appCore.valueObject.StateNetwork
 import com.maggiver.fruverapp.auth.presentation.AuthViewModel
 import com.maggiver.fruverapp.auth.presentation.ListErrorRegisterUiState
-import com.maggiver.fruverapp.auth.presentation.RegisterErrorsUiState
 import kotlinx.coroutines.launch
 
 
@@ -135,19 +134,9 @@ fun RegisterScreen(
     val focusManager = LocalFocusManager.current
 
     val emailRegister = authViewModel.emailRegister.observeAsState(initial = "")
-    val isErrorValidationEmailRegister by authViewModel.isErrorValidationEmailRegister.observeAsState(
-        initial = true
-    )
 
     val passwordRegister by authViewModel.passwordRegister.observeAsState(initial = "")
-    val isErrorValidationPasswordRegister by authViewModel.isErrorValidationPasswordRegister.observeAsState(
-        initial = true
-    )
-
     val passwordRegisterConfirm = authViewModel.passwordRegisterConfirm.observeAsState(initial = "")
-    val isErrorValidationPasswordRegisterConfirm by authViewModel.isErrorValidationPasswordRegisterConfirm.observeAsState(
-        initial = true
-    )
 
     val buttonRegisterEnable =
         authViewModel.buttonRegisterEnable.collectAsStateWithLifecycle()
@@ -187,13 +176,13 @@ fun RegisterScreen(
             EmailRegister(
                 emailRegister = emailRegister,
                 onTextFieldEmailRegisterChange = { authViewModel.onTextFieldEmailRegisterChange(it) },
-                isErrorValidationEmailRegister = isErrorValidationEmailRegister,
                 focusManager = focusManager,
+                uiStateErrors = uiStateErrors.value,
                 clearEmailRegister = { authViewModel.clearEmailRegister() }
             )
             PasswordRegister(
                 passwordRegister = passwordRegister,
-                onTextFieldPasswordRegister = { authViewModel.onTextFieldPasswordRegisterChange(it) },
+                onTextFieldPasswordRegisterChange = { authViewModel.onTextFieldPasswordRegisterChange(it) },
                 focusManager = focusManager,
                 uiStateErrors = uiStateErrors.value,
                 clearPasswordRegister = { authViewModel.clearPasswordRegister() }
@@ -206,8 +195,8 @@ fun RegisterScreen(
                         it
                     )
                 },
-                isErrorValidationPasswordRegisterConfirm = isErrorValidationPasswordRegisterConfirm,
                 keyboardController = keyboardController,
+                uiStateErrors = uiStateErrors.value,
                 clearLastconfirmPasswordRegister = { authViewModel.clearConfirmPasswordRegister() }
             )
 
@@ -311,13 +300,23 @@ fun ImageRegister() {
 fun EmailRegister(
     emailRegister: State<String>,
     onTextFieldEmailRegisterChange: (String) -> Unit,
-    isErrorValidationEmailRegister: Boolean,
     focusManager: FocusManager,
-    clearEmailRegister: () -> Unit
+    uiStateErrors: ListErrorRegisterUiState,
+    clearEmailRegister: () -> Unit,
 ) {
     var isFocusedEmailRegister by rememberSaveable { mutableStateOf(false) }
     val interactionSourceEmail = remember { MutableInteractionSource() }
     val visualTransformationEmail: VisualTransformation = VisualTransformation.None
+
+    var isErrorValidationEmailRegister = false
+    var validationField = false
+
+    uiStateErrors.RegisterUiState.forEach { item ->
+        if (item.titleError == Constants.PASSWORD_REGISTER) {
+            isErrorValidationEmailRegister = item.showErrorFieldBorder
+            validationField = item.validationStatusField
+        }
+    }
 
     //input last name register
     BasicTextField(
@@ -365,7 +364,7 @@ fun EmailRegister(
             visualTransformation = visualTransformationEmail,
             interactionSource = interactionSourceEmail,
             isError = if (isFocusedEmailRegister) {
-                !isErrorValidationEmailRegister
+                isErrorValidationEmailRegister
             } else {
                 false
             },
@@ -418,7 +417,7 @@ fun EmailRegister(
                 OutlinedTextFieldDefaults.Container(
                     enabled = true,
                     isError = if (isFocusedEmailRegister) {
-                        !isErrorValidationEmailRegister
+                        isErrorValidationEmailRegister
                     } else {
                         false
                     },
@@ -439,23 +438,28 @@ fun EmailRegister(
         )
     }//END email register
 
-    if (!isErrorValidationEmailRegister && isFocusedEmailRegister) {
-        Text(
-            text = "Ingresa  un Email valido",
-            modifier = Modifier
-                .padding(top = 4.dp)
-                .fillMaxWidth(),
-            color = MaterialTheme.colorScheme.error,
-            textAlign = TextAlign.Start
-        )
+    if (!validationField && isFocusedEmailRegister && isErrorValidationEmailRegister) {
+        Column {
+            uiStateErrors.RegisterUiState[1].listErrorsRegisterUiState.forEach { item ->
+                Text(
+                    text = item,
+                    modifier = Modifier
+                        .padding(top = 8.dp)
+                        .fillMaxWidth(),
+                    color = MaterialTheme.colorScheme.error,
+                    textAlign = TextAlign.Start
+                )
+            }
+        }
     }
+
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PasswordRegister(
     passwordRegister: String,
-    onTextFieldPasswordRegister: (String) -> Unit,
+    onTextFieldPasswordRegisterChange: (String) -> Unit,
     focusManager: FocusManager,
     uiStateErrors: ListErrorRegisterUiState,
     clearPasswordRegister: () -> Unit,
@@ -483,7 +487,7 @@ fun PasswordRegister(
     BasicTextField(
         value = passwordRegister,
         onValueChange = {
-            onTextFieldPasswordRegister(it)
+            onTextFieldPasswordRegisterChange(it)
         },
         modifier = Modifier
             .fillMaxWidth()
@@ -616,7 +620,7 @@ fun PasswordRegister(
                 Text(
                     text = item,
                     modifier = Modifier
-                        .padding(top = 4.dp)
+                        .padding(top = 8.dp)
                         .fillMaxWidth(),
                     color = MaterialTheme.colorScheme.error,
                     textAlign = TextAlign.Start
@@ -632,15 +636,26 @@ fun PasswordRegister(
 fun ConfirmPasswordRegisterRegister(
     passwordRegisterConfirm: String,
     onTextFieldconfirmPasswordRegisterChange: (String) -> Unit,
-    isErrorValidationPasswordRegisterConfirm: Boolean,
     keyboardController: SoftwareKeyboardController?,
     clearLastconfirmPasswordRegister: () -> Unit,
+    uiStateErrors: ListErrorRegisterUiState,
 ) {
     var isFocusedPasswordRegisterConfirm by rememberSaveable { mutableStateOf(false) }
-    val interactionSourceLastPassword2 = remember { MutableInteractionSource() }
+    val interactionSourceLastPassword = remember { MutableInteractionSource() }
     var passwordVisibility by remember { mutableStateOf(false) }
     val visualTransformationPassword: VisualTransformation =
         if (passwordVisibility) VisualTransformation.None else PasswordVisualTransformation()
+
+    var isErrorValidationPasswordRegister = false
+    var validationField = false
+
+
+    uiStateErrors.RegisterUiState.forEach { item ->
+        if (item.titleError == Constants.PASSWORD_REGISTER_CONFIRM) {
+            isErrorValidationPasswordRegister = item.showErrorFieldBorder
+            validationField = item.validationStatusField
+        }
+    }
 
     Spacer(modifier = Modifier.height(16.dp))
     //input confirm password register
@@ -677,7 +692,7 @@ fun ConfirmPasswordRegisterRegister(
         singleLine = true,
         maxLines = 1,
         visualTransformation = visualTransformationPassword,
-        interactionSource = interactionSourceLastPassword2,
+        interactionSource = interactionSourceLastPassword,
         cursorBrush = SolidColor(Color.Black)
     ) { innerTextField ->
         OutlinedTextFieldDefaults.DecorationBox(
@@ -688,9 +703,9 @@ fun ConfirmPasswordRegisterRegister(
             enabled = true,
             singleLine = true,
             visualTransformation = visualTransformationPassword,
-            interactionSource = interactionSourceLastPassword2,
+            interactionSource = interactionSourceLastPassword,
             isError = if (isFocusedPasswordRegisterConfirm) {
-                !isErrorValidationPasswordRegisterConfirm
+                isErrorValidationPasswordRegister
             } else {
                 false
             },
@@ -745,11 +760,11 @@ fun ConfirmPasswordRegisterRegister(
                 OutlinedTextFieldDefaults.Container(
                     enabled = true,
                     isError = if (isFocusedPasswordRegisterConfirm) {
-                        !isErrorValidationPasswordRegisterConfirm
+                        isErrorValidationPasswordRegister
                     } else {
                         false
                     },
-                    interactionSource = interactionSourceLastPassword2,
+                    interactionSource = interactionSourceLastPassword,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = Color(0xFF000000),
                         unfocusedBorderColor = Color(0xFF313131),
@@ -766,24 +781,20 @@ fun ConfirmPasswordRegisterRegister(
         )
     }//END confirm password register
 
-    if (!isErrorValidationPasswordRegisterConfirm && isFocusedPasswordRegisterConfirm) {
-        Log.i("password", "\n\n222222222222222222")
-        Log.i("password", "if password2 error= $isErrorValidationPasswordRegisterConfirm")
-        Log.i("password", "if password2 focus= $isFocusedPasswordRegisterConfirm")
-        Text(
-            text = "Ingresa  una clave valida.",
-            modifier = Modifier
-                .padding(top = 4.dp)
-                .fillMaxWidth(),
-            color = MaterialTheme.colorScheme.error,
-            textAlign = TextAlign.Start
-        )
-    } else {
-        Log.i("password", "\n\n222222222222222222")
-        Log.i("password", "else password2 error= $isErrorValidationPasswordRegisterConfirm")
-        Log.i("password", "else password2 focus= $isFocusedPasswordRegisterConfirm")
+    if (!validationField && isFocusedPasswordRegisterConfirm &&isErrorValidationPasswordRegister) {
+        Column {
+            uiStateErrors.RegisterUiState[2].listErrorsRegisterUiState.forEach { item ->
+                Text(
+                    text = item,
+                    modifier = Modifier
+                        .padding(top = 8.dp)
+                        .fillMaxWidth(),
+                    color = MaterialTheme.colorScheme.error,
+                    textAlign = TextAlign.Start
+                )
+            }
+        }
     }
-
 }
 
 @Composable
