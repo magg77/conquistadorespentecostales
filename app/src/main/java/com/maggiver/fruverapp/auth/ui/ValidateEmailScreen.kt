@@ -20,19 +20,27 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.animateLottieCompositionAsState
+import com.airbnb.lottie.compose.rememberLottieComposition
 import com.maggiver.fruverapp.R
 import com.maggiver.fruverapp.auth.presentation.AuthViewModel
 import kotlinx.coroutines.launch
@@ -80,11 +88,11 @@ fun ValidateEmailScreen() {
 
             TitleValidateEmailRegister()
             IndicatorProgressValidateEmailRegister()
-            ImageValidateEmailRegister()
+            //ImageValidateEmailRegister()
             DescriptionValidateEmail()
             GoToValidateEmailRegisterButton(
                 buttonValidateEmailRegisterEnable = buttonValidateEmailRegister.value
-            ){
+            ) {
                 scope.launch {
                     authViewModel.goToRegisterValidateEmailButtonNext()
                 }
@@ -102,7 +110,9 @@ fun TitleValidateEmailRegister() {
 
 @Composable
 fun IndicatorProgressValidateEmailRegister() {
+
     Spacer(modifier = Modifier.height(24.dp))
+
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.Center
@@ -155,44 +165,68 @@ fun IndicatorProgressValidateEmailRegister() {
 }
 
 @Composable
-fun ImageValidateEmailRegister() {
-    Spacer(modifier = Modifier.height(0.dp))
-    Image(
-        imageVector = ImageVector.vectorResource(id = R.drawable.auth_register_phone),
-        contentDescription = null,
-        modifier = Modifier
-            .size(230.dp)
-    )
-}
-
-@Composable
 fun DescriptionValidateEmail() {
-    Spacer(modifier = Modifier.height(24.dp))
+
+    Spacer(modifier = Modifier.height(64.dp))
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, Color(0XFFFF5E00), RoundedCornerShape(24.dp))
+            .border(4.dp, Color(0XFFFF5E00), RoundedCornerShape(24.dp))
             .background(Color(0xFFF3F3F3))
-            .padding(vertical = 48.dp, horizontal = 16.dp)
+            .padding(vertical = 0.dp, horizontal = 24.dp)
     ) {
-        Column {
+        Column(
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+
+            Spacer(modifier = Modifier.height(48.dp))
+
+            ImageValidateEmailRegister()
+
+            Spacer(modifier = Modifier.height(24.dp))
+
             Text(
                 text = "Necesitamos validar tu Email.",
-                fontSize = 22.sp,
+                fontSize = 24.sp,
+                lineHeight = 24.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Justify
             )
-            Spacer(modifier = Modifier.height(8.dp))
+
+            Spacer(modifier = Modifier.height(24.dp))
+
             Text(
                 text = "Se ha enviado un correo de validación a la siguiente dirección: ",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Normal,
                 textAlign = TextAlign.Justify
             )
+
+            Spacer(modifier = Modifier.height(48.dp))
         }
     }
+}
 
-    Spacer(modifier = Modifier.height(8.dp))
+@Composable
+fun ImageValidateEmailRegister() {
+
+    val preloaderLottieComposition by rememberLottieComposition(
+        spec = LottieCompositionSpec.RawRes(
+            R.raw.validate3
+        )
+    )
+    val preloaderProgress by animateLottieCompositionAsState(
+        composition = preloaderLottieComposition,
+        iterations = LottieConstants.IterateForever,
+        isPlaying = true
+    )
+    LottieAnimation(
+        composition = preloaderLottieComposition,
+        progress = { preloaderProgress },
+        modifier = Modifier.size(100.dp)
+    )
 }
 
 @Composable
@@ -200,7 +234,9 @@ fun GoToValidateEmailRegisterButton(
     buttonValidateEmailRegisterEnable: Boolean,
     goToRegisterValidateEmailButtonNext: () -> Unit
 ) {
+
     Spacer(modifier = Modifier.height(64.dp))
+
     Button(
         onClick = { goToRegisterValidateEmailButtonNext() },
         modifier = Modifier

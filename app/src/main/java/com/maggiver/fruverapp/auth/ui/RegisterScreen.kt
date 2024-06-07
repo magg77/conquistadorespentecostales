@@ -88,6 +88,11 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.animateLottieCompositionAsState
+import com.airbnb.lottie.compose.rememberLottieComposition
 import com.maggiver.fruverapp.R
 import com.maggiver.fruverapp.appCore.valueObject.Constants
 import com.maggiver.fruverapp.appCore.valueObject.StateNetwork
@@ -182,7 +187,11 @@ fun RegisterScreen(
             )
             PasswordRegister(
                 passwordRegister = passwordRegister,
-                onTextFieldPasswordRegisterChange = { authViewModel.onTextFieldPasswordRegisterChange(it) },
+                onTextFieldPasswordRegisterChange = {
+                    authViewModel.onTextFieldPasswordRegisterChange(
+                        it
+                    )
+                },
                 focusManager = focusManager,
                 uiStateErrors = uiStateErrors.value,
                 clearPasswordRegister = { authViewModel.clearPasswordRegister() }
@@ -217,9 +226,20 @@ fun RegisterScreen(
 @Composable
 fun CircularProgressIndicatorRegister(statusLoading: Boolean) {
     if (statusLoading) {
-        Box(modifier = Modifier.fillMaxSize()) {
+        /*Box(modifier = Modifier.fillMaxSize()) {
             CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-        }
+        }*/
+        val preloaderLottieComposition by rememberLottieComposition(
+            spec = LottieCompositionSpec.RawRes(
+                R.raw.animation_loading
+            )
+        )
+        val preloaderProgress by animateLottieCompositionAsState(
+            composition = preloaderLottieComposition,
+            iterations = LottieConstants.IterateForever,
+            isPlaying = true
+        )
+        LottieAnimation(composition = preloaderLottieComposition, progress = { preloaderProgress })
     }
 }
 
@@ -781,7 +801,7 @@ fun ConfirmPasswordRegisterRegister(
         )
     }//END confirm password register
 
-    if (!validationField && isFocusedPasswordRegisterConfirm &&isErrorValidationPasswordRegister) {
+    if (!validationField && isFocusedPasswordRegisterConfirm && isErrorValidationPasswordRegister) {
         Column {
             uiStateErrors.RegisterUiState[2].listErrorsRegisterUiState.forEach { item ->
                 Text(
