@@ -7,6 +7,25 @@
   "client": [
     {
       "client_info": {
+        "mobilesdk_app_id": "1:791662252412:android:ac33994dada5bd2508d4f9",
+        "android_client_info": {
+          "package_name": "com.maggiver.fruverapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCe692f3L8s1Dqy3jXGN4sW5zVSvAditS8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:791662252412:android:222ba83306e5ad7408d4f9",
         "android_client_info": {
           "package_name": "com.maggiver.fruverapp.Debug"

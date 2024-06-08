@@ -14,6 +14,21 @@ plugins {
 }
 
 android {
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("C:\\Users\\User\\.android\\debug.keystore")
+            keyAlias = "androiddebugkey"
+            storePassword = "android"
+            keyPassword = "android"
+        }
+        create("release") {
+            storeFile =
+                file("D:\\Documentos\\Development-android\\myprojects\\apk_signing\\fruver_app\\fruver_app_release.jks")
+            keyAlias = "key0"
+            storePassword = "FruverApp_70#"
+            keyPassword = "FruverApp_70#"
+        }
+    }
     namespace = "com.maggiver.fruverapp"
     compileSdk = 34
 
@@ -32,14 +47,17 @@ android {
 
     buildTypes {
         getByName("release") {
+            manifestPlaceholders += mapOf()
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            manifestPlaceholders["cleartextTrafficPermitted"] = true
             resValue("string", "nameApp", "Fruver App")
             buildConfigField("String", "API_FRUVER_APP_PROD", "\"${rootProject.extra["API_URL_BASE_PROD"]}\"")
+            signingConfig = signingConfigs.getByName("release")
         }
 
         getByName("debug") {
