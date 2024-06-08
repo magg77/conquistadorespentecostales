@@ -68,7 +68,9 @@ import kotlinx.coroutines.launch
  */
 
 @Composable
-fun ValidateEmailScreen() {
+fun ValidateEmailScreen(
+    goToRegisterValidatePhoneButtonNext: () -> Unit
+) {
 
     val authViewModel: AuthViewModel = hiltViewModel<AuthViewModel>()
     val scope = rememberCoroutineScope()
@@ -93,9 +95,10 @@ fun ValidateEmailScreen() {
             GoToValidateEmailRegisterButton(
                 buttonValidateEmailRegisterEnable = buttonValidateEmailRegister.value
             ) {
-                scope.launch {
+                /*scope.launch {
                     authViewModel.goToRegisterValidateEmailButtonNext()
-                }
+                }*/
+                goToRegisterValidatePhoneButtonNext()
             }
 
         }
@@ -105,7 +108,7 @@ fun ValidateEmailScreen() {
 @Composable
 fun TitleValidateEmailRegister() {
     Spacer(modifier = Modifier.height(8.dp))
-    Text(text = "Registrarse", style = MaterialTheme.typography.headlineSmall)
+    Text(text = "Reg", style = MaterialTheme.typography.headlineSmall)
 }
 
 @Composable
@@ -172,7 +175,7 @@ fun DescriptionValidateEmail() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .border(4.dp, Color(0XFFFF5E00), RoundedCornerShape(24.dp))
+            .border(2.dp, Color(0XFFFF5E00), RoundedCornerShape(24.dp))
             .background(Color(0xFFF3F3F3))
             .padding(vertical = 0.dp, horizontal = 24.dp)
     ) {
@@ -232,13 +235,13 @@ fun ImageValidateEmailRegister() {
 @Composable
 fun GoToValidateEmailRegisterButton(
     buttonValidateEmailRegisterEnable: Boolean,
-    goToRegisterValidateEmailButtonNext: () -> Unit
+    goToRegisterValidatePhoneButtonNext: () -> Unit
 ) {
 
     Spacer(modifier = Modifier.height(64.dp))
 
     Button(
-        onClick = { goToRegisterValidateEmailButtonNext() },
+        onClick = { goToRegisterValidatePhoneButtonNext() },
         modifier = Modifier
             .fillMaxWidth()
             .height(50.dp),

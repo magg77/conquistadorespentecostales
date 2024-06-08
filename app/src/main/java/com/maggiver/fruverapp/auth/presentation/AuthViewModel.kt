@@ -73,18 +73,14 @@ class AuthViewModel @Inject constructor(
     //email register
     private val _emailRegister: MutableLiveData<String> = MutableLiveData("")
     val emailRegister: LiveData<String> get() = _emailRegister
-    private val _isErrorValidationEmailRegister = MutableLiveData<Boolean>(true)
-    val isErrorValidationEmailRegister: LiveData<Boolean> = _isErrorValidationEmailRegister
 
     //password register
     private var _passwordRegister = MutableLiveData<String>("")
     val passwordRegister: LiveData<String> = _passwordRegister
 
-
     //password register confirm
     private val _passwordRegisterConfirm = MutableLiveData<String>("")
     val passwordRegisterConfirm: LiveData<String> get() = _passwordRegisterConfirm
-
 
     //button next
     private var _buttonRegisterEnable = MutableStateFlow<Boolean>(false)
@@ -98,7 +94,7 @@ class AuthViewModel @Inject constructor(
 
     //state response request network
     private var _uiStateRegisterEmailAndPassword: MutableStateFlow<StateNetwork<Boolean>> =
-        MutableStateFlow(StateNetwork.Loading(true))
+        MutableStateFlow(StateNetwork.Loading(false))
     val uiStateRegisterEmailAndPassword: StateFlow<StateNetwork<Boolean>> =
         _uiStateRegisterEmailAndPassword.asStateFlow().stateIn(
             initialValue = StateNetwork.Loading(false),
@@ -106,10 +102,12 @@ class AuthViewModel @Inject constructor(
             started = SharingStarted.WhileSubscribed(5000)
         )
 
-    //handleErrors
+    //handleStatusUI
     private var _registerErrorsUiState =
         MutableLiveData<ListErrorRegisterUiState>(ListErrorRegisterUiState())
     val registerErrorsUiState: LiveData<ListErrorRegisterUiState> = _registerErrorsUiState
+    private var _statusResponseRegister = MutableLiveData<Boolean>(false)
+    val statusResponseRegister: LiveData<Boolean> = _statusResponseRegister
 
 
     /* fields layout validate Email register
@@ -135,6 +133,7 @@ class AuthViewModel @Inject constructor(
 
     private fun isEmailRegisterValid(emailRegister: String): Boolean {
 
+        var emailIsNotEmpty: Boolean = false
         var emailRegisterValid: Boolean = false
 
         var messageError: String = "Validación de Email"
@@ -146,32 +145,33 @@ class AuthViewModel @Inject constructor(
         val dataState: MutableList<RegisterErrorsUiState>? =
             _registerErrorsUiState.value?.RegisterUiState
 
-        if (emailRegister.isNotEmpty()) {
-            emailRegisterValid = Patterns.EMAIL_ADDRESS.matcher(emailRegister).matches()
+        emailIsNotEmpty = if (emailRegister.isNotEmpty()) {
+            true
         } else {
-            emailRegisterValid = false
+            listErrorsRegisterUiState.add("- Campo vacio.")
+            false
         }
 
-        /*return if (emailRegisterValid) {
-            _isErrorValidationEmailRegister.value = true
+        emailRegisterValid = if (Patterns.EMAIL_ADDRESS.matcher(emailRegister).matches()) {
             true
         } else {
             listErrorsRegisterUiState.add("Ingresa un correo valido")
-            _isErrorValidationEmailRegister.value = false
             false
-        }*/
+        }
+
+
 
         dataState?.let {
             it.forEach { registerErrorsUiState ->
                 if (registerErrorsUiState.titleError == Constants.EMAIL_REGISTER) {
 
                     validationStatusField =
-                        if (emailRegisterValid) {
+                        if (emailIsNotEmpty && emailRegisterValid) {
                             showErrorFieldBorder = false
                             true
                         } else {
 
-                            showErrorFieldBorder = if (emailRegisterValid) {
+                            showErrorFieldBorder = if (emailIsNotEmpty) {
                                 true //se muestra el error, porque alguna validacion no paso
                             } else {
                                 false //esta vacio, no se muestra el error
@@ -192,7 +192,6 @@ class AuthViewModel @Inject constructor(
         return validationStatusField
 
     }
-
 
     fun clearEmailRegister() {
         _emailRegister.value = ""
@@ -465,10 +464,13 @@ class AuthViewModel @Inject constructor(
                 passwordUser = passwordRegister,
             )
         ).onStart {
+
+            Log.i("register", "viewmodel Loading")
+            //_isProgressBar.value = true
             _uiStateRegisterEmailAndPassword.value = StateNetwork.Loading(true)
-            _isProgressBar.value = true
         }.catch {
-            _isProgressBar.value = false
+            Log.i("register", "viewmodel catch")
+            //_isProgressBar.value = false
             when (it) {
 
                 //all the exceptions firebase auth
@@ -534,9 +536,9 @@ class AuthViewModel @Inject constructor(
                     _uiStateRegisterEmailAndPassword.value = StateNetwork.Error(it, it.message)
                 }
             }
-        }.collect() {
+        }.collect {
+            Log.i("register", "viewmodel collect")
             _uiStateRegisterEmailAndPassword.value = it
-            _isProgressBar.value = false
         }
 
     }

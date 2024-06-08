@@ -48,7 +48,16 @@ fun NavGraphBuilder.navigationGraphAuth(
         composable(route = RoutesAuth.StartRouteAuth.route) {
             StartAuth(
                 navigateToLogin = { navController.navigate(RoutesAuth.LoginRoute.route) },
-                navigateToRegister = { navController.navigate(RoutesAuth.RegisterRoute.route) }
+                navigateToRegister = {
+                    navController.navigate(RoutesAuth.RegisterRoute.route){
+                        popUpTo(RoutesAuth.StartRouteAuth.route) {
+                            inclusive = false
+                            saveState = false
+                        }
+                        launchSingleTop = true
+                        restoreState = false
+                    }
+                }
             )
         }
 
@@ -76,13 +85,30 @@ fun NavGraphBuilder.navigationGraphAuth(
 
                 },
                 navigateToValidateEmail = {
-                    navController.navigate(RoutesAuth.ValidateEmailRoute.route)
+                    navController.navigate(RoutesAuth.ValidateEmailRoute.route) {
+                        popUpTo(RoutesAuth.RegisterRoute.route) {
+                            inclusive = false
+                            saveState = false
+                        }
+                        launchSingleTop = true
+                        restoreState = false
+                    }
                 }
             )
         }
 
         composable(RoutesAuth.ValidateEmailRoute.route) {
-            ValidateEmailScreen()
+            ValidateEmailScreen(
+                goToRegisterValidatePhoneButtonNext = {
+                    navController.navigate(RoutesAuth.ValidatePhoneRoute.route){
+                        popUpTo(RoutesAuth.RegisterRoute.route) {
+                            inclusive = false
+                            saveState = true
+                        }
+                        launchSingleTop = true
+                    }
+                }
+            )
         }
 
         composable(RoutesAuth.ForgotePasswordRoute.route) {

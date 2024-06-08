@@ -32,7 +32,6 @@ import androidx.compose.material.icons.outlined.SystemSecurityUpdateGood
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -132,26 +131,28 @@ fun RegisterScreen(
     val authViewModel: AuthViewModel = hiltViewModel<AuthViewModel>()
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScopeGoToRegisterButton = rememberCoroutineScope()
-    val shouldShowDialog = remember { mutableStateOf(false) }
+    var shouldLoading by remember { mutableStateOf(false) }
+    var buttonClickNavigate by remember { mutableStateOf(false) }
 
     val localConfiguration = LocalConfiguration.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
 
     val emailRegister = authViewModel.emailRegister.observeAsState(initial = "")
-
     val passwordRegister by authViewModel.passwordRegister.observeAsState(initial = "")
     val passwordRegisterConfirm = authViewModel.passwordRegisterConfirm.observeAsState(initial = "")
 
     val buttonRegisterEnable =
         authViewModel.buttonRegisterEnable.collectAsStateWithLifecycle()
-    val isProgressBar = authViewModel.isProgressBar.observeAsState(initial = false)
+
     val uiStateRegisterEmailAndPassword =
         authViewModel.uiStateRegisterEmailAndPassword.collectAsStateWithLifecycle().value
 
     //uiStateErrors
     val uiStateErrors =
         authViewModel.registerErrorsUiState.observeAsState(ListErrorRegisterUiState())
+    val statusResponseRegister =
+        authViewModel.statusResponseRegister.observeAsState(initial = false)
 
     Scaffold(
         modifier = Modifier,
@@ -166,13 +167,23 @@ fun RegisterScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
-            ObserverResponseStatusRegister(
-                isProgressBar = isProgressBar,
-                uiStateRegisterEmailAndPassword = uiStateRegisterEmailAndPassword,
-                snackbarHostState = snackbarHostState,
-                shouldShowDialog = shouldShowDialog,
-                navigateToValidateEmail = { navigateToValidateEmail() }
-            )
+
+            if (buttonClickNavigate) {
+                ObserverResponseStatusRegister(
+                    uiStateRegisterEmailAndPassword = uiStateRegisterEmailAndPassword,
+                    snackbarHostState = snackbarHostState,
+                    shouldLoading = {
+                        Log.i("register", "shouldLoading: $it")
+                        shouldLoading = it
+                    },
+                    navigateToValidateEmail = {buttonNavigate ->
+                        buttonClickNavigate = buttonNavigate
+                        navigateToValidateEmail()
+                    }
+                )
+            }
+
+            CircularProgressIndicatorRegister(shouldLoading)
 
             TitleRegister()
             IndicatorProgressRegister()
@@ -211,35 +222,19 @@ fun RegisterScreen(
 
             //DescriptionRegister()
 
-            GoToRegisterButton(buttonRegisterEnable) {
-                coroutineScopeGoToRegisterButton.launch {
-                    authViewModel.goToRegisterButtonNext(emailRegister.value, passwordRegister)
-                }
-            }
+            GoToRegisterButton(
+                buttonRegisterEnable = buttonRegisterEnable,
+                goToRegisterButton = {
+                    coroutineScopeGoToRegisterButton.launch {
+                        authViewModel.goToRegisterButtonNext(emailRegister.value, passwordRegister)
+                    }
+                },
+                buttonClickNavigate = { buttonClickNavigate = it }
+            )
 
             GoToLoginAccount()
 
         }
-    }
-}
-
-@Composable
-fun CircularProgressIndicatorRegister(statusLoading: Boolean) {
-    if (statusLoading) {
-        /*Box(modifier = Modifier.fillMaxSize()) {
-            CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-        }*/
-        val preloaderLottieComposition by rememberLottieComposition(
-            spec = LottieCompositionSpec.RawRes(
-                R.raw.animation_loading
-            )
-        )
-        val preloaderProgress by animateLottieCompositionAsState(
-            composition = preloaderLottieComposition,
-            iterations = LottieConstants.IterateForever,
-            isPlaying = true
-        )
-        LottieAnimation(composition = preloaderLottieComposition, progress = { preloaderProgress })
     }
 }
 
@@ -332,7 +327,7 @@ fun EmailRegister(
     var validationField = false
 
     uiStateErrors.RegisterUiState.forEach { item ->
-        if (item.titleError == Constants.PASSWORD_REGISTER) {
+        if (item.titleError == Constants.EMAIL_REGISTER) {
             isErrorValidationEmailRegister = item.showErrorFieldBorder
             validationField = item.validationStatusField
         }
@@ -460,7 +455,7 @@ fun EmailRegister(
 
     if (!validationField && isFocusedEmailRegister && isErrorValidationEmailRegister) {
         Column {
-            uiStateErrors.RegisterUiState[1].listErrorsRegisterUiState.forEach { item ->
+            uiStateErrors.RegisterUiState[0].listErrorsRegisterUiState.forEach { item ->
                 Text(
                     text = item,
                     modifier = Modifier
@@ -829,10 +824,19 @@ fun RegisterEmailDescription() {
 }
 
 @Composable
-fun GoToRegisterButton(buttonRegisterEnable: State<Boolean>, goToRegisterButton: () -> Unit) {
+fun GoToRegisterButton(
+    buttonRegisterEnable: State<Boolean>,
+    goToRegisterButton: () -> Unit,
+    buttonClickNavigate: (Boolean) -> Unit
+) {
+
     Spacer(modifier = Modifier.height(32.dp))
+
     Button(
-        onClick = { goToRegisterButton() },
+        onClick = {
+            goToRegisterButton()
+            buttonClickNavigate(true)
+        },
         modifier = Modifier
             .fillMaxWidth()
             .height(50.dp),
@@ -871,25 +875,49 @@ fun GoToLoginAccount() {
     }
 }
 
+@Composable
+fun CircularProgressIndicatorRegister(statusLoading: Boolean) {
+    if (statusLoading) {
+        Log.i("register", "Loading: ||||||||||||||||||||||||| $statusLoading")
+
+        /*Box(modifier = Modifier.fillMaxSize()) {
+            CircularProgressIndicator(Modifier.align(Alignment.Center))
+        }*/
+
+        val preloaderLottieComposition by rememberLottieComposition(
+            spec = LottieCompositionSpec.RawRes(
+                R.raw.animation_loading
+            )
+        )
+        val preloaderProgress by animateLottieCompositionAsState(
+            composition = preloaderLottieComposition,
+            iterations = LottieConstants.IterateForever,
+            isPlaying = true
+        )
+        LottieAnimation(composition = preloaderLottieComposition, progress = { preloaderProgress })
+    }
+}
+
 
 @Composable
 fun ObserverResponseStatusRegister(
-    isProgressBar: State<Boolean>,
     uiStateRegisterEmailAndPassword: StateNetwork<Boolean>,
     snackbarHostState: SnackbarHostState,
-    shouldShowDialog: MutableState<Boolean>,
-    navigateToValidateEmail: () -> Unit
+    shouldLoading: (Boolean) -> Unit,
+    navigateToValidateEmail: (buttonNavigate: Boolean) -> Unit,
 ) {
+
     when (uiStateRegisterEmailAndPassword) {
+
         is StateNetwork.Loading -> {
-            CircularProgressIndicatorRegister(isProgressBar.value)
+            shouldLoading(true)
         }
 
         is StateNetwork.Success -> {
-            CircularProgressIndicatorRegister(isProgressBar.value)
+            Log.i("register", "Register: StateNetwork.Success")
 
-            shouldShowDialog.value = true
-            navigateToValidateEmail()
+            navigateToValidateEmail(false)
+
             /*DialogConfirmEmailRegister(
                 shouldShowDialog = shouldShowDialog,
                 onConfirmation = {
@@ -904,9 +932,12 @@ fun ObserverResponseStatusRegister(
         }
 
         is StateNetwork.Error -> {
-            CircularProgressIndicatorRegister(isProgressBar.value)
             var messageError = uiStateRegisterEmailAndPassword.message
             //Toast.makeText(context, messageError, Toast.LENGTH_LONG).show()
+            Log.i("register", "Register: StateNetwork.Failure")
+
+            shouldLoading(false)
+
             LaunchedEffect(Unit) {
                 val resultSnackbar = snackbarHostState.showSnackbar(
                     message = "$messageError",
