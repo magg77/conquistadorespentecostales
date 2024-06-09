@@ -1,5 +1,8 @@
 package com.maggiver.fruverapp.auth.ui
 
+import android.util.Log
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -16,34 +19,39 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavController
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.maggiver.fruverapp.R
+import com.maggiver.fruverapp.appCore.navigation.routes.RoutesAuth
 import com.maggiver.fruverapp.auth.presentation.AuthViewModel
-import kotlinx.coroutines.launch
 
 
 /**
@@ -69,11 +77,14 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun ValidateEmailScreen(
+    navController: NavController,
     goToRegisterValidatePhoneButtonNext: () -> Unit
 ) {
 
     val authViewModel: AuthViewModel = hiltViewModel<AuthViewModel>()
-    val scope = rememberCoroutineScope()
+    var showDialogFullScreen by remember { mutableStateOf(false) }
+
+
     val buttonValidateEmailRegister = authViewModel.buttonValidateEmailRegister.observeAsState(true)
 
     Scaffold(
@@ -87,6 +98,34 @@ fun ValidateEmailScreen(
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+
+            BackHandler(
+                onBack = {
+                    if (navController.previousBackStackEntry?.destination?.route == RoutesAuth.RegisterRoute.route) {
+                        //Log.i("back", "ruta anterior: ${navController.currentBackStack}")
+                        //navController.popBackStack(RoutesAuth.StartRouteAuth.route, inclusive = false)
+
+                        showDialogFullScreen = true
+
+                    } else {
+                        Log.i("back", "back no detectado en Register Screen")
+                    }
+                }
+            )
+            DialogConfirmEmailRegister(
+                showDialogFullScreen = showDialogFullScreen,
+                onConfirmation = {
+                    showDialogFullScreen = it
+                    navController.popBackStack(
+                        route = RoutesAuth.ValidateEmailRoute.route,
+                        inclusive = true,
+                        saveState = false
+                    )
+                },
+                dismissButton = {
+                    showDialogFullScreen = it
+                }
+            )
 
             TitleValidateEmailRegister()
             IndicatorProgressValidateEmailRegister()
@@ -253,4 +292,104 @@ fun GoToValidateEmailRegisterButton(
     ) {
         Text(text = "Siguiente", fontSize = 16.sp, fontWeight = FontWeight.Bold)
     }
+}
+
+@Composable
+fun DialogConfirmEmailRegister(
+    showDialogFullScreen: Boolean,
+    onConfirmation: (Boolean) -> Unit,
+    dismissButton: (Boolean) -> Unit,
+) {
+    if (showDialogFullScreen) {
+        Dialog(
+            onDismissRequest = {
+                showDialogFullScreen
+            }
+        ) {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = Color(0XFFFFFFFF),
+                ),
+                shape = RoundedCornerShape(16.dp),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    verticalArrangement = Arrangement.Top,
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    Text(
+                        text = "Cancelar Registro",
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp),
+                    )
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    Text(
+                        text = "Esta acción provocará que pierdas tu avance. ¿Deseas salir?",
+                        fontSize = 18.sp,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp)
+                    )
+
+                    Spacer(modifier = Modifier.height(32.dp))
+
+                    Image(
+                        painter = painterResource(id = R.drawable.warn_dialog),
+                        contentDescription = "imageDescription",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .height(160.dp)
+                    )
+
+                    Spacer(modifier = Modifier.height(32.dp))
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(80.dp)
+                            .background(Color(0XFFFFEAEA)),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+
+                        Button(
+                            onClick = { dismissButton(false) },
+                            modifier = Modifier
+                                .height(48.dp)
+                                .padding(start = 20.dp, end = 20.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = Color(0XFFFFEAEA),
+                                contentColor = Color(0xFF000000)
+                            ),
+                            border = BorderStroke(1.dp, SolidColor(Color(0xFFFF5E00)))
+                        ) {
+                            Text(text = "Cancelar", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        }
+
+                        Button(
+                            onClick = { onConfirmation(false) },
+                            modifier = Modifier
+                                .height(48.dp)
+                                .padding(start = 20.dp, end = 20.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = Color(0XFFFF5E00),
+                                contentColor = Color(0xFFFFFFFF)
+                            )
+                        ) {
+                            Text(text = "Aceptar", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        }
+
+                    }
+                }
+            }
+        }
+    }
+
 }

@@ -1,6 +1,5 @@
 package com.maggiver.fruverapp.appCore.navigation
 
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
@@ -93,19 +92,23 @@ fun NavGraphBuilder.navigationGraphAuth(
                         launchSingleTop = true
                         restoreState = false
                     }
+
+                    //navController.popBackStack(RoutesAuth.RegisterRoute.route, inclusive = false)
                 }
             )
         }
 
         composable(RoutesAuth.ValidateEmailRoute.route) {
             ValidateEmailScreen(
+                navController = navController,
                 goToRegisterValidatePhoneButtonNext = {
                     navController.navigate(RoutesAuth.ValidatePhoneRoute.route){
-                        popUpTo(RoutesAuth.RegisterRoute.route) {
+                        popUpTo(RoutesAuth.ValidateEmailRoute.route) {
                             inclusive = false
-                            saveState = true
+                            saveState = false
                         }
                         launchSingleTop = true
+                        restoreState = false
                     }
                 }
             )
@@ -118,7 +121,6 @@ fun NavGraphBuilder.navigationGraphAuth(
                 }
             )
         }
-
 
     }
 }

@@ -106,8 +106,7 @@ class AuthViewModel @Inject constructor(
     private var _registerErrorsUiState =
         MutableLiveData<ListErrorRegisterUiState>(ListErrorRegisterUiState())
     val registerErrorsUiState: LiveData<ListErrorRegisterUiState> = _registerErrorsUiState
-    private var _statusResponseRegister = MutableLiveData<Boolean>(false)
-    val statusResponseRegister: LiveData<Boolean> = _statusResponseRegister
+
 
 
     /* fields layout validate Email register
