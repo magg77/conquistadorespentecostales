@@ -2,7 +2,6 @@ package com.maggiver.fruverapp.auth.domain
 
 import com.maggiver.fruverapp.appCore.valueObject.StateNetwork
 import com.maggiver.fruverapp.auth.data.repository.AuthenticationRepositoryContract
-import com.maggiver.fruverapp.auth.domain.domainEntities.UserDomainEntity
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
@@ -33,10 +32,10 @@ class AuthenticationUseCase @Inject constructor(private val authenticationReposi
 
     //create account with email and password in firebase auth
     override suspend fun createAccountWithEmailAndPasswordFirebaseAuthUseCase(
-        userDomainEntity: UserDomainEntity
+        emailRegister: String, passwordRegister: String
     ): Flow<StateNetwork<Boolean>> {
         return authenticationRepositoryContract.createAccountWithEmailAndPasswordFirebaseAuthRepository(
-            userDomainEntity
+            emailRegister, passwordRegister
         )
     }
 
@@ -46,6 +45,10 @@ class AuthenticationUseCase @Inject constructor(private val authenticationReposi
 
     override suspend fun verifyEmailFirebaseAuthUseCase(): Flow<StateNetwork<Boolean>> {
         return authenticationRepositoryContract.verifyEmailFirebaseAuthRepository()
+    }
+
+    override suspend fun createUserFirebaseRemoteBdUseCase(name: String, lastName: String): Flow<StateNetwork<Boolean>> {
+       return  authenticationRepositoryContract.createUserFirebaseRemoteBdRepository(name, lastName)
     }
 
 

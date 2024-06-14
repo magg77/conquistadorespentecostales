@@ -1,7 +1,6 @@
 package com.maggiver.fruverapp.auth.data.repository
 
 import com.maggiver.fruverapp.appCore.valueObject.StateNetwork
-import com.maggiver.fruverapp.auth.domain.domainEntities.UserDomainEntity
 import kotlinx.coroutines.flow.Flow
 
 
@@ -29,11 +28,14 @@ import kotlinx.coroutines.flow.Flow
 interface AuthenticationRepositoryContract {
 
     suspend fun createAccountWithEmailAndPasswordFirebaseAuthRepository(
-        userDomainEntity: UserDomainEntity
+        emailRegister: String, passwordRegister: String
     ): Flow<StateNetwork<Boolean>>
 
     suspend fun sendEmailVerificationFirebaseAuthRepository(): Boolean
 
     suspend fun verifyEmailFirebaseAuthRepository(): Flow<StateNetwork<Boolean>>
+
+    suspend fun createUserFirebaseRemoteBdRepository(name: String, lastName: String): Flow<StateNetwork<Boolean>>
+
 
 }

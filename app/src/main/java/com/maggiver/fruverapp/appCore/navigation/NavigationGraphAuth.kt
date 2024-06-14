@@ -1,5 +1,6 @@
 package com.maggiver.fruverapp.appCore.navigation
 
+import android.util.Log
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
@@ -43,7 +44,7 @@ fun NavGraphBuilder.navigationGraphAuth(
     authViewModel: AuthViewModel
 ) {
     navigation(
-        startDestination = RoutesAuth.PersonalDataRoute.route,
+        startDestination = RoutesAuth.StartAuthRoute.route,
         route = RootGraph.ROOT_DESTINATION_AUTH
     ) {
 
@@ -73,6 +74,14 @@ fun NavGraphBuilder.navigationGraphAuth(
                     navController.navigate(RoutesAuth.RegisterRoute.route)
                 },
                 navigateToForgotePassword = {
+
+                }
+            )
+        }
+
+        composable(RoutesAuth.ForgotePasswordRoute.route) {
+            ForgotePasswordScreen(
+                navigateToLogin = {
 
                 }
             )
@@ -127,22 +136,14 @@ fun NavGraphBuilder.navigationGraphAuth(
             PersonalDataScreen(
                 navController = navController,
                 navigateToMasterApp = {
-                    navController.navigate(RoutesAuth.StartAuthRoute.route) {
+                    /*navController.navigate(RoutesAuth.StartAuthRoute.route) {
                         popUpTo(RoutesAuth.PersonalDataRoute.route) {
                             inclusive = false
                             saveState = false
                         }
                         launchSingleTop = true
                         restoreState = false
-                    }
-                }
-            )
-        }
-
-        composable(RoutesAuth.ForgotePasswordRoute.route) {
-            ForgotePasswordScreen(
-                navigateToLogin = {
-
+                    }*/
                 }
             )
         }

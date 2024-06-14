@@ -2,7 +2,7 @@ package com.maggiver.fruverapp.auth.domain.domainEntities
 
 import java.util.Date
 
-data class UserDomainEntity(
+data class User(
     //@DocumentId val id: String = ""
     var uid: String = "",
     var emailUser: String = "",

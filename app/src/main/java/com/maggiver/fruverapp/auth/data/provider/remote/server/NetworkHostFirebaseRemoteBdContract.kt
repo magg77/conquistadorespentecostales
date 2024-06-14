@@ -1,6 +1,6 @@
 package com.maggiver.fruverapp.auth.data.provider.remote.server
 
-import com.maggiver.fruverapp.auth.domain.domainEntities.UserDomainEntity
+import com.maggiver.fruverapp.auth.domain.domainEntities.User
 
 
 /**
@@ -26,6 +26,6 @@ import com.maggiver.fruverapp.auth.domain.domainEntities.UserDomainEntity
 
 interface NetworkHostFirebaseRemoteBdContract {
 
-    suspend fun createUserFirebaseRemoteBd(userDomainEntity: UserDomainEntity): Boolean
+    suspend fun createUserFirebaseRemoteBd(User: User): Boolean
 
 }

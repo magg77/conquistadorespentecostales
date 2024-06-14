@@ -20,7 +20,6 @@ import com.maggiver.fruverapp.appCore.utils.NumberPhoneInputVisualTransformation
 import com.maggiver.fruverapp.appCore.valueObject.Constants
 import com.maggiver.fruverapp.appCore.valueObject.StateNetwork
 import com.maggiver.fruverapp.auth.domain.AuthenticationUseCaseContract
-import com.maggiver.fruverapp.auth.domain.domainEntities.UserDomainEntity
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -506,10 +505,8 @@ class AuthViewModel @Inject constructor(
     ) = viewModelScope.launch {
 
         authenticationUseCaseContract.createAccountWithEmailAndPasswordFirebaseAuthUseCase(
-            UserDomainEntity(
-                emailUser = emailRegister,
-                passwordUser = passwordRegister,
-            )
+            emailRegister,
+            passwordRegister
         ).onStart {
             _uiStateResponseRegister.value = StateNetwork.Loading(true)
         }.catch {
@@ -836,9 +833,12 @@ class AuthViewModel @Inject constructor(
 
     }
 
-    fun registerPersonalData(name: String, lastName: String) {
-
+    fun registerPersonalData(name: String, lastName: String) = viewModelScope.launch {
+        authenticationUseCaseContract.createUserFirebaseRemoteBdUseCase(name, lastName)
+            .onStart { _uiStateResponseRegister.value = StateNetwork.Loading(true) }
+            .catch { _uiStateResponseRegister.value = StateNetwork.Error(it, it.message) }
+            .collect { _uiStateResponseRegister.value = it }
     }
-
-
 }
+
+

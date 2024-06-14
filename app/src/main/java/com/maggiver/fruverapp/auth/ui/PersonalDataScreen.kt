@@ -1,5 +1,6 @@
 package com.maggiver.fruverapp.auth.ui
 
+import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -79,6 +80,11 @@ import androidx.compose.ui.window.Dialog
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.animateLottieCompositionAsState
+import com.airbnb.lottie.compose.rememberLottieComposition
 import com.maggiver.fruverapp.R
 import com.maggiver.fruverapp.appCore.navigation.routes.RoutesAuth
 import com.maggiver.fruverapp.appCore.valueObject.Constants
@@ -160,9 +166,12 @@ fun PersonalDataScreen(navigateToMasterApp: () -> Unit, navController: NavContro
                     showLoadingProgress = { showLoadingProgress = it },
                     navigateToDataPersonalScreen = {
                         buttonClickNavigate = false
+                        navigateToMasterApp()
                     }
                 )
             }
+
+            CircularProgressIndicatorPersonalData(showLoadingProgress)
 
             BackHandler(
                 onBack = {
@@ -780,6 +789,7 @@ fun ObserverResponseStatusPersonalData(
         }
 
         is StateNetwork.Success -> {
+            Log.i("register", "Response success register")
             navigateToDataPersonalScreen()
         }
 
@@ -805,5 +815,27 @@ fun ObserverResponseStatusPersonalData(
 
         else -> {}
 
+    }
+}
+
+@Composable
+fun CircularProgressIndicatorPersonalData(statusLoading: Boolean) {
+    if (statusLoading) {
+
+        /*Box(modifier = Modifier.fillMaxSize()) {
+            CircularProgressIndicator(Modifier.align(Alignment.Center))
+        }*/
+
+        val preloaderLottieComposition by rememberLottieComposition(
+            spec = LottieCompositionSpec.RawRes(
+                R.raw.animation_loading
+            )
+        )
+        val preloaderProgress by animateLottieCompositionAsState(
+            composition = preloaderLottieComposition,
+            iterations = LottieConstants.IterateForever,
+            isPlaying = true
+        )
+        LottieAnimation(composition = preloaderLottieComposition, progress = { preloaderProgress })
     }
 }

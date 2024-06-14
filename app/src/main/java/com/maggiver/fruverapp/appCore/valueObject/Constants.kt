@@ -1,6 +1,6 @@
 package com.maggiver.fruverapp.appCore.valueObject
 
-import com.maggiver.fruverapp.auth.domain.domainEntities.UserDomainEntity
+import com.maggiver.fruverapp.auth.domain.domainEntities.User
 
 object Constants {
 
@@ -11,6 +11,6 @@ object Constants {
     val NAME_REGISTER = "NAME_REGISTER"
     val LAST_NAME_REGISTER = "LAST_NAME_REGISTER"
 
-    var USER_DOMAIN_ENTITY : UserDomainEntity = UserDomainEntity()
+    var USER_LOCAL : User = User()
 
 }

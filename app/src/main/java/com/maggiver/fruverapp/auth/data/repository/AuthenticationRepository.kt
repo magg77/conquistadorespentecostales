@@ -1,17 +1,17 @@
 package com.maggiver.fruverapp.auth.data.repository
 
-import android.util.Log
 import com.google.firebase.auth.AuthResult
-import com.maggiver.fruverapp.appCore.valueObject.Constants.USER_DOMAIN_ENTITY
+import com.maggiver.fruverapp.appCore.valueObject.Constants
 import com.maggiver.fruverapp.appCore.valueObject.StateNetwork
 import com.maggiver.fruverapp.auth.data.provider.remote.server.NetworkHostFirebaseRemoteBdContract
 import com.maggiver.fruverapp.auth.data.provider.remote.server.NetworkServiceAuthenticatorContract
-import com.maggiver.fruverapp.auth.domain.domainEntities.UserDomainEntity
+import com.maggiver.fruverapp.auth.domain.domainEntities.User
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import java.util.Date
 import javax.inject.Inject
 
 
@@ -44,12 +44,12 @@ class AuthenticationRepository @Inject constructor(
 
 
     override suspend fun createAccountWithEmailAndPasswordFirebaseAuthRepository(
-        userDomainEntity: UserDomainEntity
+        emailRegister: String, passwordRegister: String
     ): Flow<StateNetwork<Boolean>> = flow {
 
         val responseAuthResult: AuthResult? =
             networkServiceAuthenticator.createAccountWithEmailAndPasswordFirebaseAuthService(
-                userDomainEntity
+                emailRegister, passwordRegister
             )
 
         if (responseAuthResult != null) {
@@ -58,7 +58,9 @@ class AuthenticationRepository @Inject constructor(
             var uid2 = UUID.randomUUID()
             var uid3 = responseAuthResult.user!!.uid*/
 
-            userDomainEntity.uid = responseAuthResult.user!!.uid
+            Constants.USER_LOCAL =
+                User(uid = responseAuthResult.user!!.uid, emailUser = emailRegister)
+
             emit(StateNetwork.Success(true))
         }
     }.flowOn(Dispatchers.IO)
@@ -71,22 +73,32 @@ class AuthenticationRepository @Inject constructor(
         while (true) {
             val verifiedEmail = networkServiceAuthenticator.verifyEmailFirebaseAuthService()
             emit(StateNetwork.Success(verifiedEmail))
-            if(verifiedEmail) break
+            if (verifiedEmail) break
             delay(1000L)
         }
     }
 
 
-    suspend fun createUserFirebaseRemoteBd(userDomainEntity: UserDomainEntity): Boolean {
-        val createDocumentBd: Boolean =
-            networkHostFirebaseRemoteBd.createUserFirebaseRemoteBd(userDomainEntity)
-        if (createDocumentBd) {
-            userDomainEntity.registerSuccesfull = true
-            USER_DOMAIN_ENTITY = userDomainEntity
-        }
+    override suspend fun createUserFirebaseRemoteBdRepository(
+        name: String,
+        lastName: String
+    ): Flow<StateNetwork<Boolean>> =
+        flow {
+            Constants.USER_LOCAL = User(
+                uid = Constants.USER_LOCAL.uid,
+                emailUser = Constants.USER_LOCAL.emailUser,
+                passwordUser = Constants.USER_LOCAL.passwordUser,
+                nameUser = name,
+                lastNameUser = lastName,
+                dateCreateAt = Date(),
+                registerSuccesfull = true
+            )
 
-        return createDocumentBd
-    }
+            val createDocumentBd: Boolean =
+                networkHostFirebaseRemoteBd.createUserFirebaseRemoteBd(Constants.USER_LOCAL)
+
+            emit(StateNetwork.Success(createDocumentBd))
+        }
 
 
 }

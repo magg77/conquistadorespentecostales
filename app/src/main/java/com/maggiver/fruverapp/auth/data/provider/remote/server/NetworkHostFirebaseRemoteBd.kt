@@ -1,9 +1,7 @@
 package com.maggiver.fruverapp.auth.data.provider.remote.server
 
-import android.util.Log
-import com.google.android.gms.tasks.Task
 import com.google.firebase.firestore.FirebaseFirestore
-import com.maggiver.fruverapp.auth.domain.domainEntities.UserDomainEntity
+import com.maggiver.fruverapp.auth.domain.domainEntities.User
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
@@ -36,10 +34,10 @@ class NetworkHostFirebaseRemoteBd @Inject constructor(private val firebaseFirest
         const val USERS_COLLECTION = "users"
     }
 
-    override suspend fun createUserFirebaseRemoteBd(userDomainEntity: UserDomainEntity): Boolean =
+    override suspend fun createUserFirebaseRemoteBd(user: User): Boolean =
         runCatching {
             //val generateId = firebaseFirestore.collection("cities").document()
-            firebaseFirestore.collection(USERS_COLLECTION).document(userDomainEntity.uid).set(userDomainEntity).await()
+            firebaseFirestore.collection(USERS_COLLECTION).document(user.uid).set(user).await()
         }.isSuccess
 
 }
