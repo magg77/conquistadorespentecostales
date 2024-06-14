@@ -17,15 +17,18 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
+    private val authViewModel by viewModels<AuthViewModel>()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         setContent {
             FruverAppTheme {
 
                 val contextLocal = LocalContext.current
                 val navController = rememberNavController()
                 //val authViewModel: AuthViewModel by viewModels()
-                val authViewModel by viewModels<AuthViewModel>()
+
 
                 NavHost(
                     navController = navController,
@@ -49,4 +52,35 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun onDestroy() {
+        super.onDestroy()
+
+        /*
+        authViewModel.onDestroyEvent()*/
+
+        /*lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                authViewModel.activity.observe(this@MainActivity){
+                    Log.i("life", "run activiti ***")
+                }
+            }
+        }*/
+
+
+        /*Log.i("life", "On Destroy active activity ***")
+
+        val workRequest = OneTimeWorkRequestBuilder<DeleteEmailRegisterFailedWorker>()
+            .setInitialDelay(1, TimeUnit.MILLISECONDS)
+            .setBackoffCriteria(
+                backoffPolicy = BackoffPolicy.LINEAR,
+                backoffDelay = 1,
+                timeUnit = TimeUnit.SECONDS
+            )
+            .build()
+        WorkManager.getInstance(application.applicationContext).enqueue(workRequest)*/
+
+    }
+
+
 }

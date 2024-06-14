@@ -1,7 +1,5 @@
 package com.maggiver.fruverapp.auth.ui
 
-import android.util.Log
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -31,8 +29,6 @@ import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.SystemSecurityUpdateGood
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -64,12 +60,11 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
@@ -83,8 +78,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
@@ -95,7 +91,7 @@ import com.maggiver.fruverapp.R
 import com.maggiver.fruverapp.appCore.valueObject.Constants
 import com.maggiver.fruverapp.appCore.valueObject.StateNetwork
 import com.maggiver.fruverapp.auth.presentation.AuthViewModel
-import com.maggiver.fruverapp.auth.presentation.ListErrorRegisterUiState
+import com.maggiver.fruverapp.auth.presentation.ListErrorRegisterEmailUiState
 import kotlinx.coroutines.launch
 
 
@@ -121,34 +117,98 @@ import kotlinx.coroutines.launch
  */
 
 @Composable
-fun RegisterScreen(
+fun RegisterEmailScreen(
     navigateToMain: () -> Unit,
     navigateToLogin: () -> Unit,
-    navigateToValidateEmail: () -> Unit
+    navigateToValidateEmail: (emailRegister: String) -> Unit,
+    lifecycleOwner: LifecycleOwner = LocalLifecycleOwner.current
 ) {
 
+    /*val currentOnStart by rememberUpdatedState(onStart)
+    val currentOnStop by rememberUpdatedState(onStop)*/
+
+    /*val lifecycleOwner2 = LocalLifecycleOwner.current
+    val lifecycleState by lifecycleOwner2.lifecycle.currentStateFlow.collectAsState()
+    LaunchedEffect(lifecycleState) {
+        // Do something with your state
+        // You may want to use DisposableEffect or other alternatives
+        // instead of LaunchedEffect
+        when (lifecycleState) {
+            Lifecycle.State.DESTROYED -> {}
+            Lifecycle.State.INITIALIZED -> {}
+            Lifecycle.State.CREATED -> {}
+            Lifecycle.State.STARTED -> {}
+            Lifecycle.State.RESUMED -> {
+
+            }
+        }
+    }*/
+
+    //vars locales
     val authViewModel: AuthViewModel = hiltViewModel<AuthViewModel>()
     val snackbarHostState = remember { SnackbarHostState() }
-    val coroutineScopeGoToRegisterButton = rememberCoroutineScope()
+    val coroutineScope = rememberCoroutineScope()
     var showLoadingProgress by remember { mutableStateOf(false) }
     var buttonClickNavigate by remember { mutableStateOf(false) }
 
-
+    val contextLocal = LocalContext.current
     val localConfiguration = LocalConfiguration.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
 
+
+    //observables e interaction user
     val emailRegister = authViewModel.emailRegister.observeAsState(initial = "")
     val passwordRegister by authViewModel.passwordRegister.observeAsState(initial = "")
     val passwordRegisterConfirm = authViewModel.passwordRegisterConfirm.observeAsState(initial = "")
-    val buttonRegisterEnable =
-        authViewModel.buttonRegisterEnable.collectAsStateWithLifecycle()
+    val buttonRegisterEmailNextEnable =
+        authViewModel.buttonRegisterEmailNextEnable.collectAsStateWithLifecycle()
 
-    //uiStateErrorsValidate
-    val uiStateErrors =
-        authViewModel.registerErrorsUiState.observeAsState(ListErrorRegisterUiState())
-    val uiStateResponseRegisterEmailAndPassword =
-        authViewModel.uiStateRegisterEmailAndPassword.collectAsStateWithLifecycle().value
+
+    //handleStatusUI
+    val registerEmailErrorsUiState =
+        authViewModel.registerEmailErrorsUiState.observeAsState(initial = ListErrorRegisterEmailUiState())
+
+
+    //state response request network
+    val uiStateResponseRegister =
+        authViewModel.uiStateResponseRegister.collectAsStateWithLifecycle().value
+
+
+    /*DisposableEffect(lifecycleOwner) {
+        // Create an observer that triggers our remembered callbacks
+        // for sending analytics events
+
+        val observer = LifecycleEventObserver { source, event ->
+            if (event == Lifecycle.Event.ON_START) {
+                Log.i("life", "event: ON_START")
+            } else if (event == Lifecycle.Event.ON_RESUME) {
+                Log.i("life", "event: ON_RESUME")
+            } else if (event == Lifecycle.Event.ON_PAUSE) {
+                Log.i("life", "event: ON_PAUSE")
+            } else if (event == Lifecycle.Event.ON_STOP) {
+                Log.i("life", "event: ON_STOP")
+            } else if (event == Lifecycle.Event.ON_DESTROY) {
+                Log.i("life", "event: ON_DESTROY")
+
+                /*coroutineScope.launch {
+                    authViewModel.onDestroyEvent()
+                }
+                destroyEventRegister = true*/
+
+            }
+        }
+
+
+        // Add the observer to the lifecycle
+        lifecycleOwner.lifecycle.addObserver(observer)
+
+        // When the effect leaves the Composition, remove the observer
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }*/
+
 
     Scaffold(
         modifier = Modifier,
@@ -164,16 +224,13 @@ fun RegisterScreen(
         ) {
 
             if (buttonClickNavigate) {
-                ObserverResponseStatusRegister(
-                    uiStateResponseRegisterEmailAndPassword = uiStateResponseRegisterEmailAndPassword,
+                ObserverResponseStatusRegisterEmail(
+                    uiStateResponseRegisterEmailAndPassword = uiStateResponseRegister,
                     snackbarHostState = snackbarHostState,
-                    showLoadingProgress = {
-                        Log.i("register", "shouldLoading: $it")
-                        showLoadingProgress = it
-                    },
+                    showLoadingProgress = { showLoadingProgress = it },
                     navigateToValidateEmail = { buttonNavigate ->
                         buttonClickNavigate = buttonNavigate
-                        navigateToValidateEmail()
+                        navigateToValidateEmail(emailRegister.value)
                     }
                 )
             }
@@ -188,7 +245,7 @@ fun RegisterScreen(
                 emailRegister = emailRegister,
                 onTextFieldEmailRegisterChange = { authViewModel.onTextFieldEmailRegisterChange(it) },
                 focusManager = focusManager,
-                uiStateErrors = uiStateErrors.value,
+                registerEmailErrorsUiState = registerEmailErrorsUiState.value,
                 clearEmailRegister = { authViewModel.clearEmailRegister() }
             )
             PasswordRegister(
@@ -199,7 +256,7 @@ fun RegisterScreen(
                     )
                 },
                 focusManager = focusManager,
-                uiStateErrors = uiStateErrors.value,
+                registerEmailErrorsUiState = registerEmailErrorsUiState.value,
                 clearPasswordRegister = { authViewModel.clearPasswordRegister() }
             )
 
@@ -211,20 +268,23 @@ fun RegisterScreen(
                     )
                 },
                 keyboardController = keyboardController,
-                uiStateErrors = uiStateErrors.value,
+                registerEmailErrorsUiState = registerEmailErrorsUiState.value,
                 clearLastconfirmPasswordRegister = { authViewModel.clearConfirmPasswordRegister() }
             )
 
             //DescriptionRegister()
 
-            GoToRegisterButton(
-                buttonRegisterEnable = buttonRegisterEnable,
-                goToRegisterButton = {
-                    coroutineScopeGoToRegisterButton.launch {
-                        authViewModel.goToRegisterButtonNext(emailRegister.value, passwordRegister)
+            ButtonRegisterEmailNextEnable(
+                buttonRegisterEmailNextEnable = buttonRegisterEmailNextEnable,
+                buttonClickNavigate = { buttonClickNavigate = it },
+                buttonRegisterEmailNext = {
+                    coroutineScope.launch {
+                        authViewModel.createAccountWithEmailAndPasswordFirebaseAuth(
+                            emailRegister.value,
+                            passwordRegister
+                        )
                     }
-                },
-                buttonClickNavigate = { buttonClickNavigate = it }
+                }
             )
 
             GoToLoginAccount()
@@ -236,18 +296,20 @@ fun RegisterScreen(
 @Composable
 fun TitleRegister() {
     Spacer(modifier = Modifier.height(8.dp))
-    Text(text = "Registrarse", style = MaterialTheme.typography.headlineSmall)
+    Text(text = "Crear cuenta", style = MaterialTheme.typography.headlineSmall)
 }
 
 @Composable
 fun IndicatorProgressRegister() {
     Spacer(modifier = Modifier.height(24.dp))
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth(),
         horizontalArrangement = Arrangement.Center
     ) {
         Box(
             modifier = Modifier
+                .padding(start = 4.dp, end = 4.dp)
                 .width(80.dp)
                 .height(10.dp)
                 .clip(RoundedCornerShape(8.dp))
@@ -256,7 +318,7 @@ fun IndicatorProgressRegister() {
         )
         Box(
             modifier = Modifier
-                .padding(start = 8.dp)
+                .padding(start = 4.dp, end = 4.dp)
                 .width(50.dp)
                 .height(10.dp)
                 .clip(RoundedCornerShape(8.dp))
@@ -265,25 +327,7 @@ fun IndicatorProgressRegister() {
         )
         Box(
             modifier = Modifier
-                .padding(start = 8.dp)
-                .width(50.dp)
-                .height(10.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(Color(0xFFF3F3F3))
-                .border(1.dp, Color(0XFFA4A4A4), RoundedCornerShape(8.dp))
-        )
-        Box(
-            modifier = Modifier
-                .padding(start = 8.dp)
-                .width(50.dp)
-                .height(10.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(Color(0xFFF3F3F3))
-                .border(1.dp, Color(0XFFA4A4A4), RoundedCornerShape(8.dp))
-        )
-        Box(
-            modifier = Modifier
-                .padding(start = 8.dp)
+                .padding(start = 4.dp, end = 4.dp)
                 .width(50.dp)
                 .height(10.dp)
                 .clip(RoundedCornerShape(8.dp))
@@ -295,14 +339,18 @@ fun IndicatorProgressRegister() {
 
 @Composable
 fun ImageRegister() {
-    Spacer(modifier = Modifier.height(0.dp))
+
+    Spacer(modifier = Modifier.height(32.dp))
+
     Image(
-        imageVector = ImageVector.vectorResource(id = R.drawable.auth_register_phone),
+        imageVector = ImageVector.vectorResource(id = R.drawable.auth_register_email),
         contentDescription = null,
         modifier = Modifier
             .size(230.dp)
         //.border(1.dp, Color.Black, RectangleShape)
     )
+
+    Spacer(modifier = Modifier.height(16.dp))
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -311,7 +359,7 @@ fun EmailRegister(
     emailRegister: State<String>,
     onTextFieldEmailRegisterChange: (String) -> Unit,
     focusManager: FocusManager,
-    uiStateErrors: ListErrorRegisterUiState,
+    registerEmailErrorsUiState: ListErrorRegisterEmailUiState,
     clearEmailRegister: () -> Unit,
 ) {
     var isFocusedEmailRegister by rememberSaveable { mutableStateOf(false) }
@@ -321,14 +369,14 @@ fun EmailRegister(
     var isErrorValidationEmailRegister = false
     var validationField = false
 
-    uiStateErrors.RegisterUiState.forEach { item ->
+    registerEmailErrorsUiState.RegisterUiState.forEach { item ->
         if (item.titleError == Constants.EMAIL_REGISTER) {
             isErrorValidationEmailRegister = item.showErrorFieldBorder
             validationField = item.validationStatusField
         }
     }
 
-    //input last name register
+    //input EmailRegister
     BasicTextField(
         value = emailRegister.value,
         onValueChange = {
@@ -441,7 +489,7 @@ fun EmailRegister(
                         errorContainerColor = Color(0xFFE6E6E6)
                     ),
                     shape = RoundedCornerShape(8.dp), //OutlinedTextFieldDefaults.shape
-                    focusedBorderThickness = 1.dp,
+                    focusedBorderThickness = 3.dp,
                     unfocusedBorderThickness = 1.dp
                 )
             }
@@ -450,7 +498,7 @@ fun EmailRegister(
 
     if (!validationField && isFocusedEmailRegister && isErrorValidationEmailRegister) {
         Column {
-            uiStateErrors.RegisterUiState[0].listErrorsRegisterUiState.forEach { item ->
+            registerEmailErrorsUiState.RegisterUiState[0].listErrorsRegisterUiState.forEach { item ->
                 Text(
                     text = item,
                     modifier = Modifier
@@ -471,7 +519,7 @@ fun PasswordRegister(
     passwordRegister: String,
     onTextFieldPasswordRegisterChange: (String) -> Unit,
     focusManager: FocusManager,
-    uiStateErrors: ListErrorRegisterUiState,
+    registerEmailErrorsUiState: ListErrorRegisterEmailUiState,
     clearPasswordRegister: () -> Unit,
 ) {
 
@@ -485,7 +533,7 @@ fun PasswordRegister(
     var validationField = false
 
 
-    uiStateErrors.RegisterUiState.forEach { item ->
+    registerEmailErrorsUiState.RegisterUiState.forEach { item ->
         if (item.titleError == Constants.PASSWORD_REGISTER) {
             isErrorValidationPasswordRegister = item.showErrorFieldBorder
             validationField = item.validationStatusField
@@ -493,6 +541,7 @@ fun PasswordRegister(
     }
 
     Spacer(modifier = Modifier.height(16.dp))
+
     //input passwordRegister
     BasicTextField(
         value = passwordRegister,
@@ -617,7 +666,7 @@ fun PasswordRegister(
                         errorContainerColor = Color(0xFFE6E6E6)
                     ),
                     shape = RoundedCornerShape(8.dp), //OutlinedTextFieldDefaults.shape
-                    focusedBorderThickness = 1.dp,
+                    focusedBorderThickness = 3.dp,
                     unfocusedBorderThickness = 1.dp
                 )
             }
@@ -626,7 +675,7 @@ fun PasswordRegister(
 
     if (!validationField && isFocusedPasswordRegister && isErrorValidationPasswordRegister) {
         Column {
-            uiStateErrors.RegisterUiState[1].listErrorsRegisterUiState.forEach { item ->
+            registerEmailErrorsUiState.RegisterUiState[1].listErrorsRegisterUiState.forEach { item ->
                 Text(
                     text = item,
                     modifier = Modifier
@@ -647,8 +696,8 @@ fun ConfirmPasswordRegisterRegister(
     passwordRegisterConfirm: String,
     onTextFieldconfirmPasswordRegisterChange: (String) -> Unit,
     keyboardController: SoftwareKeyboardController?,
-    clearLastconfirmPasswordRegister: () -> Unit,
-    uiStateErrors: ListErrorRegisterUiState,
+    registerEmailErrorsUiState: ListErrorRegisterEmailUiState,
+    clearLastconfirmPasswordRegister: () -> Unit
 ) {
     var isFocusedPasswordRegisterConfirm by rememberSaveable { mutableStateOf(false) }
     val interactionSourceLastPassword = remember { MutableInteractionSource() }
@@ -660,7 +709,7 @@ fun ConfirmPasswordRegisterRegister(
     var validationField = false
 
 
-    uiStateErrors.RegisterUiState.forEach { item ->
+    registerEmailErrorsUiState.RegisterUiState.forEach { item ->
         if (item.titleError == Constants.PASSWORD_REGISTER_CONFIRM) {
             isErrorValidationPasswordRegister = item.showErrorFieldBorder
             validationField = item.validationStatusField
@@ -784,7 +833,7 @@ fun ConfirmPasswordRegisterRegister(
                         errorContainerColor = Color(0xFFE6E6E6)
                     ),
                     shape = RoundedCornerShape(8.dp), //OutlinedTextFieldDefaults.shape
-                    focusedBorderThickness = 1.dp,
+                    focusedBorderThickness = 3.dp,
                     unfocusedBorderThickness = 1.dp
                 )
             }
@@ -793,7 +842,7 @@ fun ConfirmPasswordRegisterRegister(
 
     if (!validationField && isFocusedPasswordRegisterConfirm && isErrorValidationPasswordRegister) {
         Column {
-            uiStateErrors.RegisterUiState[2].listErrorsRegisterUiState.forEach { item ->
+            registerEmailErrorsUiState.RegisterUiState[2].listErrorsRegisterUiState.forEach { item ->
                 Text(
                     text = item,
                     modifier = Modifier
@@ -819,23 +868,23 @@ fun RegisterEmailDescription() {
 }
 
 @Composable
-fun GoToRegisterButton(
-    buttonRegisterEnable: State<Boolean>,
-    goToRegisterButton: () -> Unit,
-    buttonClickNavigate: (Boolean) -> Unit
+fun ButtonRegisterEmailNextEnable(
+    buttonRegisterEmailNextEnable: State<Boolean>,
+    buttonClickNavigate: (Boolean) -> Unit,
+    buttonRegisterEmailNext: () -> Unit
 ) {
 
     Spacer(modifier = Modifier.height(32.dp))
 
     Button(
         onClick = {
-            goToRegisterButton()
+            buttonRegisterEmailNext()
             buttonClickNavigate(true)
         },
         modifier = Modifier
             .fillMaxWidth()
             .height(50.dp),
-        enabled = buttonRegisterEnable.value,
+        enabled = buttonRegisterEmailNextEnable.value,
         colors = ButtonDefaults.elevatedButtonColors(
             containerColor = Color(0xFFFF5E00),
             contentColor = Color(0XFFFFFFFF)
@@ -871,31 +920,7 @@ fun GoToLoginAccount() {
 }
 
 @Composable
-fun CircularProgressIndicatorRegister(statusLoading: Boolean) {
-    if (statusLoading) {
-        Log.i("register", "Loading: ||||||||||||||||||||||||| $statusLoading")
-
-        /*Box(modifier = Modifier.fillMaxSize()) {
-            CircularProgressIndicator(Modifier.align(Alignment.Center))
-        }*/
-
-        val preloaderLottieComposition by rememberLottieComposition(
-            spec = LottieCompositionSpec.RawRes(
-                R.raw.animation_loading
-            )
-        )
-        val preloaderProgress by animateLottieCompositionAsState(
-            composition = preloaderLottieComposition,
-            iterations = LottieConstants.IterateForever,
-            isPlaying = true
-        )
-        LottieAnimation(composition = preloaderLottieComposition, progress = { preloaderProgress })
-    }
-}
-
-
-@Composable
-fun ObserverResponseStatusRegister(
+fun ObserverResponseStatusRegisterEmail(
     uiStateResponseRegisterEmailAndPassword: StateNetwork<Boolean>,
     snackbarHostState: SnackbarHostState,
     showLoadingProgress: (Boolean) -> Unit,
@@ -913,11 +938,12 @@ fun ObserverResponseStatusRegister(
         }
 
         is StateNetwork.Error -> {
-            var messageError = uiStateResponseRegisterEmailAndPassword.message
+            val messageError = uiStateResponseRegisterEmailAndPassword.message
             //Toast.makeText(context, messageError, Toast.LENGTH_LONG).show()
 
             showLoadingProgress(false)
-            LaunchedEffect(Unit) {
+
+            LaunchedEffect(snackbarHostState) {
                 val resultSnackbar = snackbarHostState.showSnackbar(
                     message = "$messageError",
                     actionLabel = "",
@@ -925,18 +951,35 @@ fun ObserverResponseStatusRegister(
                     duration = SnackbarDuration.Indefinite
                 )
                 when (resultSnackbar) {
-                    SnackbarResult.ActionPerformed -> {
-                        Log.i("snackbar", "accionttt")
-                    }
+                    SnackbarResult.ActionPerformed -> {}
 
-                    SnackbarResult.Dismissed -> {
-                        Log.i("snackbar", "dimiiissssssssssssssssssss")
-                    }
+                    SnackbarResult.Dismissed -> {}
                 }
-
             }
         }
 
         else -> {}
+    }
+}
+
+@Composable
+fun CircularProgressIndicatorRegister(statusLoading: Boolean) {
+    if (statusLoading) {
+
+        /*Box(modifier = Modifier.fillMaxSize()) {
+            CircularProgressIndicator(Modifier.align(Alignment.Center))
+        }*/
+
+        val preloaderLottieComposition by rememberLottieComposition(
+            spec = LottieCompositionSpec.RawRes(
+                R.raw.animation_loading
+            )
+        )
+        val preloaderProgress by animateLottieCompositionAsState(
+            composition = preloaderLottieComposition,
+            iterations = LottieConstants.IterateForever,
+            isPlaying = true
+        )
+        LottieAnimation(composition = preloaderLottieComposition, progress = { preloaderProgress })
     }
 }

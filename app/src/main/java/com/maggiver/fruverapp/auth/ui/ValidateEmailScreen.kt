@@ -1,6 +1,5 @@
 package com.maggiver.fruverapp.auth.ui
 
-import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -23,12 +22,19 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,6 +57,7 @@ import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.maggiver.fruverapp.R
 import com.maggiver.fruverapp.appCore.navigation.routes.RoutesAuth
+import com.maggiver.fruverapp.appCore.valueObject.StateNetwork
 import com.maggiver.fruverapp.auth.presentation.AuthViewModel
 
 
@@ -78,17 +85,32 @@ import com.maggiver.fruverapp.auth.presentation.AuthViewModel
 @Composable
 fun ValidateEmailScreen(
     navController: NavController,
-    goToRegisterValidatePhoneButtonNext: () -> Unit
+    emailRegister: String,
+    navigateToDataPersonalScreen: () -> Unit
 ) {
 
+    //vars locales
     val authViewModel: AuthViewModel = hiltViewModel<AuthViewModel>()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
+    var showLoadingProgress by remember { mutableStateOf(false) }
     var showDialogFullScreen by remember { mutableStateOf(false) }
+    var buttonClickNavigate by remember { mutableStateOf(false) }
 
 
-    val buttonValidateEmailRegister = authViewModel.buttonValidateEmailRegister.observeAsState(true)
+    //observables e interaction user
+    val buttonValidateEmailNextEnable =
+        authViewModel.buttonValidateEmailNextEnable.observeAsState(false)
+
+
+    //state response request network
+    val uiStateResponseRegister =
+        authViewModel.uiStateResponseRegister.collectAsState().value
+
 
     Scaffold(
-        modifier = Modifier
+        modifier = Modifier,
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
     ) { paddingValues ->
 
         Column(
@@ -99,6 +121,17 @@ fun ValidateEmailScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
+            if (buttonClickNavigate) {
+                ObserverResponseStatusValidateEmail(
+                    uiStateResponseRegister = uiStateResponseRegister,
+                    snackbarHostState = snackbarHostState,
+                    showLoadingProgress = { showLoadingProgress = it },
+                    buttonClickNavigate = {
+                        buttonClickNavigate = false
+                    }
+                )
+            }
+
             BackHandler(
                 onBack = {
                     if (navController.previousBackStackEntry?.destination?.route == RoutesAuth.RegisterRoute.route) {
@@ -107,17 +140,19 @@ fun ValidateEmailScreen(
 
                         showDialogFullScreen = true
 
-                    } else {
-                        Log.i("back", "back no detectado en Register Screen")
                     }
                 }
             )
+
             DialogConfirmEmailRegister(
                 showDialogFullScreen = showDialogFullScreen,
                 onConfirmation = {
+
+                    //eliminar correo de authentication firebase
+
                     showDialogFullScreen = it
                     navController.popBackStack(
-                        route = RoutesAuth.ValidateEmailRoute.route,
+                        route = "${RoutesAuth.ValidateEmailRoute.route}/{emailRegister}",
                         inclusive = true,
                         saveState = false
                     )
@@ -130,24 +165,29 @@ fun ValidateEmailScreen(
             TitleValidateEmailRegister()
             IndicatorProgressValidateEmailRegister()
             //ImageValidateEmailRegister()
-            DescriptionValidateEmail()
-            GoToValidateEmailRegisterButton(
-                buttonValidateEmailRegisterEnable = buttonValidateEmailRegister.value
-            ) {
-                /*scope.launch {
-                    authViewModel.goToRegisterValidateEmailButtonNext()
-                }*/
-                goToRegisterValidatePhoneButtonNext()
+            DescriptionValidateEmail(
+                emailRegister = emailRegister,
+                buttonValidateEmailNextEnable = buttonValidateEmailNextEnable.value
+            )
+            ButtonValidateEmailNextEnable(
+                buttonValidateEmailNextEnable = buttonValidateEmailNextEnable.value,
+                navigateToDataPersonalScreen = { navigateToDataPersonalScreen() }
+            )
+
+            /*FIXME: pendiente validar cuantas veces se ejecuta este request */
+            LaunchedEffect(Unit) {
+                navigateToValidateEmailFirebaseAuth(authViewModel = authViewModel)
             }
 
         }
     }
 }
 
+
 @Composable
 fun TitleValidateEmailRegister() {
     Spacer(modifier = Modifier.height(8.dp))
-    Text(text = "Reg", style = MaterialTheme.typography.headlineSmall)
+    Text(text = "Crear cuenta", style = MaterialTheme.typography.headlineSmall)
 }
 
 @Composable
@@ -156,11 +196,13 @@ fun IndicatorProgressValidateEmailRegister() {
     Spacer(modifier = Modifier.height(24.dp))
 
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth(),
         horizontalArrangement = Arrangement.Center
     ) {
         Box(
             modifier = Modifier
+                .padding(start = 4.dp, end = 4.dp)
                 .width(50.dp)
                 .height(10.dp)
                 .clip(RoundedCornerShape(8.dp))
@@ -169,7 +211,7 @@ fun IndicatorProgressValidateEmailRegister() {
         )
         Box(
             modifier = Modifier
-                .padding(start = 8.dp)
+                .padding(start = 4.dp, end = 4.dp)
                 .width(80.dp)
                 .height(10.dp)
                 .clip(RoundedCornerShape(8.dp))
@@ -178,25 +220,7 @@ fun IndicatorProgressValidateEmailRegister() {
         )
         Box(
             modifier = Modifier
-                .padding(start = 8.dp)
-                .width(50.dp)
-                .height(10.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(Color(0xFFF3F3F3))
-                .border(1.dp, Color(0XFFA4A4A4), RoundedCornerShape(8.dp))
-        )
-        Box(
-            modifier = Modifier
-                .padding(start = 8.dp)
-                .width(50.dp)
-                .height(10.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(Color(0xFFF3F3F3))
-                .border(1.dp, Color(0XFFA4A4A4), RoundedCornerShape(8.dp))
-        )
-        Box(
-            modifier = Modifier
-                .padding(start = 8.dp)
+                .padding(start = 4.dp, end = 4.dp)
                 .width(50.dp)
                 .height(10.dp)
                 .clip(RoundedCornerShape(8.dp))
@@ -207,7 +231,7 @@ fun IndicatorProgressValidateEmailRegister() {
 }
 
 @Composable
-fun DescriptionValidateEmail() {
+fun DescriptionValidateEmail(emailRegister: String, buttonValidateEmailNextEnable: Boolean) {
 
     Spacer(modifier = Modifier.height(64.dp))
 
@@ -225,7 +249,7 @@ fun DescriptionValidateEmail() {
 
             Spacer(modifier = Modifier.height(48.dp))
 
-            ImageValidateEmailRegister()
+            ImageValidateEmailRegister(buttonValidateEmailNextEnable = buttonValidateEmailNextEnable)
 
             Spacer(modifier = Modifier.height(24.dp))
 
@@ -240,10 +264,19 @@ fun DescriptionValidateEmail() {
             Spacer(modifier = Modifier.height(24.dp))
 
             Text(
-                text = "Se ha enviado un correo de validación a la siguiente dirección: ",
+                text = "Se ha enviado un correo de validación a la siguiente dirección:",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Normal,
-                textAlign = TextAlign.Justify
+                textAlign = TextAlign.Start
+            )
+            Text(
+                text = emailRegister,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp),
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Start
             )
 
             Spacer(modifier = Modifier.height(48.dp))
@@ -252,39 +285,49 @@ fun DescriptionValidateEmail() {
 }
 
 @Composable
-fun ImageValidateEmailRegister() {
+fun ImageValidateEmailRegister(buttonValidateEmailNextEnable: Boolean) {
 
-    val preloaderLottieComposition by rememberLottieComposition(
-        spec = LottieCompositionSpec.RawRes(
-            R.raw.validate3
+    if (buttonValidateEmailNextEnable) {
+        Image(
+            painter = painterResource(id = R.drawable.lista_de_verificacion),
+            contentDescription = "Email check",
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(100.dp)
         )
-    )
-    val preloaderProgress by animateLottieCompositionAsState(
-        composition = preloaderLottieComposition,
-        iterations = LottieConstants.IterateForever,
-        isPlaying = true
-    )
-    LottieAnimation(
-        composition = preloaderLottieComposition,
-        progress = { preloaderProgress },
-        modifier = Modifier.size(100.dp)
-    )
+    } else {
+        val preloaderLottieComposition by rememberLottieComposition(
+            spec = LottieCompositionSpec.RawRes(
+                R.raw.validate3
+            )
+        )
+        val preloaderProgress by animateLottieCompositionAsState(
+            composition = preloaderLottieComposition,
+            iterations = LottieConstants.IterateForever,
+            isPlaying = true
+        )
+        LottieAnimation(
+            composition = preloaderLottieComposition,
+            progress = { preloaderProgress },
+            modifier = Modifier.size(100.dp)
+        )
+    }
 }
 
 @Composable
-fun GoToValidateEmailRegisterButton(
-    buttonValidateEmailRegisterEnable: Boolean,
-    goToRegisterValidatePhoneButtonNext: () -> Unit
+fun ButtonValidateEmailNextEnable(
+    buttonValidateEmailNextEnable: Boolean,
+    navigateToDataPersonalScreen: () -> Unit
 ) {
 
     Spacer(modifier = Modifier.height(64.dp))
 
     Button(
-        onClick = { goToRegisterValidatePhoneButtonNext() },
+        onClick = { navigateToDataPersonalScreen() },
         modifier = Modifier
             .fillMaxWidth()
             .height(50.dp),
-        enabled = buttonValidateEmailRegisterEnable,
+        enabled = buttonValidateEmailNextEnable,
         colors = ButtonDefaults.elevatedButtonColors(
             containerColor = Color(0xFFFF5E00),
             contentColor = Color(0XFFFFFFFF)
@@ -392,4 +435,54 @@ fun DialogConfirmEmailRegister(
         }
     }
 
+}
+
+
+suspend fun navigateToValidateEmailFirebaseAuth(
+    authViewModel: AuthViewModel
+) {
+    authViewModel.validateEmailFirebaseAuth()
+}
+
+@Composable
+fun ObserverResponseStatusValidateEmail(
+    uiStateResponseRegister: StateNetwork<Boolean>,
+    snackbarHostState: SnackbarHostState,
+    showLoadingProgress: (Boolean) -> Unit,
+    buttonClickNavigate: () -> Unit
+) {
+
+    when (uiStateResponseRegister) {
+
+        is StateNetwork.Loading -> {
+            showLoadingProgress(true)
+        }
+
+        is StateNetwork.Success -> {
+            buttonClickNavigate()
+        }
+
+        is StateNetwork.Error -> {
+            val messageError = uiStateResponseRegister.message
+            showLoadingProgress(false)
+
+            LaunchedEffect(snackbarHostState) {
+                val resultSnackbar = snackbarHostState.showSnackbar(
+                    message = "$messageError",
+                    actionLabel = "",
+                    withDismissAction = true,
+                    duration = SnackbarDuration.Indefinite
+                )
+                when (resultSnackbar) {
+                    SnackbarResult.ActionPerformed -> {}
+
+                    SnackbarResult.Dismissed -> {}
+                }
+            }
+
+        }
+
+        else -> {}
+
+    }
 }

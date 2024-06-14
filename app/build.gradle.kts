@@ -47,6 +47,7 @@ android {
 
     buildTypes {
         getByName("release") {
+            isDebuggable = true
             manifestPlaceholders += mapOf()
             isMinifyEnabled = true
             isShrinkResources = true
@@ -108,6 +109,9 @@ dependencies {
         implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:${rootProject.extra["coroutines_android"]}")
         implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:${rootProject.extra["coroutines_android"]}")
 
+    //workmanager
+        implementation("androidx.work:work-runtime-ktx:2.9.0")
+
     //Jetpack Compose Integration
     //live-data & view-model & navigation
         implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0")      //Optional - Integration with ViewModels
@@ -128,6 +132,7 @@ dependencies {
     //hilt
         implementation("com.google.dagger:hilt-android:${rootProject.extra["hilt_version"]}")
         implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
+        implementation("androidx.hilt:hilt-work:1.2.0")
         ksp("com.google.dagger:hilt-compiler:${rootProject.extra["hilt_version"]}")
 
     //room

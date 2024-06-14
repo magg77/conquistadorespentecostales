@@ -1,7 +1,6 @@
 package com.maggiver.fruverapp.auth.presentation
 
 import android.app.Application
-import android.util.Log
 import android.util.Patterns
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -20,7 +19,7 @@ import com.google.firebase.auth.FirebaseAuthWebException
 import com.maggiver.fruverapp.appCore.utils.NumberPhoneInputVisualTransformation
 import com.maggiver.fruverapp.appCore.valueObject.Constants
 import com.maggiver.fruverapp.appCore.valueObject.StateNetwork
-import com.maggiver.fruverapp.auth.domain.RegisterAccountUseCase
+import com.maggiver.fruverapp.auth.domain.AuthenticationUseCaseContract
 import com.maggiver.fruverapp.auth.domain.domainEntities.UserDomainEntity
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -58,10 +57,15 @@ import javax.inject.Inject
 
 @HiltViewModel
 class AuthViewModel @Inject constructor(
-    private val registerAccountUseCase: RegisterAccountUseCase, private val application: Application
+    private val authenticationUseCaseContract: AuthenticationUseCaseContract,
+    private val application: Application
 ) : ViewModel() {
 
-    /* fields layout register
+    /*
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
     * *******************************************************************************
     * ******************************************************************************/
 
@@ -82,41 +86,90 @@ class AuthViewModel @Inject constructor(
     private val _passwordRegisterConfirm = MutableLiveData<String>("")
     val passwordRegisterConfirm: LiveData<String> get() = _passwordRegisterConfirm
 
-    //button next
-    private var _buttonRegisterEnable = MutableStateFlow<Boolean>(false)
-    val buttonRegisterEnable: StateFlow<Boolean> = _buttonRegisterEnable.asStateFlow().stateIn(
-        initialValue = false,
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000)
-    )
-    private var _isProgressBar = MutableLiveData<Boolean>(false)
-    val isProgressBar: LiveData<Boolean> get() = _isProgressBar
+    //button next register email
+    private var _buttonRegisterEmailNextEnable = MutableStateFlow<Boolean>(false)
+    val buttonRegisterEmailNextEnable: StateFlow<Boolean> =
+        _buttonRegisterEmailNextEnable.asStateFlow().stateIn(
+            initialValue = false,
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000)
+        )
+
+
+    //handleStatusUI
+    private var _registerEmailErrorsUiState =
+        MutableLiveData<ListErrorRegisterEmailUiState>(ListErrorRegisterEmailUiState())
+    val registerEmailErrorsUiState: LiveData<ListErrorRegisterEmailUiState> =
+        _registerEmailErrorsUiState
+
 
     //state response request network
-    private var _uiStateRegisterEmailAndPassword: MutableStateFlow<StateNetwork<Boolean>> =
+    private var _uiStateResponseRegister: MutableStateFlow<StateNetwork<Boolean>> =
         MutableStateFlow(StateNetwork.Loading(false))
-    val uiStateRegisterEmailAndPassword: StateFlow<StateNetwork<Boolean>> =
-        _uiStateRegisterEmailAndPassword.asStateFlow().stateIn(
+    val uiStateResponseRegister: StateFlow<StateNetwork<Boolean>> =
+        _uiStateResponseRegister.asStateFlow().stateIn(
             initialValue = StateNetwork.Loading(false),
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000)
         )
 
-    //handleStatusUI
-    private var _registerErrorsUiState =
-        MutableLiveData<ListErrorRegisterUiState>(ListErrorRegisterUiState())
-    val registerErrorsUiState: LiveData<ListErrorRegisterUiState> = _registerErrorsUiState
 
-
-
-    /* fields layout validate Email register
+    /*
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
     * *******************************************************************************
     * ******************************************************************************/
-    private var _buttonValidateEmailRegister = MutableLiveData<Boolean>(false)
-    val buttonValidateEmailRegister: LiveData<Boolean> = _buttonValidateEmailRegister
 
-    //back : mostrar dialog para cancelar registro
-    //onDestroy: cancelar registro fallido
+
+    //button next validate email
+    private var _buttonValidateEmailNextEnable = MutableLiveData<Boolean>(false)
+    val buttonValidateEmailNextEnable: LiveData<Boolean> = _buttonValidateEmailNextEnable
+
+
+    /*
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * ******************************************************************************/
+
+    //name register
+    private var _nameRegister: MutableLiveData<String> = MutableLiveData("")
+    val nameRegister: LiveData<String> = _nameRegister
+
+    //lasNameRegister
+    private var _lastNameRegister: MutableLiveData<String> = MutableLiveData("")
+    val lastNameRegister: LiveData<String> get() = _lastNameRegister
+
+    //button next personal data
+    private var _buttonRegisterPersonalDataNextEnable = MutableStateFlow<Boolean>(false)
+    val buttonRegisterPersonalDataNextEnable: StateFlow<Boolean> =
+        _buttonRegisterPersonalDataNextEnable.asStateFlow().stateIn(
+            initialValue = false,
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000)
+        )
+
+    //handleStatusUI
+    private var _registerPersonalDataErrorsUiState =
+        MutableLiveData<ListErrorRegisterPersonalDataUiState>(ListErrorRegisterPersonalDataUiState())
+    val registerPersonalDataErrorsUiState: LiveData<ListErrorRegisterPersonalDataUiState> =
+        _registerPersonalDataErrorsUiState
+
+
+    /* register email with password
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * ******************************************************************************/
 
 
     //email register -------------------------------------------------------
@@ -130,6 +183,7 @@ class AuthViewModel @Inject constructor(
         )
     }
 
+
     private fun isEmailRegisterValid(emailRegister: String): Boolean {
 
         var emailIsNotEmpty: Boolean = false
@@ -142,7 +196,7 @@ class AuthViewModel @Inject constructor(
         val listErrorsRegisterUiState = mutableListOf<String>()
 
         val dataState: MutableList<RegisterErrorsUiState>? =
-            _registerErrorsUiState.value?.RegisterUiState
+            _registerEmailErrorsUiState.value?.RegisterUiState
 
         emailIsNotEmpty = if (emailRegister.isNotEmpty()) {
             true
@@ -217,7 +271,7 @@ class AuthViewModel @Inject constructor(
 
         var passwordIsNotEmpty: Boolean = false
         var passwordLength: Boolean = false
-        var nameOnlyCharacters = false
+        var passwordOnlyCharacters = false
         var confirmPassowrdEquals = false
 
         var messageError: String = "Validación de Password"
@@ -227,7 +281,7 @@ class AuthViewModel @Inject constructor(
         val listErrorsRegisterUiState = mutableListOf<String>()
 
         val dataState: MutableList<RegisterErrorsUiState>? =
-            _registerErrorsUiState.value?.RegisterUiState
+            _registerEmailErrorsUiState.value?.RegisterUiState
 
 
         passwordIsNotEmpty = if (passwordRegisterValidate.isNotEmpty()) {
@@ -244,7 +298,7 @@ class AuthViewModel @Inject constructor(
             false
         }
 
-        nameOnlyCharacters =
+        passwordOnlyCharacters =
             if (Regex("(^[a-zA-Z0-9@#\$&\\-_+()/*\"':;¡!¿?.=%,\\[\\]{}<>~^\\\\]*$)").matches(
                     passwordRegisterValidate
                 )
@@ -281,7 +335,7 @@ class AuthViewModel @Inject constructor(
                 if (registerErrorsUiState.titleError == Constants.PASSWORD_REGISTER) {
 
                     validationStatusField =
-                        if (passwordIsNotEmpty && passwordLength && nameOnlyCharacters && confirmPassowrdEquals) {
+                        if (passwordIsNotEmpty && passwordLength && passwordOnlyCharacters && confirmPassowrdEquals) {
                             showErrorFieldBorder = false
                             true
                         } else {
@@ -342,7 +396,7 @@ class AuthViewModel @Inject constructor(
         val listErrorsRegisterUiState = mutableListOf<String>()
 
         val dataState: MutableList<RegisterErrorsUiState>? =
-            _registerErrorsUiState.value?.RegisterUiState
+            _registerEmailErrorsUiState.value?.RegisterUiState
 
 
         passwordIsNotEmpty = if (confirmPasswordRegister.isNotEmpty()) {
@@ -441,115 +495,348 @@ class AuthViewModel @Inject constructor(
         val isPasswordRegisterValid = isPasswordRegisterValid(passwordRegister)
         val isConfirmPasswordRegisterValid = isConfirmPasswordRegisterValid(confirmPasswordRegister)
 
-        _buttonRegisterEnable.value =
+        _buttonRegisterEmailNextEnable.value =
             isEmailRegisterValid && isPasswordRegisterValid && isConfirmPasswordRegisterValid
 
     }
 
 
-    /* fields layout register
-    * *******************************************************************************
-    * ******************************************************************************
-    * ******************************************************************************/
-
-
-    suspend fun goToRegisterButtonNext(
+    suspend fun createAccountWithEmailAndPasswordFirebaseAuth(
         emailRegister: String, passwordRegister: String
     ) = viewModelScope.launch {
 
-        registerAccountUseCase.createAccountWithEmailAndPasswordFirebaseUseCase(
+        authenticationUseCaseContract.createAccountWithEmailAndPasswordFirebaseAuthUseCase(
             UserDomainEntity(
                 emailUser = emailRegister,
                 passwordUser = passwordRegister,
             )
         ).onStart {
-
-            Log.i("register", "viewmodel Loading")
-            //_isProgressBar.value = true
-            _uiStateRegisterEmailAndPassword.value = StateNetwork.Loading(true)
+            _uiStateResponseRegister.value = StateNetwork.Loading(true)
         }.catch {
-            Log.i("register", "viewmodel catch")
-            //_isProgressBar.value = false
             when (it) {
 
                 //all the exceptions firebase auth
 
                 is FirebaseAuthActionCodeException -> {
                     //Representa la excepción que es el resultado de un código fuera de banda vencido o no válido.
-                    _uiStateRegisterEmailAndPassword.value = StateNetwork.Error(it, it.message)
+                    _uiStateResponseRegister.value =
+                        StateNetwork.Error(it, it.message)
                 }
 
                 is FirebaseAuthEmailException -> {
                     //Representa la excepción que es el resultado de un intento de enviar un correo electrónico a través de Firebase Auth (por ejemplo, un correo electrónico para restablecer la contraseña).
-                    _uiStateRegisterEmailAndPassword.value = StateNetwork.Error(it, it.message)
+                    _uiStateResponseRegister.value =
+                        StateNetwork.Error(it, it.message)
                 }
 
                 is FirebaseAuthInvalidCredentialsException -> {
                     //Se lanza cuando una o más de las credenciales pasadas a un método no logran identificar y/o autenticar al usuario sujeto de esa operación. Inspeccione el código de error y el mensaje para descubrir la causa específica.
-                    _uiStateRegisterEmailAndPassword.value = StateNetwork.Error(it, it.message)
+                    _uiStateResponseRegister.value =
+                        StateNetwork.Error(it, it.message)
                 }
 
                 is FirebaseAuthInvalidUserException -> {
                     //Se lanza al realizar una operación en una FirebaseUserinstancia que ya no es válida.
-                    _uiStateRegisterEmailAndPassword.value = StateNetwork.Error(it, it.message)
+                    _uiStateResponseRegister.value =
+                        StateNetwork.Error(it, it.message)
                 }
 
                 is FirebaseAuthMissingActivityForRecaptchaException -> {
                     //Se produce cuando la solicitud de autenticación intentó recuperar un token reCAPTCHA, pero la actividad falta o es nula.
-                    _uiStateRegisterEmailAndPassword.value = StateNetwork.Error(it, it.message)
+                    _uiStateResponseRegister.value =
+                        StateNetwork.Error(it, it.message)
                 }
 
                 is FirebaseAuthMultiFactorException -> {
                     //Esta excepción se devuelve cuando un usuario que inscribió previamente un segundo factor intenta iniciar sesión y pasa el primer factor exitosamente. Esta excepción ayudará a resolver el inicio de sesión brindando información al usuario sobre el desafío del segundo factor requerido para completar la operación de inicio de sesión y brindando el método para finalizar el intento de inicio de sesión.
-                    _uiStateRegisterEmailAndPassword.value = StateNetwork.Error(it, it.message)
+                    _uiStateResponseRegister.value =
+                        StateNetwork.Error(it, it.message)
                 }
 
                 is FirebaseAuthUserCollisionException -> {/*FirebaseUserSe lanza cuando no se pudo completar una operación en una instancia debido a un conflicto con otro usuario existente.*/
                     //The email address is already in use by another account.
-                    _uiStateRegisterEmailAndPassword.value =
+                    _uiStateResponseRegister.value =
                         StateNetwork.Error(it, "Email ya registrado")
                 }
 
                 is FirebaseAuthWeakPasswordException -> {/*Se produce cuando se utiliza una contraseña débil (menos de 6 caracteres) para crear una cuenta nueva o actualizar la contraseña de una cuenta existente. Úselo getReasonpara recibir un mensaje con el motivo por el cual falló la validación y que pueda mostrar a sus usuarios.*/
                     //The given password is invalid. [ Password should be at least 6 characters ]
-                    _uiStateRegisterEmailAndPassword.value = StateNetwork.Error(it, it.message)
+                    _uiStateResponseRegister.value =
+                        StateNetwork.Error(it, it.message)
                 }
 
                 is FirebaseAuthInvalidCredentialsException -> {
-                    _uiStateRegisterEmailAndPassword.value = StateNetwork.Error(it, it.message)
+                    _uiStateResponseRegister.value =
+                        StateNetwork.Error(it, it.message)
                 }
 
                 is FirebaseAuthWebException -> {
                     //Se lanza cuando no se puede completar una operación web.
-                    _uiStateRegisterEmailAndPassword.value = StateNetwork.Error(it, it.message)
+                    _uiStateResponseRegister.value =
+                        StateNetwork.Error(it, it.message)
                 }
 
                 is FirebaseNetworkException -> {
                     //A network error (such as timeout, interrupted connection or unreachable host) has occurred.
-                    _uiStateRegisterEmailAndPassword.value =
+                    _uiStateResponseRegister.value =
                         StateNetwork.Error(it, "Se ha presentado un error de conexión")
                 }
 
                 else -> {
                     //custom error
-                    _uiStateRegisterEmailAndPassword.value = StateNetwork.Error(it, it.message)
+                    _uiStateResponseRegister.value =
+                        StateNetwork.Error(it, it.message)
                 }
             }
         }.collect {
-            Log.i("register", "viewmodel collect")
-            _uiStateRegisterEmailAndPassword.value = it
+            _uiStateResponseRegister.value = it
         }
 
     }
 
 
-    /* fields layout validate Email register
+    /* validate Email register
     * *******************************************************************************
-    * ******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * ******************************************************************************/
+
+    suspend fun validateEmailFirebaseAuth() = viewModelScope.launch {
+        var sendValidationEmail: Boolean =
+            authenticationUseCaseContract.sendEmailVerificationFirebaseAuthUseCase()
+
+        if (sendValidationEmail) {
+            authenticationUseCaseContract.verifyEmailFirebaseAuthUseCase()
+                .onStart {
+                    _uiStateResponseRegister.value = StateNetwork.Loading(true)
+                }
+                .catch {
+                    _uiStateResponseRegister.value =
+                        StateNetwork.Error(it, it.message)
+                }
+                .collect {
+                    if (it.dataClass != null) {
+                        _buttonValidateEmailNextEnable.value = it.dataClass
+                    }
+                    _uiStateResponseRegister.value = it
+                }
+        }
+    }
+
+    /* register name and last name
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
     * ******************************************************************************/
 
 
-    suspend fun goToRegisterValidateEmailButtonNext() {
+    //name register
+    fun onTextFieldNameRegisterChange(name: String) {
+        _nameRegister.value = name
+
+        onRegisterFieldPersonalDataValid(
+            nameRegister = nameRegister.value.toString(),
+            lastNameRegister = lastNameRegister.value.toString()
+        )
+
+    }
+
+    private fun isNameRegisterValid(namex: String): Boolean {
+
+        var nameIsNotEmpty: Boolean = false
+        var nameLength: Boolean = false
+        var nameOnlyCharacters = false
+
+        var messageError: String = "Validación de Name"
+        var focusInput: Boolean = false
+        var showErrorFieldBorder: Boolean = false
+        var validationStatusField = false
+        val listErrorsRegisterUiState = mutableListOf<String>()
+
+        val dataState: MutableList<RegisterErrorsUiState>? =
+            _registerPersonalDataErrorsUiState.value?.RegisterUiState
+
+
+        nameIsNotEmpty = if (namex.isNotEmpty()) {
+            true
+        } else {
+            listErrorsRegisterUiState.add("- Ingresa tu Nombre.")
+            false
+        }
+
+
+        nameLength = if (namex.length > 2) {
+            true
+        } else {
+            listErrorsRegisterUiState.add("- El nombre debe ser mayor a 2 caracteres.")
+            false
+        }
+
+
+        nameOnlyCharacters =
+            if (Regex("^[a-zA-Z]+(\\s[a-zA-Z]+)*$").matches(
+                    namex
+                )
+            ) {
+                true
+            } else {
+                listErrorsRegisterUiState.add("- Ingresa caracteres validos.")
+                false
+            }
+
+        dataState?.let {
+            it.forEach { registerErrorsUiState ->
+                if (registerErrorsUiState.titleError == Constants.NAME_REGISTER) {
+                    validationStatusField =
+                        if (nameIsNotEmpty && nameLength && nameOnlyCharacters) {
+                            showErrorFieldBorder = false
+                            true
+                        } else {
+
+                            showErrorFieldBorder = if (nameIsNotEmpty) {
+                                true //se muestra el error, porque alguna validacion no paso
+                            } else {
+                                false //esta vacio, no se muestra el error
+                            }
+
+                            false //se muestra el error
+                        }
+
+                    registerErrorsUiState.messageError = messageError
+                    registerErrorsUiState.focusInput = focusInput
+                    registerErrorsUiState.showErrorFieldBorder = showErrorFieldBorder
+                    registerErrorsUiState.validationStatusField = validationStatusField
+                    registerErrorsUiState.listErrorsRegisterUiState = listErrorsRegisterUiState
+                }
+            }
+        }
+
+        return validationStatusField
+    }
+
+    fun clearNameRegister() {
+        _nameRegister.value = ""
+        onRegisterFieldPersonalDataValid(
+            nameRegister = nameRegister.value.toString(),
+            lastNameRegister = lastNameRegister.value.toString()
+        )
+    }
+
+
+    //last name register -------------------------------------------------------
+
+    fun onTextFieldLastNameRegisterChange(lastName: String) {
+        _lastNameRegister.value = lastName
+
+        onRegisterFieldPersonalDataValid(
+            nameRegister = nameRegister.value.toString(),
+            lastNameRegister = lastNameRegister.value.toString()
+        )
+    }
+
+    fun isLastNameRegisterValid(lastName: String): Boolean {
+
+        var lastNameIsNotEmpty: Boolean = false
+        var lastNameLength: Boolean = false
+        var lastNameOnlyCharacters = false
+
+        var messageError: String = "Validación de Last Name"
+        var focusInput: Boolean = false
+        var showErrorFieldBorder: Boolean = false
+        var validationStatusField = false
+        val listErrorsRegisterUiState = mutableListOf<String>()
+
+        val dataState: MutableList<RegisterErrorsUiState>? =
+            _registerPersonalDataErrorsUiState.value?.RegisterUiState
+
+
+        lastNameIsNotEmpty = if (lastName.isNotEmpty()) {
+            true
+        } else {
+            listErrorsRegisterUiState.add("- Ingresa tu Apellido.")
+            false
+        }
+
+
+        lastNameLength = if (lastName.length > 2) {
+            true
+        } else {
+            listErrorsRegisterUiState.add("- El Apellido debe ser mayor a 2 caracteres.")
+            false
+        }
+
+
+        lastNameOnlyCharacters =
+            if (Regex("^[a-zA-Z]+(\\s[a-zA-Z]+)*$").matches(
+                    lastName
+                )
+            ) {
+                true
+            } else {
+                listErrorsRegisterUiState.add("- Ingresa caracteres validos.")
+                false
+            }
+
+        dataState?.let {
+            it.forEach { registerErrorsUiState ->
+                if (registerErrorsUiState.titleError == Constants.LAST_NAME_REGISTER) {
+                    validationStatusField =
+                        if (lastNameIsNotEmpty && lastNameLength && lastNameOnlyCharacters) {
+                            showErrorFieldBorder = false
+                            true
+                        } else {
+
+                            showErrorFieldBorder = if (lastNameIsNotEmpty) {
+                                true //se muestra el error, porque alguna validacion no paso
+                            } else {
+                                false //esta vacio, no se muestra el error
+                            }
+
+                            false //se muestra el error
+                        }
+
+                    registerErrorsUiState.messageError = messageError
+                    registerErrorsUiState.focusInput = focusInput
+                    registerErrorsUiState.showErrorFieldBorder = showErrorFieldBorder
+                    registerErrorsUiState.validationStatusField = validationStatusField
+                    registerErrorsUiState.listErrorsRegisterUiState = listErrorsRegisterUiState
+                }
+            }
+        }
+
+        return validationStatusField
+
+    }
+
+    fun clearLastNamedRegister() {
+        _lastNameRegister.value = ""
+        onRegisterFieldPersonalDataValid(
+            nameRegister = nameRegister.value.toString(),
+            lastNameRegister = lastNameRegister.value.toString()
+        )
+    }
+
+
+    private fun onRegisterFieldPersonalDataValid(nameRegister: String, lastNameRegister: String) {
+
+        val isNameRegisterValid = isNameRegisterValid(nameRegister)
+        val isLastNameRegisterValid = isLastNameRegisterValid(lastNameRegister)
+
+        _buttonRegisterPersonalDataNextEnable.value = isNameRegisterValid && isLastNameRegisterValid
+
+    }
+
+    fun registerPersonalData(name: String, lastName: String) {
 
     }
 

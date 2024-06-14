@@ -3,6 +3,9 @@ package com.maggiver.fruverapp.auth.data.provider.remote.server
 import com.google.firebase.auth.AuthResult
 import com.google.firebase.auth.FirebaseAuth
 import com.maggiver.fruverapp.auth.domain.domainEntities.UserDomainEntity
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
@@ -31,7 +34,7 @@ import javax.inject.Inject
 class NetworkServiceAuthenticator @Inject constructor(private val serviceAuthenticator: FirebaseAuth) :
     NetworkServiceAuthenticatorContract {
 
-    override suspend fun createAccountWithEmailAndPasswordFirebaseRemote(
+    override suspend fun createAccountWithEmailAndPasswordFirebaseAuthService(
         userDomainEntity: UserDomainEntity
     ): AuthResult? {
 
@@ -41,6 +44,17 @@ class NetworkServiceAuthenticator @Inject constructor(private val serviceAuthent
             userDomainEntity.emailUser,
             userDomainEntity.passwordUser
         ).await()
+
+    }
+
+    override suspend fun sendEmailVerificationFirebaseAuthService() :Boolean = runCatching {
+        serviceAuthenticator.currentUser?.sendEmailVerification()?.await()
+    }.isSuccess
+
+
+    override suspend fun verifyEmailFirebaseAuthService(): Boolean  {
+        serviceAuthenticator.currentUser?.reload()?.await()
+        return serviceAuthenticator.currentUser?.isEmailVerified ?: false
     }
 
 

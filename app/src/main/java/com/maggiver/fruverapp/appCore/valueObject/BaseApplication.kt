@@ -28,6 +28,7 @@ import dagger.hilt.android.HiltAndroidApp
 
 @HiltAndroidApp
 class BaseApplication : Application() {
+    //Configuration.Provider
 
     /*override fun onCreate() {
         super.onCreate()
@@ -47,4 +48,25 @@ class BaseApplication : Application() {
                 return instance.applicationContext
             }
     }*/
+
+    /*@Inject
+    lateinit var workerFactory: CustomWorkerFactory
+
+    override val workManagerConfiguration: Configuration = Configuration.Builder()
+        .setMinimumLoggingLevel(Log.DEBUG)
+        .setWorkerFactory(workerFactory)
+        .build()*/
+
+
 }
+
+/*
+class CustomWorkerFactory @Inject constructor() :
+    WorkerFactory() {
+    override fun createWorker(
+        appContext: Context,
+        workerClassName: String,
+        workerParameters: WorkerParameters
+    ): ListenableWorker? =
+        DeleteEmailRegisterFailedWorker(appContext, workerParameters)
+}*/

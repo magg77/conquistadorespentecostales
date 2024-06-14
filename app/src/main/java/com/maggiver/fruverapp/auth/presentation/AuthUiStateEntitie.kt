@@ -23,7 +23,7 @@ data class Message(
 )
 
 @Parcelize
-data class ListErrorRegisterUiState(
+data class ListErrorRegisterEmailUiState(
     var RegisterUiState: MutableList<RegisterErrorsUiState> = mutableListOf(
         RegisterErrorsUiState(
             titleError = Constants.EMAIL_REGISTER,
@@ -43,6 +43,28 @@ data class ListErrorRegisterUiState(
         ),
         RegisterErrorsUiState(
             titleError = Constants.PASSWORD_REGISTER_CONFIRM,
+            messageError = "",
+            focusInput = false,
+            showErrorFieldBorder = false,
+            validationStatusField = false,
+            listErrorsRegisterUiState = mutableListOf()
+        )
+    )
+) : Parcelable
+
+@Parcelize
+data class ListErrorRegisterPersonalDataUiState(
+    var RegisterUiState: MutableList<RegisterErrorsUiState> = mutableListOf(
+        RegisterErrorsUiState(
+            titleError = Constants.NAME_REGISTER,
+            messageError = "",
+            focusInput = false,
+            showErrorFieldBorder = false,
+            validationStatusField = false,
+            listErrorsRegisterUiState = mutableListOf()
+        ),
+        RegisterErrorsUiState(
+            titleError = Constants.LAST_NAME_REGISTER,
             messageError = "",
             focusInput = false,
             showErrorFieldBorder = false,

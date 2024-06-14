@@ -117,7 +117,7 @@ fun GoToRegister(navigateToRegister: () -> Unit) {
             contentColor = Color(0XFFFFFFFF)
         )
     ) {
-        Text(text = "Registrarse", fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        Text(text = "Crear cuenta", fontSize = 17.sp, fontWeight = FontWeight.Bold)
     }
 }
 

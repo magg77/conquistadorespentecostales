@@ -10,7 +10,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import com.maggiver.fruverapp.appCore.theme.FruverAppTheme
-import dagger.hilt.android.AndroidEntryPoint
 
 class SplashActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

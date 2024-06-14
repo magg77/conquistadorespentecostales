@@ -1,8 +1,10 @@
 package com.maggiver.fruverapp.auth.domain
 
 import com.maggiver.fruverapp.appCore.valueObject.StateNetwork
+import com.maggiver.fruverapp.auth.data.repository.AuthenticationRepositoryContract
 import com.maggiver.fruverapp.auth.domain.domainEntities.UserDomainEntity
 import kotlinx.coroutines.flow.Flow
+import javax.inject.Inject
 
 
 /**
@@ -26,14 +28,25 @@ import kotlinx.coroutines.flow.Flow
  * @Derecho_de_transformacion_distribucion_y_reproduccion_de_la_obra: facultad que tiene el titular o autor de un software de realizar cambios totales o parciales al código de su obra; ponerla a disposición del público o autorizar su difusión.
  */
 
-interface RegisterAccountUseCaseContract {
+class AuthenticationUseCase @Inject constructor(private val authenticationRepositoryContract: AuthenticationRepositoryContract) :
+    AuthenticationUseCaseContract {
 
-    suspend fun createAccountWithEmailAndPasswordFirebaseUseCase(
+    //create account with email and password in firebase auth
+    override suspend fun createAccountWithEmailAndPasswordFirebaseAuthUseCase(
         userDomainEntity: UserDomainEntity
-    ): Flow<StateNetwork<Boolean>>
+    ): Flow<StateNetwork<Boolean>> {
+        return authenticationRepositoryContract.createAccountWithEmailAndPasswordFirebaseAuthRepository(
+            userDomainEntity
+        )
+    }
 
-    fun validateEmailCreateAccountWithEmailAndPasswordFirebaseUseCase(): Boolean
+    override suspend fun sendEmailVerificationFirebaseAuthUseCase(): Boolean {
+        return authenticationRepositoryContract.sendEmailVerificationFirebaseAuthRepository()
+    }
 
+    override suspend fun verifyEmailFirebaseAuthUseCase(): Flow<StateNetwork<Boolean>> {
+        return authenticationRepositoryContract.verifyEmailFirebaseAuthRepository()
+    }
 
 
 }

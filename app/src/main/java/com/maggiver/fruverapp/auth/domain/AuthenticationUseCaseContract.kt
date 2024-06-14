@@ -1,23 +1,15 @@
-package com.maggiver.fruverapp.auth.data.repository
+package com.maggiver.fruverapp.auth.domain
 
-import com.google.firebase.auth.AuthResult
-import com.maggiver.fruverapp.appCore.valueObject.Constants.userEntity
 import com.maggiver.fruverapp.appCore.valueObject.StateNetwork
-import com.maggiver.fruverapp.auth.data.provider.remote.server.NetworkHostFirebaseRemoteBdContract
-import com.maggiver.fruverapp.auth.data.provider.remote.server.NetworkServiceAuthenticatorContract
 import com.maggiver.fruverapp.auth.domain.domainEntities.UserDomainEntity
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOn
-import javax.inject.Inject
 
 
 /**
  * Created by
  * @AUTHOR: Daniel Maggiver Acevedo
  * @NICK_NAME: mackgaru
- * @DATE: 13,mayo,2024
+ * @DATE: 07,mayo,2024
  * @COMPAN: Juice
  * @EMAIL: dmacevedo00@misena.edu.co
  *
@@ -34,43 +26,14 @@ import javax.inject.Inject
  * @Derecho_de_transformacion_distribucion_y_reproduccion_de_la_obra: facultad que tiene el titular o autor de un software de realizar cambios totales o parciales al código de su obra; ponerla a disposición del público o autorizar su difusión.
  */
 
-class RegisterAccountRepository @Inject constructor(
-    private val networkServiceAuthenticator: NetworkServiceAuthenticatorContract,
-    private val networkHostFirebaseRemoteBd: NetworkHostFirebaseRemoteBdContract
-) :
-    RegisterAccountRepositoryContract {
+interface AuthenticationUseCaseContract {
 
-
-    override suspend fun createAccountWithEmailAndPasswordFirebaseRepository(
+    suspend fun createAccountWithEmailAndPasswordFirebaseAuthUseCase(
         userDomainEntity: UserDomainEntity
-    ): Flow<StateNetwork<Boolean>> = flow {
+    ): Flow<StateNetwork<Boolean>>
 
-        val responseAuthResult: AuthResult? =
-            networkServiceAuthenticator.createAccountWithEmailAndPasswordFirebaseRemote(
-                userDomainEntity
-            )
+    suspend fun sendEmailVerificationFirebaseAuthUseCase(): Boolean
 
-        if (responseAuthResult != null) {
-
-            /*var uid1 = UUID.randomUUID().mostSignificantBits
-            var uid2 = UUID.randomUUID()
-            var uid3 = responseAuthResult.user!!.uid*/
-
-            userDomainEntity.uid = responseAuthResult.user!!.uid
-
-            val createDocumentBd = networkHostFirebaseRemoteBd.createUserFirebaseRemoteBd(userDomainEntity)
-            if (createDocumentBd) {
-                userDomainEntity.registerSuccesfull = true
-                userEntity = userDomainEntity
-            }
-
-            emit(StateNetwork.Success(createDocumentBd))
-        }
-    }.flowOn(Dispatchers.IO)
-
-    override fun validateEmailCreateAccountWithEmailAndPasswordFirebaseRepository(): Boolean {
-        TODO("Not yet implemented")
-    }
-
+    suspend fun verifyEmailFirebaseAuthUseCase(): Flow<StateNetwork<Boolean>>
 
 }

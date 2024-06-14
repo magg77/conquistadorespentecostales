@@ -1,15 +1,21 @@
-package com.maggiver.fruverapp.auth.data.repository
+package com.maggiver.fruverapp.appCore.taskBackground
 
-import com.maggiver.fruverapp.appCore.valueObject.StateNetwork
-import com.maggiver.fruverapp.auth.domain.domainEntities.UserDomainEntity
-import kotlinx.coroutines.flow.Flow
+import android.content.Context
+import android.util.Log
+import androidx.hilt.work.HiltWorker
+import androidx.work.CoroutineWorker
+import androidx.work.Worker
+import androidx.work.WorkerParameters
+import com.maggiver.fruverapp.auth.presentation.AuthViewModel
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedInject
 
 
 /**
  * Created by
  * @AUTHOR: Daniel Maggiver Acevedo
  * @NICK_NAME: mackgaru
- * @DATE: 11,mayo,2024
+ * @DATE: 10,junio,2024
  * @COMPAN: Juice
  * @EMAIL: dmacevedo00@misena.edu.co
  *
@@ -26,12 +32,26 @@ import kotlinx.coroutines.flow.Flow
  * @Derecho_de_transformacion_distribucion_y_reproduccion_de_la_obra: facultad que tiene el titular o autor de un software de realizar cambios totales o parciales al código de su obra; ponerla a disposición del público o autorizar su difusión.
  */
 
-interface RegisterAccountRepositoryContract {
+/*
+@HiltWorker
+class DeleteEmailRegisterFailedWorker @AssistedInject constructor(
+    appContext: Context,
+    workerParams: WorkerParameters) :
+    CoroutineWorker(appContext, workerParams) {
 
-    suspend fun createAccountWithEmailAndPasswordFirebaseRepository(
-        userDomainEntity: UserDomainEntity
-    ): Flow<StateNetwork<Boolean>>
+    override suspend fun doWork(): Result {
 
-    fun validateEmailCreateAccountWithEmailAndPasswordFirebaseRepository(): Boolean
+        try {
 
-}
+            Log.i("life", "Execute worker DeleteEmailRegisterFailedWorker from - WORKER ***")
+
+            return Result.success()
+
+
+        }catch (e: Exception) {
+            e.printStackTrace()
+            return Result.failure()
+        }
+    }
+
+}*/

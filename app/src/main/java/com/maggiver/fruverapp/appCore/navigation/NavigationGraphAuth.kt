@@ -2,14 +2,17 @@ package com.maggiver.fruverapp.appCore.navigation
 
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavType
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import androidx.navigation.navigation
 import com.maggiver.fruverapp.appCore.navigation.routes.RootGraph
 import com.maggiver.fruverapp.appCore.navigation.routes.RoutesAuth
 import com.maggiver.fruverapp.auth.presentation.AuthViewModel
 import com.maggiver.fruverapp.auth.ui.ForgotePasswordScreen
 import com.maggiver.fruverapp.auth.ui.LoginScreen
-import com.maggiver.fruverapp.auth.ui.RegisterScreen
+import com.maggiver.fruverapp.auth.ui.PersonalDataScreen
+import com.maggiver.fruverapp.auth.ui.RegisterEmailScreen
 import com.maggiver.fruverapp.auth.ui.StartAuth
 import com.maggiver.fruverapp.auth.ui.ValidateEmailScreen
 
@@ -40,16 +43,16 @@ fun NavGraphBuilder.navigationGraphAuth(
     authViewModel: AuthViewModel
 ) {
     navigation(
-        startDestination = RoutesAuth.StartRouteAuth.route,
+        startDestination = RoutesAuth.PersonalDataRoute.route,
         route = RootGraph.ROOT_DESTINATION_AUTH
     ) {
 
-        composable(route = RoutesAuth.StartRouteAuth.route) {
+        composable(route = RoutesAuth.StartAuthRoute.route) {
             StartAuth(
                 navigateToLogin = { navController.navigate(RoutesAuth.LoginRoute.route) },
                 navigateToRegister = {
-                    navController.navigate(RoutesAuth.RegisterRoute.route){
-                        popUpTo(RoutesAuth.StartRouteAuth.route) {
+                    navController.navigate(RoutesAuth.RegisterRoute.route) {
+                        popUpTo(RoutesAuth.StartAuthRoute.route) {
                             inclusive = false
                             saveState = false
                         }
@@ -76,15 +79,15 @@ fun NavGraphBuilder.navigationGraphAuth(
         }
 
         composable(RoutesAuth.RegisterRoute.route) {
-            RegisterScreen(
+            RegisterEmailScreen(
                 navigateToMain = {
 
                 },
                 navigateToLogin = {
 
                 },
-                navigateToValidateEmail = {
-                    navController.navigate(RoutesAuth.ValidateEmailRoute.route) {
+                navigateToValidateEmail = { emailRegister ->
+                    navController.navigate(RoutesAuth.ValidateEmailRoute.route + "/" + emailRegister) {
                         popUpTo(RoutesAuth.RegisterRoute.route) {
                             inclusive = false
                             saveState = false
@@ -98,12 +101,34 @@ fun NavGraphBuilder.navigationGraphAuth(
             )
         }
 
-        composable(RoutesAuth.ValidateEmailRoute.route) {
+        composable(
+            RoutesAuth.ValidateEmailRoute.route + "/{emailRegister}",
+            arguments = listOf(navArgument(name = "emailRegister") {
+                type = NavType.StringType
+            })
+        ) {
             ValidateEmailScreen(
                 navController = navController,
-                goToRegisterValidatePhoneButtonNext = {
-                    navController.navigate(RoutesAuth.ValidatePhoneRoute.route){
+                emailRegister = it.arguments?.getString("emailRegister") ?: "",
+                navigateToDataPersonalScreen = {
+                    navController.navigate(RoutesAuth.PersonalDataRoute.route) {
                         popUpTo(RoutesAuth.ValidateEmailRoute.route) {
+                            inclusive = false
+                            saveState = false
+                        }
+                        launchSingleTop = true
+                        restoreState = false
+                    }
+                }
+            )
+        }
+
+        composable(route = RoutesAuth.PersonalDataRoute.route) {
+            PersonalDataScreen(
+                navController = navController,
+                navigateToMasterApp = {
+                    navController.navigate(RoutesAuth.StartAuthRoute.route) {
+                        popUpTo(RoutesAuth.PersonalDataRoute.route) {
                             inclusive = false
                             saveState = false
                         }

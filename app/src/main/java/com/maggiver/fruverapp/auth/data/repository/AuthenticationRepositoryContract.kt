@@ -1,17 +1,15 @@
-package com.maggiver.fruverapp.auth.domain
+package com.maggiver.fruverapp.auth.data.repository
 
 import com.maggiver.fruverapp.appCore.valueObject.StateNetwork
-import com.maggiver.fruverapp.auth.data.repository.RegisterAccountRepositoryContract
 import com.maggiver.fruverapp.auth.domain.domainEntities.UserDomainEntity
 import kotlinx.coroutines.flow.Flow
-import javax.inject.Inject
 
 
 /**
  * Created by
  * @AUTHOR: Daniel Maggiver Acevedo
  * @NICK_NAME: mackgaru
- * @DATE: 07,mayo,2024
+ * @DATE: 11,mayo,2024
  * @COMPAN: Juice
  * @EMAIL: dmacevedo00@misena.edu.co
  *
@@ -28,21 +26,14 @@ import javax.inject.Inject
  * @Derecho_de_transformacion_distribucion_y_reproduccion_de_la_obra: facultad que tiene el titular o autor de un software de realizar cambios totales o parciales al código de su obra; ponerla a disposición del público o autorizar su difusión.
  */
 
-class RegisterAccountUseCase @Inject constructor(private val registerAccountRepository: RegisterAccountRepositoryContract) :
-    RegisterAccountUseCaseContract {
+interface AuthenticationRepositoryContract {
 
-    //create account with email and password in firebase auth
-    override suspend fun createAccountWithEmailAndPasswordFirebaseUseCase(
+    suspend fun createAccountWithEmailAndPasswordFirebaseAuthRepository(
         userDomainEntity: UserDomainEntity
-    ): Flow<StateNetwork<Boolean>> {
-        return registerAccountRepository.createAccountWithEmailAndPasswordFirebaseRepository(
-            userDomainEntity
-        )
-    }
+    ): Flow<StateNetwork<Boolean>>
 
-    override fun validateEmailCreateAccountWithEmailAndPasswordFirebaseUseCase(): Boolean {
-        TODO("Not yet implemented")
-    }
+    suspend fun sendEmailVerificationFirebaseAuthRepository(): Boolean
 
+    suspend fun verifyEmailFirebaseAuthRepository(): Flow<StateNetwork<Boolean>>
 
 }

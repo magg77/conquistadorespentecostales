@@ -2,6 +2,7 @@ package com.maggiver.fruverapp.auth.data.provider.remote.server
 
 import com.google.firebase.auth.AuthResult
 import com.maggiver.fruverapp.auth.domain.domainEntities.UserDomainEntity
+import kotlinx.coroutines.flow.Flow
 
 
 /**
@@ -32,9 +33,16 @@ interface NetworkServiceAuthenticatorContract {
     logout
     recoveryPassword
     valideteEmail
-    createAccount*/
+    createAccountWithEmailAndPassword
+    sendEmailVerification
+    verifyEmail
+    */
 
-    suspend fun createAccountWithEmailAndPasswordFirebaseRemote(userDomainEntity: UserDomainEntity): AuthResult?
+    suspend fun createAccountWithEmailAndPasswordFirebaseAuthService(userDomainEntity: UserDomainEntity): AuthResult?
+
+    suspend fun sendEmailVerificationFirebaseAuthService(): Boolean
+
+    suspend fun verifyEmailFirebaseAuthService(): Boolean
 
 
 
