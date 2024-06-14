@@ -154,7 +154,7 @@ fun ValidateEmailScreen(
 
                     showDialogFullScreen = it
                     navController.popBackStack(
-                        route = "${RoutesAuth.ValidateEmailRoute.route}/{emailRegister}",
+                        route = RoutesAuth.RegisterRoute.route,
                         inclusive = true,
                         saveState = false
                     )
