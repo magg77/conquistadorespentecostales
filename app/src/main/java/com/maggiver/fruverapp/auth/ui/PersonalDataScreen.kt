@@ -175,13 +175,13 @@ fun PersonalDataScreen(navigateToMasterApp: () -> Unit, navController: NavContro
 
             BackHandler(
                 onBack = {
-                    if (navController.previousBackStackEntry?.destination?.route == RoutesAuth.ValidateEmailRoute.route) {
+                    if (navController.previousBackStackEntry?.destination?.route == "${RoutesAuth.ValidateEmailRoute.route}/{emailRegister}") {
                         //Log.i("back", "ruta anterior: ${navController.currentBackStack}")
                         //navController.popBackStack(RoutesAuth.StartRouteAuth.route, inclusive = false)
 
                         showDialogFullScreen = true
-
                     }
+
                 }
             )
 
@@ -193,7 +193,7 @@ fun PersonalDataScreen(navigateToMasterApp: () -> Unit, navController: NavContro
 
                     showDialogFullScreen = it
                     navController.popBackStack(
-                        route = RoutesAuth.StartAuthRoute.route,
+                        route = RoutesAuth.RegisterRoute.route,
                         inclusive = true,
                         saveState = false
                     )
@@ -309,7 +309,7 @@ fun DescriptionPersonalData() {
     Spacer(modifier = Modifier.height(0.dp))
 
     Text(
-        text = "¡Queremos saber como te llamas!",
+        text = "¡Hola, como te llamas!",
         modifier = Modifier
             .fillMaxWidth(),
         fontSize = 22.sp,
@@ -713,7 +713,7 @@ fun DialogPersonalDataRegister(
                     Spacer(modifier = Modifier.height(24.dp))
 
                     Text(
-                        text = "Esta acción provocará que pierdas tu avance. ¿Deseas salir?",
+                        text = "Estas a punto de terminar tu registro. ¿Deseas salir?",
                         fontSize = 18.sp,
                         modifier = Modifier.padding(start = 16.dp, end = 16.dp)
                     )

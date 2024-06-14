@@ -1,5 +1,6 @@
 package com.maggiver.fruverapp.auth.ui
 
+import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -139,6 +140,7 @@ fun ValidateEmailScreen(
                         //navController.popBackStack(RoutesAuth.StartRouteAuth.route, inclusive = false)
 
                         showDialogFullScreen = true
+                        Log.i("back", "Siiiiiiii   ruta anterior ValidateEmailScreen: ${navController.previousBackStackEntry?.destination?.route}")
 
                     }
                 }
