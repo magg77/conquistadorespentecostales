@@ -140,8 +140,6 @@ fun ValidateEmailScreen(
                         //navController.popBackStack(RoutesAuth.StartRouteAuth.route, inclusive = false)
 
                         showDialogFullScreen = true
-                        Log.i("back", "Siiiiiiii   ruta anterior ValidateEmailScreen: ${navController.previousBackStackEntry?.destination?.route}")
-
                     }
                 }
             )

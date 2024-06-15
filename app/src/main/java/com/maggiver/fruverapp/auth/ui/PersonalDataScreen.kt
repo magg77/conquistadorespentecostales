@@ -789,7 +789,6 @@ fun ObserverResponseStatusPersonalData(
         }
 
         is StateNetwork.Success -> {
-            Log.i("register", "Response success register")
             navigateToDataPersonalScreen()
         }
 

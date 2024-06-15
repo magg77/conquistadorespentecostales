@@ -1,5 +1,6 @@
 package com.maggiver.fruverapp.auth.data.repository
 
+import android.util.Log
 import com.google.firebase.auth.AuthResult
 import com.maggiver.fruverapp.appCore.valueObject.Constants
 import com.maggiver.fruverapp.appCore.valueObject.StateNetwork
@@ -11,7 +12,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import java.text.SimpleDateFormat
 import java.util.Date
+import java.util.Locale
 import javax.inject.Inject
 
 
@@ -84,13 +87,18 @@ class AuthenticationRepository @Inject constructor(
         lastName: String
     ): Flow<StateNetwork<Boolean>> =
         flow {
+
+            val pattern = "dd-MM-yyyy - HH:mm:ss z"
+            val simpleDateFormat1: SimpleDateFormat = SimpleDateFormat(pattern, Locale.getDefault())
+            val date = simpleDateFormat1.format(Date())
+            val dateToString: Date = simpleDateFormat1.parse(date!!)
+
             Constants.USER_LOCAL = User(
                 uid = Constants.USER_LOCAL.uid,
                 emailUser = Constants.USER_LOCAL.emailUser,
-                passwordUser = Constants.USER_LOCAL.passwordUser,
                 nameUser = name,
                 lastNameUser = lastName,
-                dateCreateAt = Date(),
+                dateCreateAt = dateToString,
                 registerSuccesfull = true
             )
 
