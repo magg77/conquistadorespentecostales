@@ -22,6 +22,18 @@ data class Message(
     val type: String
 )
 
+
+
+@Parcelize
+data class RegisterErrorsUiState(
+    var titleError: String = "",
+    var messageError: String = "",
+    var focusInput: Boolean = false,
+    var showErrorFieldBorder: Boolean = false,
+    var validationStatusField: Boolean = false,
+    var listErrorsRegisterUiState: MutableList<String> = mutableListOf<String>()
+) : Parcelable
+
 @Parcelize
 data class ListErrorRegisterEmailUiState(
     var RegisterUiState: MutableList<RegisterErrorsUiState> = mutableListOf(
@@ -54,7 +66,7 @@ data class ListErrorRegisterEmailUiState(
 
 @Parcelize
 data class ListErrorRegisterPersonalDataUiState(
-    var RegisterUiState: MutableList<RegisterErrorsUiState> = mutableListOf(
+    var PersonalDataUiState: MutableList<RegisterErrorsUiState> = mutableListOf(
         RegisterErrorsUiState(
             titleError = Constants.NAME_REGISTER,
             messageError = "",
@@ -75,11 +87,25 @@ data class ListErrorRegisterPersonalDataUiState(
 ) : Parcelable
 
 @Parcelize
-data class RegisterErrorsUiState(
-    var titleError: String = "",
-    var messageError: String = "",
-    var focusInput: Boolean = false,
-    var showErrorFieldBorder: Boolean = false,
-    var validationStatusField: Boolean = false,
-    var listErrorsRegisterUiState: MutableList<String> = mutableListOf<String>()
+data class ListErrorLoginUiState(
+    var LoginUiState: MutableList<RegisterErrorsUiState> = mutableListOf(
+        RegisterErrorsUiState(
+            titleError = Constants.EMAIL_LOGIN,
+            messageError = "",
+            focusInput = false,
+            showErrorFieldBorder = false,
+            validationStatusField = false,
+            listErrorsRegisterUiState = mutableListOf()
+        ),
+        RegisterErrorsUiState(
+            titleError = Constants.PASSWORD_LOGIN,
+            messageError = "",
+            focusInput = false,
+            showErrorFieldBorder = false,
+            validationStatusField = false,
+            listErrorsRegisterUiState = mutableListOf()
+        )
+    )
 ) : Parcelable
+
+

@@ -20,6 +20,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.outlined.Cancel
+import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -29,23 +31,32 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -53,10 +64,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.text.isDigitsOnly
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.maggiver.fruverapp.R
+import com.maggiver.fruverapp.appCore.valueObject.Constants
 import com.maggiver.fruverapp.auth.presentation.AuthViewModel
+import com.maggiver.fruverapp.auth.presentation.ListErrorLoginUiState
+import kotlinx.coroutines.launch
 
 
 /**
@@ -90,6 +104,32 @@ fun LoginScreen(
 ) {
     //Modifier.fillMaxSize().padding(dimensionResource(R.dimen.padding_medium))
 
+    //vars locales
+    val authViewModel: AuthViewModel = hiltViewModel<AuthViewModel>()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
+    val showLoadingProgress by remember { mutableStateOf(false) }
+    val showDialogFullScreen by remember { mutableStateOf(false) }
+    var buttonClickNavigate by remember { mutableStateOf(false) }
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+
+
+    //observables e interaction user
+    val emailLogin = authViewModel.emailLogin.observeAsState(initial = "")
+    val passwordLogin by authViewModel.passwordLogin.observeAsState(initial = "")
+    val buttonLoginNextEnable by authViewModel.buttonLoginNextEnable.collectAsStateWithLifecycle()
+
+
+    //handleStatusUI
+    val loginErrorsUiState by authViewModel.loginErrorsUiState.observeAsState(initial = ListErrorLoginUiState())
+
+
+    //state response request network
+    val uiStateResponseLogin =
+        authViewModel.uiStateResponseRegister.collectAsStateWithLifecycle().value
+
+
     Scaffold(
         modifier = Modifier
     ) { paddingValues ->
@@ -102,15 +142,41 @@ fun LoginScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
-            val authViewModelHilt = hiltViewModel<AuthViewModel>()
-
             TitleLogin()
             ImageLogin()
             DescriptionLogin()
-            NumberLogin(authViewModelHilt)
-            PasswordLogin()
+
+            EmailLogin(
+                emailLogin = emailLogin.value,
+                onTextFieldEmailLoginChange = { authViewModel.onTextFieldEmailLoginChange(it) },
+                focusManager = focusManager,
+                loginErrorsUiState = loginErrorsUiState,
+                clearEmailRegister = { authViewModel.clearEmailLogin() }
+            )
+
+            PasswordLogin(
+                passwordLogin = passwordLogin,
+                onTextFieldPasswordLoginChange = {
+                    authViewModel.onTextFieldPasswordLoginChange(
+                        it
+                    )
+                },
+                focusManager = focusManager,
+                loginErrorsUiState = loginErrorsUiState,
+                clearPasswordLogin = { authViewModel.clearPasswordLogin() }
+            )
+
             RecoverKey()
-            GoToLoginButton { navigateToMain() }
+
+            ButtonLoginNextEnable(
+                buttonLoginNextEnable = buttonLoginNextEnable,
+                buttonClickNavigate = { buttonClickNavigate = it },
+                buttonLoginNext = {
+                    coroutineScope.launch {
+
+                    }
+                }
+            )
             GoToRegisterAccount()
 
         }
@@ -137,7 +203,7 @@ fun ImageLogin() {
 fun DescriptionLogin() {
     Spacer(modifier = Modifier.height(32.dp))
     Text(
-        text = "Introduce tu número de teléfono y contraseña para acceder a su cuenta.",
+        text = "Introduce tu email y contraseña para acceder a tu cuenta.",
         modifier = Modifier
             .fillMaxWidth(),
         textAlign = TextAlign.Justify,
@@ -147,32 +213,40 @@ fun DescriptionLogin() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NumberLogin(authViewModel: AuthViewModel) {
+fun EmailLogin(
+    emailLogin: String,
+    onTextFieldEmailLoginChange: (String) -> Unit,
+    focusManager: FocusManager,
+    loginErrorsUiState: ListErrorLoginUiState,
+    clearEmailRegister: () -> Unit
+) {
+    var isFocusedEmailLogin by rememberSaveable { mutableStateOf(false) }
+    val interactionSourceEmail = remember { MutableInteractionSource() }
+    val visualTransformationEmail: VisualTransformation = VisualTransformation.None
+    var isErrorValidationEmailLogin = false
+    var validationField = false
 
-    var phoneNumber by remember { mutableStateOf("") }
-    var isErrorNumber by remember { mutableStateOf(false) }
-    var isFocusedNumber by remember { mutableStateOf(false) }
-    val interactionSourceNumber = remember { MutableInteractionSource() }
-    //val visualTransformationNumber: NumberPhoneInputVisualTransformation = umberPhoneInputVisualTransformation()
-    val visualTransformationNumber = authViewModel.visualTransformationNumber
+    loginErrorsUiState.LoginUiState.forEach { item ->
+        if (item.titleError == Constants.EMAIL_LOGIN) {
+            isErrorValidationEmailLogin = item.showErrorFieldBorder
+            validationField = item.validationStatusField
+        }
+    }
 
-    Spacer(modifier = Modifier.height(32.dp))
-    //input phoneNumber
+    Spacer(modifier = Modifier.height(20.dp))
+
+    //input EmailRegister
     BasicTextField(
-        value = phoneNumber,
+        value = emailLogin,
         onValueChange = {
-
-            if (it.isDigitsOnly()) phoneNumber = it
-
-
-            isErrorNumber = false
+            onTextFieldEmailLoginChange(it)
         },
         modifier = Modifier
             .fillMaxWidth()
             .height(50.dp)
             .clickable { }
             .onFocusChanged {
-                isFocusedNumber = it.isFocused
+                isFocusedEmailLogin = it.isFocused
             },
         enabled = true,
         readOnly = false,
@@ -183,33 +257,37 @@ fun NumberLogin(authViewModel: AuthViewModel) {
             textDecoration = TextDecoration.None
         ),
         keyboardOptions = KeyboardOptions(
-            keyboardType = KeyboardType.Number,
+            keyboardType = KeyboardType.Email,
             imeAction = ImeAction.Next
         ),
         keyboardActions = KeyboardActions(
             onNext = {
-                //IME_ACTION_NEXT  -  IME_ACTION_DONE
+                focusManager.moveFocus(FocusDirection.Down)
             }
         ),
         singleLine = true,
         maxLines = 1,
-        visualTransformation = visualTransformationNumber,
-        interactionSource = interactionSourceNumber,
+        visualTransformation = visualTransformationEmail,
+        interactionSource = interactionSourceEmail,
         cursorBrush = SolidColor(Color.Black)
     ) { innerTextField ->
         OutlinedTextFieldDefaults.DecorationBox(
-            value = phoneNumber,
+            value = emailLogin,
             innerTextField = {
                 innerTextField()
             },
             enabled = true,
             singleLine = true,
-            visualTransformation = visualTransformationNumber,
-            interactionSource = interactionSourceNumber,
-            isError = isErrorNumber,
+            visualTransformation = visualTransformationEmail,
+            interactionSource = interactionSourceEmail,
+            isError = if (isFocusedEmailLogin) {
+                isErrorValidationEmailLogin
+            } else {
+                false
+            },
             placeholder = {
                 Text(
-                    text = "Celular",
+                    text = "Email",
                     modifier = Modifier.padding(start = 0.dp),
                     color = LocalContentColor.current.copy(alpha = 0.5f),
                     style = TextStyle(
@@ -221,7 +299,7 @@ fun NumberLogin(authViewModel: AuthViewModel) {
             },
             leadingIcon = {
                 Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.auth_login_flag),
+                    imageVector = Icons.Outlined.Email,
                     contentDescription = null,
                     modifier = Modifier
                         .padding(start = 16.dp, end = 8.dp)
@@ -229,17 +307,38 @@ fun NumberLogin(authViewModel: AuthViewModel) {
                     tint = Color.Unspecified
                 )
             },
+            trailingIcon = {
+                if (isFocusedEmailLogin && emailLogin.isNotEmpty()) {
+                    IconButton(
+                        onClick = { clearEmailRegister() },
+                        modifier = Modifier.size(64.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Cancel,
+                            contentDescription = null,
+                            modifier = Modifier
+                                .padding(all = 8.dp)
+                                .size(48.dp),
+                            tint = Color.Unspecified
+                        )
+                    }
+                }
+            },
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = Color.Black,
                 unfocusedBorderColor = Color.Black,
             ),
-            contentPadding = PaddingValues(start = 16.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp),
             // update border thickness and shape
             container = {
-                OutlinedTextFieldDefaults.ContainerBox(
+                OutlinedTextFieldDefaults.Container(
                     enabled = true,
-                    isError = isErrorNumber,
-                    interactionSource = interactionSourceNumber,
+                    isError = if (isFocusedEmailLogin) {
+                        isErrorValidationEmailLogin
+                    } else {
+                        false
+                    },
+                    interactionSource = interactionSourceEmail,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = Color(0xFF000000),
                         unfocusedBorderColor = Color(0xFF313131),
@@ -248,62 +347,110 @@ fun NumberLogin(authViewModel: AuthViewModel) {
                         errorBorderColor = Color(0xFFB00020),
                         errorContainerColor = Color(0xFFE6E6E6)
                     ),
-                    shape = RoundedCornerShape(8.dp) //OutlinedTextFieldDefaults.shape
+                    shape = RoundedCornerShape(8.dp), //OutlinedTextFieldDefaults.shape
+                    focusedBorderThickness = 3.dp,
+                    unfocusedBorderThickness = 1.dp
                 )
             }
         )
-    }//END phoneNumber
+    }//END email login
+
+    if (!validationField && isFocusedEmailLogin && isErrorValidationEmailLogin) {
+        Column {
+            loginErrorsUiState.LoginUiState[0].listErrorsRegisterUiState.forEach { item ->
+                Text(
+                    text = item,
+                    modifier = Modifier
+                        .padding(top = 8.dp)
+                        .fillMaxWidth(),
+                    color = MaterialTheme.colorScheme.error,
+                    textAlign = TextAlign.Start
+                )
+            }
+        }
+    }
+
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PasswordLogin() {
+fun PasswordLogin(
+    passwordLogin: String,
+    onTextFieldPasswordLoginChange: (String) -> Unit,
+    focusManager: FocusManager,
+    loginErrorsUiState: ListErrorLoginUiState,
+    clearPasswordLogin: () -> Unit
+) {
 
-    var password by remember { mutableStateOf("") }
-    var isErrorPassword by remember { mutableStateOf(false) }
-    var passwordVisibility by remember { mutableStateOf(false) }
+    var isFocusedPasswordLogin by rememberSaveable { mutableStateOf(false) }
     val interactionSourcePassword = remember { MutableInteractionSource() }
-    var searchQuery by remember { mutableStateOf("") }
-    var isFocusedPassword by remember { mutableStateOf(false) }
+    var passwordVisibility by remember { mutableStateOf(false) }
+    val visualTransformationPassword: VisualTransformation =
+        if (passwordVisibility) VisualTransformation.None else PasswordVisualTransformation()
+    var isErrorValidationPasswordLogin = false
+    var validationField = false
+
+
+    loginErrorsUiState.LoginUiState.forEach { item ->
+        if (item.titleError == Constants.PASSWORD_LOGIN) {
+            isErrorValidationPasswordLogin = item.showErrorFieldBorder
+            validationField = item.validationStatusField
+        }
+    }
 
     Spacer(modifier = Modifier.height(16.dp))
-    //input password
+
+    //input password login
     BasicTextField(
-        value = password,
+        value = passwordLogin,
         onValueChange = {
-            password = it
-            isErrorPassword = false
+            onTextFieldPasswordLoginChange(it)
         },
         modifier = Modifier
             .fillMaxWidth()
             .height(50.dp)
             .clickable { }
             .onFocusChanged {
-                isFocusedPassword = it.isFocused
+                isFocusedPasswordLogin = it.isFocused
             },
-        interactionSource = interactionSourcePassword,
         enabled = true,
-        keyboardOptions = KeyboardOptions(
-            keyboardType = KeyboardType.Email,
-            imeAction = ImeAction.Next
-        ),
+        readOnly = false,
         textStyle = TextStyle(
             fontStyle = FontStyle.Normal,
             fontWeight = FontWeight.Bold,
             fontSize = 24.sp,
             textDecoration = TextDecoration.None
         ),
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.None,
+            keyboardType = KeyboardType.Text,
+            imeAction = ImeAction.Next
+        ),
+        keyboardActions = KeyboardActions(
+            onNext = {
+                focusManager.moveFocus(FocusDirection.Down)
+            }
+        ),
         singleLine = true,
-        cursorBrush = SolidColor(Color.Black),
-        visualTransformation = if (passwordVisibility) VisualTransformation.None else PasswordVisualTransformation()
+        maxLines = 1,
+        visualTransformation = visualTransformationPassword,
+        interactionSource = interactionSourcePassword,
+        cursorBrush = SolidColor(Color.Black)
     ) { innerTextField ->
-        OutlinedTextFieldDefaults.DecorationBox(value = password,
+        OutlinedTextFieldDefaults.DecorationBox(
+            value = passwordLogin,
             innerTextField = {
                 innerTextField()
             },
             enabled = true,
             singleLine = true,
-            isError = isErrorPassword,
+            visualTransformation = visualTransformationPassword,
+            interactionSource = interactionSourcePassword,
+            isError = if (isFocusedPasswordLogin) {
+                isErrorValidationPasswordLogin
+            } else {
+                false
+            },
             placeholder = {
                 Text(
                     text = "Clave",
@@ -328,24 +475,25 @@ fun PasswordLogin() {
                 )
             },
             trailingIcon = {
-                IconButton(
-                    onClick = { passwordVisibility = !passwordVisibility },
-                    modifier = Modifier.size(25.dp)
-                ) {
-                    Icon(
-                        imageVector = if (passwordVisibility) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                        contentDescription = null,
-                        tint = if (isFocusedPassword) {
-                            Color(0xFF585858)
-                        } else {
-                            //LocalContentColor.current.copy(alpha = 0.7f)
-                            Color(0XFF7F4E1D)
-                        },
-                    )
+
+                if (isFocusedPasswordLogin && passwordLogin.isNotEmpty()) {
+                    IconButton(
+                        onClick = { passwordVisibility = !passwordVisibility },
+                        modifier = Modifier.size(25.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (passwordVisibility) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                            contentDescription = null,
+                            tint = if (isFocusedPasswordLogin) {
+                                Color(0xFF585858)
+                            } else {
+                                //LocalContentColor.current.copy(alpha = 0.7f)
+                                Color(0XFF7F4E1D)
+                            },
+                        )
+                    }
                 }
             },
-            visualTransformation = if (passwordVisibility) VisualTransformation.None else PasswordVisualTransformation(),
-            interactionSource = interactionSourcePassword,
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = Color.Black,
                 unfocusedBorderColor = Color.Black,
@@ -353,9 +501,13 @@ fun PasswordLogin() {
             contentPadding = PaddingValues(start = 16.dp),
             // update border thickness and shape
             container = {
-                OutlinedTextFieldDefaults.ContainerBox(
+                OutlinedTextFieldDefaults.Container(
                     enabled = true,
-                    isError = isErrorPassword,
+                    isError = if (isFocusedPasswordLogin) {
+                        isErrorValidationPasswordLogin
+                    } else {
+                        false
+                    },
                     interactionSource = interactionSourcePassword,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = Color(0xFF000000),
@@ -365,16 +517,33 @@ fun PasswordLogin() {
                         errorBorderColor = Color(0xFFB00020),
                         errorContainerColor = Color(0xFFE6E6E6)
                     ),
-                    shape = RoundedCornerShape(8.dp) //OutlinedTextFieldDefaults.shape
+                    shape = RoundedCornerShape(8.dp), //OutlinedTextFieldDefaults.shape
+                    focusedBorderThickness = 3.dp,
+                    unfocusedBorderThickness = 1.dp
                 )
             }
         )
-    }//END input password
+    }//END input password login
+
+    if (!validationField && isFocusedPasswordLogin && isErrorValidationPasswordLogin) {
+        Column {
+            loginErrorsUiState.LoginUiState[1].listErrorsRegisterUiState.forEach { item ->
+                Text(
+                    text = item,
+                    modifier = Modifier
+                        .padding(top = 8.dp)
+                        .fillMaxWidth(),
+                    color = MaterialTheme.colorScheme.error,
+                    textAlign = TextAlign.Start
+                )
+            }
+        }
+    }
 }
 
 @Composable
 fun RecoverKey() {
-    Spacer(modifier = Modifier.height(4.dp))
+    Spacer(modifier = Modifier.height(16.dp))
     Text(
         text = "Has olvidado tu contraseña",
         modifier = Modifier.fillMaxWidth(),
@@ -387,13 +556,23 @@ fun RecoverKey() {
 }
 
 @Composable
-fun GoToLoginButton(navigateToMain: () -> Unit) {
+fun ButtonLoginNextEnable(
+    buttonLoginNextEnable: Boolean,
+    buttonClickNavigate: (Boolean) -> Unit,
+    buttonLoginNext: () -> Unit
+) {
+
     Spacer(modifier = Modifier.height(32.dp))
+
     Button(
-        onClick = { navigateToMain() },
+        onClick = {
+            buttonLoginNext()
+            buttonClickNavigate(true)
+        },
         modifier = Modifier
             .fillMaxWidth()
             .height(50.dp),
+        enabled = buttonLoginNextEnable,
         colors = ButtonDefaults.elevatedButtonColors(
             containerColor = Color(0xFFFF5E00),
             contentColor = Color(0XFFFFFFFF)

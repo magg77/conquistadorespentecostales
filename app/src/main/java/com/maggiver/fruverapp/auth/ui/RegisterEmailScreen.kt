@@ -248,6 +248,7 @@ fun RegisterEmailScreen(
                 registerEmailErrorsUiState = registerEmailErrorsUiState.value,
                 clearEmailRegister = { authViewModel.clearEmailRegister() }
             )
+
             PasswordRegister(
                 passwordRegister = passwordRegister,
                 onTextFieldPasswordRegisterChange = {
@@ -349,8 +350,6 @@ fun ImageRegister() {
             .size(230.dp)
         //.border(1.dp, Color.Black, RectangleShape)
     )
-
-    Spacer(modifier = Modifier.height(16.dp))
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -365,7 +364,6 @@ fun EmailRegister(
     var isFocusedEmailRegister by rememberSaveable { mutableStateOf(false) }
     val interactionSourceEmail = remember { MutableInteractionSource() }
     val visualTransformationEmail: VisualTransformation = VisualTransformation.None
-
     var isErrorValidationEmailRegister = false
     var validationField = false
 
@@ -375,6 +373,8 @@ fun EmailRegister(
             validationField = item.validationStatusField
         }
     }
+
+    Spacer(modifier = Modifier.height(16.dp))
 
     //input EmailRegister
     BasicTextField(
@@ -528,7 +528,6 @@ fun PasswordRegister(
     var passwordVisibility by remember { mutableStateOf(false) }
     val visualTransformationPassword: VisualTransformation =
         if (passwordVisibility) VisualTransformation.None else PasswordVisualTransformation()
-
     var isErrorValidationPasswordRegister = false
     var validationField = false
 
@@ -609,7 +608,8 @@ fun PasswordRegister(
                     style = TextStyle(
                         fontStyle = FontStyle.Normal,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp
+                        fontSize = 16.sp,
+                        textDecoration = TextDecoration.None
                     ),
                 )
             },

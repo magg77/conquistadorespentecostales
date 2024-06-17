@@ -60,7 +60,33 @@ class AuthViewModel @Inject constructor(
     private val application: Application
 ) : ViewModel() {
 
-    /*
+    /* Login Screen
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * ******************************************************************************/
+    private val _emailLogin: MutableLiveData<String> = MutableLiveData("")
+    val emailLogin: LiveData<String> = _emailLogin
+
+    private val _passwordLogin: MutableLiveData<String> = MutableLiveData("")
+    val passwordLogin: LiveData<String> get() = _passwordLogin
+
+    private val _buttonLoginNextEnable = MutableStateFlow<Boolean>(false)
+    val buttonLoginNextEnable: StateFlow<Boolean> = _buttonLoginNextEnable.asStateFlow().stateIn(
+        initialValue = false,
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000)
+    )
+
+    //handleStatusUI
+    private var _loginErrorsUiState =
+        MutableLiveData<ListErrorLoginUiState>(ListErrorLoginUiState())
+    val loginErrorsUiState: LiveData<ListErrorLoginUiState> = _loginErrorsUiState
+
+
+    /* Register Screen
     * *******************************************************************************
     * *******************************************************************************
     * *******************************************************************************
@@ -113,7 +139,7 @@ class AuthViewModel @Inject constructor(
         )
 
 
-    /*
+    /* Validate Email Screen
     * *******************************************************************************
     * *******************************************************************************
     * *******************************************************************************
@@ -127,7 +153,7 @@ class AuthViewModel @Inject constructor(
     val buttonValidateEmailNextEnable: LiveData<Boolean> = _buttonValidateEmailNextEnable
 
 
-    /*
+    /* Personal data screen
     * *******************************************************************************
     * *******************************************************************************
     * *******************************************************************************
@@ -212,7 +238,6 @@ class AuthViewModel @Inject constructor(
         }
 
 
-
         dataState?.let {
             it.forEach { registerErrorsUiState ->
                 if (registerErrorsUiState.titleError == Constants.EMAIL_REGISTER) {
@@ -242,7 +267,6 @@ class AuthViewModel @Inject constructor(
         }
 
         return validationStatusField
-
     }
 
     fun clearEmailRegister() {
@@ -271,7 +295,7 @@ class AuthViewModel @Inject constructor(
         var passwordIsNotEmpty: Boolean = false
         var passwordLength: Boolean = false
         var passwordOnlyCharacters = false
-        var confirmPassowrdEquals = false
+        var confirmPasswordEquals = false
 
         var messageError: String = "Validación de Password"
         var focusInput: Boolean = false
@@ -317,7 +341,7 @@ class AuthViewModel @Inject constructor(
                 false
             }
 
-        confirmPassowrdEquals =
+        confirmPasswordEquals =
             if (passwordRegisterConfirm.value!!.isNotEmpty() && passwordRegister.value!!.isNotEmpty()) {
                 if (passwordRegisterConfirm.value.equals(passwordRegister.value)) {
                     true
@@ -334,7 +358,7 @@ class AuthViewModel @Inject constructor(
                 if (registerErrorsUiState.titleError == Constants.PASSWORD_REGISTER) {
 
                     validationStatusField =
-                        if (passwordIsNotEmpty && passwordLength && passwordOnlyCharacters && confirmPassowrdEquals) {
+                        if (passwordIsNotEmpty && passwordLength && passwordOnlyCharacters && confirmPasswordEquals) {
                             showErrorFieldBorder = false
                             true
                         } else {
@@ -661,7 +685,7 @@ class AuthViewModel @Inject constructor(
         val listErrorsRegisterUiState = mutableListOf<String>()
 
         val dataState: MutableList<RegisterErrorsUiState>? =
-            _registerPersonalDataErrorsUiState.value?.RegisterUiState
+            _registerPersonalDataErrorsUiState.value?.PersonalDataUiState
 
 
         nameIsNotEmpty = if (namex.isNotEmpty()) {
@@ -754,7 +778,7 @@ class AuthViewModel @Inject constructor(
         val listErrorsRegisterUiState = mutableListOf<String>()
 
         val dataState: MutableList<RegisterErrorsUiState>? =
-            _registerPersonalDataErrorsUiState.value?.RegisterUiState
+            _registerPersonalDataErrorsUiState.value?.PersonalDataUiState
 
 
         lastNameIsNotEmpty = if (lastName.isNotEmpty()) {
@@ -812,7 +836,6 @@ class AuthViewModel @Inject constructor(
         }
 
         return validationStatusField
-
     }
 
     fun clearLastNamedRegister() {
@@ -839,6 +862,201 @@ class AuthViewModel @Inject constructor(
             .catch { _uiStateResponseRegister.value = StateNetwork.Error(it, it.message) }
             .collect { _uiStateResponseRegister.value = it }
     }
+
+
+    /* Login Screen
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * ******************************************************************************/
+
+
+    //email login -------------------------------------------------------
+    fun onTextFieldEmailLoginChange(emailLoginX: String) {
+        _emailLogin.value = emailLoginX
+
+        onLoginFieldsValid(
+            emailLogin = emailLogin.value.toString(),
+            passwordLogin = passwordLogin.value.toString(),
+        )
+    }
+
+    fun isEmailLoginValid(emailLoginX: String): Boolean {
+
+        var emailIsNotEmpty: Boolean = false
+        var emailLoginValid: Boolean = false
+
+        var messageError: String = "Validación de Email"
+        var focusInput: Boolean = false
+        var showErrorFieldBorder: Boolean = false
+        var validationStatusField = false
+        val listErrorsRegisterUiState = mutableListOf<String>()
+
+        val dataState: MutableList<RegisterErrorsUiState>? =
+            _loginErrorsUiState.value?.LoginUiState
+
+        emailIsNotEmpty = if (emailLoginX.isNotEmpty()) {
+            true
+        } else {
+            listErrorsRegisterUiState.add("- Campo vacio.")
+            false
+        }
+
+        emailLoginValid = if (Patterns.EMAIL_ADDRESS.matcher(emailLoginX).matches()) {
+            true
+        } else {
+            listErrorsRegisterUiState.add("Ingresa un correo valido")
+            false
+        }
+
+        dataState?.let {
+            it.forEach { registerErrorsUiState ->
+                if (registerErrorsUiState.titleError == Constants.EMAIL_LOGIN) {
+
+                    validationStatusField =
+                        if (emailIsNotEmpty && emailLoginValid) {
+                            showErrorFieldBorder = false
+                            true
+                        } else {
+
+                            showErrorFieldBorder = if (emailIsNotEmpty) {
+                                true //se muestra el error, porque alguna validacion no paso
+                            } else {
+                                false //esta vacio, no se muestra el error
+                            }
+
+                            false //se muestra el error
+                        }
+
+                    registerErrorsUiState.messageError = messageError
+                    registerErrorsUiState.focusInput = focusInput
+                    registerErrorsUiState.showErrorFieldBorder = showErrorFieldBorder
+                    registerErrorsUiState.validationStatusField = validationStatusField
+                    registerErrorsUiState.listErrorsRegisterUiState = listErrorsRegisterUiState
+                }
+            }
+        }
+
+        return validationStatusField
+    }
+
+    fun clearEmailLogin() {
+        _emailLogin.value = ""
+
+        onLoginFieldsValid(
+            emailLogin = emailLogin.value.toString(),
+            passwordLogin = passwordLogin.value.toString(),
+        )
+    }
+
+
+    //password login -------------------------------------------------------
+    fun onTextFieldPasswordLoginChange(passwordLoginX: String) {
+        _passwordLogin.value = passwordLoginX
+
+        onLoginFieldsValid(
+            emailLogin = emailLogin.value.toString(),
+            passwordLogin = passwordLogin.value.toString(),
+        )
+    }
+
+    fun isPasswordLoginValid(passwordLoginX: String): Boolean {
+
+        var passwordIsNotEmpty: Boolean = false
+        var passwordLength: Boolean = false
+        var passwordOnlyCharacters = false
+
+        var messageError: String = "Validación de Password"
+        var focusInput: Boolean = false
+        var showErrorFieldBorder: Boolean = false
+        var validationStatusField = false
+        val listErrorsRegisterUiState = mutableListOf<String>()
+
+        val dataState: MutableList<RegisterErrorsUiState>? =
+            _loginErrorsUiState.value?.LoginUiState
+
+        passwordIsNotEmpty = if (passwordLoginX.isNotEmpty()) {
+            true
+        } else {
+            listErrorsRegisterUiState.add("- Ingresa una clave.")
+            false
+        }
+
+        passwordLength = if (passwordLoginX.length > 5) {
+            true
+        } else {
+            listErrorsRegisterUiState.add("- La clave debe ser mayor a 5 caracteres.")
+            false
+        }
+
+        passwordOnlyCharacters =
+            if (Regex("(^[a-zA-Z0-9@#\$&\\-_+()/*\"':;¡!¿?.=%,\\[\\]{}<>~^\\\\]*$)").matches(
+                    passwordLoginX
+                )
+            ) {
+                true
+            } else {
+                listErrorsRegisterUiState.add("- Ingresa caracteres validos.")
+                false
+            }
+
+        dataState?.let {
+            it.forEach { registerErrorsUiState ->
+                if (registerErrorsUiState.titleError == Constants.PASSWORD_LOGIN) {
+
+                    validationStatusField =
+                        if (passwordIsNotEmpty && passwordLength && passwordOnlyCharacters) {
+                            showErrorFieldBorder = false
+                            true
+                        } else {
+
+                            showErrorFieldBorder = if (passwordIsNotEmpty) {
+                                true //se muestra el error, porque alguna validacion no paso
+                            } else {
+                                false //esta vacio, no se muestra el error
+                            }
+
+                            false //se muestra el error
+                        }
+
+                    registerErrorsUiState.messageError = messageError
+                    registerErrorsUiState.focusInput = focusInput
+                    registerErrorsUiState.showErrorFieldBorder = showErrorFieldBorder
+                    registerErrorsUiState.validationStatusField = validationStatusField
+                    registerErrorsUiState.listErrorsRegisterUiState = listErrorsRegisterUiState
+                }
+            }
+        }
+
+        return validationStatusField
+    }
+
+    fun clearPasswordLogin() {
+        _passwordLogin.value = ""
+
+        onLoginFieldsValid(
+            emailLogin = emailLogin.value.toString(),
+            passwordLogin = passwordLogin.value.toString(),
+        )
+    }
+
+
+    //status validation fields LOGIN SCREEN -------------------------------------------------------
+    fun onLoginFieldsValid(emailLogin: String, passwordLogin: String) {
+
+        val isEmailValidLogin = isEmailLoginValid(emailLogin)
+        val isPasswordValidLogin = isPasswordLoginValid(passwordLogin)
+
+        _buttonLoginNextEnable.value = isEmailValidLogin && isPasswordValidLogin
+
+    }
+
+
 }
 
 

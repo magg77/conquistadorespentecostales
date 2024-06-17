@@ -336,7 +336,7 @@ fun NameRegister(
     var isErrorValidationNameRegister = false
     var validationField = false
 
-    registerPersonalDataErrorsUiState.RegisterUiState.forEach { item ->
+    registerPersonalDataErrorsUiState.PersonalDataUiState.forEach { item ->
         if (item.titleError == Constants.NAME_REGISTER) {
             isErrorValidationNameRegister = item.showErrorFieldBorder
             validationField = item.validationStatusField
@@ -468,7 +468,7 @@ fun NameRegister(
 
     if (!validationField && isFocusedNameRegister && isErrorValidationNameRegister) {
         Column {
-            registerPersonalDataErrorsUiState.RegisterUiState[0].listErrorsRegisterUiState.forEach { item ->
+            registerPersonalDataErrorsUiState.PersonalDataUiState[0].listErrorsRegisterUiState.forEach { item ->
                 Text(
                     text = item,
                     modifier = Modifier
@@ -500,7 +500,7 @@ fun LastNameRegister(
     var isErrorValidationLastNameRegister = false
     var validationField = false
 
-    registerPersonalDataErrorsUiState.RegisterUiState.forEach { item ->
+    registerPersonalDataErrorsUiState.PersonalDataUiState.forEach { item ->
         if (item.titleError == Constants.LAST_NAME_REGISTER) {
             isErrorValidationLastNameRegister = item.showErrorFieldBorder
             validationField = item.validationStatusField
@@ -632,7 +632,7 @@ fun LastNameRegister(
 
     if (!validationField && isFocusedLastNameRegister && isErrorValidationLastNameRegister) {
         Column {
-            registerPersonalDataErrorsUiState.RegisterUiState[1].listErrorsRegisterUiState.forEach { item ->
+            registerPersonalDataErrorsUiState.PersonalDataUiState[1].listErrorsRegisterUiState.forEach { item ->
                 Text(
                     text = item,
                     modifier = Modifier
