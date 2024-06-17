@@ -8,6 +8,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.maggiver.fruverapp.appCore.navigation.NavigationGraphMasterApp
 import com.maggiver.fruverapp.appCore.navigation.navigationGraphAuth
 import com.maggiver.fruverapp.appCore.navigation.routes.RootGraph
 import com.maggiver.fruverapp.appCore.theme.FruverAppTheme
@@ -38,7 +39,7 @@ class MainActivity : ComponentActivity() {
                     navigationGraphAuth(navController = navController, authViewModel)
 
                     composable(route = RootGraph.ROOT_ROUTE_MAIN) {
-                        //NavigationGraphMasterApp()
+                        NavigationGraphMasterApp()
                     }
                 }
 

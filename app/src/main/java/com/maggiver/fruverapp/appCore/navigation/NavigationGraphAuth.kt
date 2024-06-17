@@ -1,6 +1,5 @@
 package com.maggiver.fruverapp.appCore.navigation
 
-import android.util.Log
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
@@ -50,7 +49,16 @@ fun NavGraphBuilder.navigationGraphAuth(
 
         composable(route = RoutesAuth.StartAuthRoute.route) {
             StartAuth(
-                navigateToLogin = { navController.navigate(RoutesAuth.LoginRoute.route) },
+                navigateToLogin = {
+                    navController.navigate(RoutesAuth.LoginRoute.route) {
+                        popUpTo(RoutesAuth.StartAuthRoute.route) {
+                            inclusive = false
+                            saveState = false
+                        }
+                        launchSingleTop = true
+                        restoreState = false
+                    }
+                },
                 navigateToRegister = {
                     navController.navigate(RoutesAuth.RegisterRoute.route) {
                         popUpTo(RoutesAuth.StartAuthRoute.route) {
@@ -66,9 +74,15 @@ fun NavGraphBuilder.navigationGraphAuth(
 
         composable(route = RoutesAuth.LoginRoute.route) {
             LoginScreen(
-                authViewModel = authViewModel,
-                navigateToMain = {
-
+                navigateToMasterApp = {
+                    navController.navigate(route = RootGraph.ROOT_ROUTE_MAIN) {
+                        popUpTo(RoutesAuth.LoginRoute.route) {
+                            inclusive = true
+                            saveState = true
+                        }
+                        launchSingleTop = true
+                        restoreState = false
+                    }
                 },
                 navigateToRegister = {
                     navController.navigate(RoutesAuth.RegisterRoute.route)
@@ -89,9 +103,6 @@ fun NavGraphBuilder.navigationGraphAuth(
 
         composable(RoutesAuth.RegisterRoute.route) {
             RegisterEmailScreen(
-                navigateToMain = {
-
-                },
                 navigateToLogin = {
 
                 },
@@ -112,9 +123,11 @@ fun NavGraphBuilder.navigationGraphAuth(
 
         composable(
             RoutesAuth.ValidateEmailRoute.route + "/{emailRegister}",
-            arguments = listOf(navArgument(name = "emailRegister") {
-                type = NavType.StringType
-            })
+            arguments = listOf(
+                navArgument(name = "emailRegister") {
+                    type = NavType.StringType
+                }
+            )
         ) {
             ValidateEmailScreen(
                 navController = navController,
@@ -136,14 +149,14 @@ fun NavGraphBuilder.navigationGraphAuth(
             PersonalDataScreen(
                 navController = navController,
                 navigateToMasterApp = {
-                    /*navController.navigate(RoutesAuth.StartAuthRoute.route) {
-                        popUpTo(RoutesAuth.PersonalDataRoute.route) {
-                            inclusive = false
-                            saveState = false
+                    navController.navigate(route = RootGraph.ROOT_ROUTE_MAIN) {
+                        popUpTo(RoutesAuth.LoginRoute.route) {
+                            inclusive = true
+                            saveState = true
                         }
                         launchSingleTop = true
                         restoreState = false
-                    }*/
+                    }
                 }
             )
         }

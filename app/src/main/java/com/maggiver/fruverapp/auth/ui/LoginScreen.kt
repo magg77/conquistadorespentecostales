@@ -108,8 +108,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun LoginScreen(
-    authViewModel: AuthViewModel,
-    navigateToMain: () -> Unit,
+    navigateToMasterApp: () -> Unit,
     navigateToRegister: () -> Unit,
     navigateToForgotePassword: () -> Unit
 ) {
@@ -159,9 +158,9 @@ fun LoginScreen(
                     uiStateResponseLogin = uiStateResponseLogin,
                     snackbarHostState = snackbarHostState,
                     showLoadingProgress = { showLoadingProgress = it },
-                    navigateToMain = { buttonNavigate ->
+                    navigateToMasterApp = { buttonNavigate ->
                         buttonClickNavigate = buttonNavigate
-                        navigateToMain()
+                        navigateToMasterApp()
                     }
                 )
             }
@@ -638,7 +637,7 @@ fun ObserverResponseStatusLogin(
     uiStateResponseLogin: StateNetwork<Boolean>,
     snackbarHostState: SnackbarHostState,
     showLoadingProgress: (Boolean) -> Unit,
-    navigateToMain: (buttonNavigate: Boolean) -> Unit,
+    navigateToMasterApp: (buttonNavigate: Boolean) -> Unit,
 ) {
 
     when (uiStateResponseLogin) {
@@ -648,7 +647,7 @@ fun ObserverResponseStatusLogin(
         }
 
         is StateNetwork.Success -> {
-            navigateToMain(false)
+            navigateToMasterApp(false)
         }
 
         is StateNetwork.Error -> {

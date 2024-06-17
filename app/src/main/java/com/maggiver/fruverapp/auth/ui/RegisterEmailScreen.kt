@@ -118,7 +118,6 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun RegisterEmailScreen(
-    navigateToMain: () -> Unit,
     navigateToLogin: () -> Unit,
     navigateToValidateEmail: (emailRegister: String) -> Unit,
     lifecycleOwner: LifecycleOwner = LocalLifecycleOwner.current
