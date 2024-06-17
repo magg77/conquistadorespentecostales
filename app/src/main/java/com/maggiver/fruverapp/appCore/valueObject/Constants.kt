@@ -4,16 +4,26 @@ import com.maggiver.fruverapp.auth.domain.domainEntities.User
 
 object Constants {
 
+    //CONSTANTS*****************************************************
+
+    //SCREEN REGISTER WITH EMAIL AND PASSWORD
     val EMAIL_REGISTER = "EMAIL_REGISTER"
     val PASSWORD_REGISTER = "PASSWORD_REGISTER"
     val PASSWORD_REGISTER_CONFIRM = "PASSWORD_REGISTER_CONFIRM"
 
+    //SCREEN REGISTER DATA PERSONAL
     val NAME_REGISTER = "NAME_REGISTER"
     val LAST_NAME_REGISTER = "LAST_NAME_REGISTER"
 
+    //SCREEN LOGIN
     val EMAIL_LOGIN = "EMAIL_LOGIN"
     val PASSWORD_LOGIN = "PASSWORD_LOGIN"
 
+
+    val USER_COLLECTION = "User"
+
+
+    //DATA*****************************************************
     var USER_LOCAL : User = User()
 
 }

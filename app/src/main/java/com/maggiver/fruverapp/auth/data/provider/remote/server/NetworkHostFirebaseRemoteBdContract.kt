@@ -1,6 +1,7 @@
 package com.maggiver.fruverapp.auth.data.provider.remote.server
 
 import com.maggiver.fruverapp.auth.domain.domainEntities.User
+import java.util.Date
 
 
 /**
@@ -27,5 +28,15 @@ import com.maggiver.fruverapp.auth.domain.domainEntities.User
 interface NetworkHostFirebaseRemoteBdContract {
 
     suspend fun createUserFirebaseRemoteBd(User: User): Boolean
+
+
+    suspend fun updateLoginUserFirebaseRemoteBd(
+        uid: String,
+        lastLoginDate: Date,
+        isLoginSuccessfully: Boolean
+    ): Boolean
+
+    suspend fun getUserFirebaseRemoteBd(uid: String): User?
+
 
 }

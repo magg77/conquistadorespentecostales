@@ -1,8 +1,10 @@
 package com.maggiver.fruverapp.auth.data.provider.remote.server
 
 import com.google.firebase.firestore.FirebaseFirestore
+import com.maggiver.fruverapp.appCore.valueObject.Constants
 import com.maggiver.fruverapp.auth.domain.domainEntities.User
 import kotlinx.coroutines.tasks.await
+import java.util.Date
 import javax.inject.Inject
 
 
@@ -30,14 +32,30 @@ import javax.inject.Inject
 class NetworkHostFirebaseRemoteBd @Inject constructor(private val firebaseFirestore: FirebaseFirestore) :
     NetworkHostFirebaseRemoteBdContract {
 
-    companion object {
-        const val USERS_COLLECTION = "users"
-    }
-
     override suspend fun createUserFirebaseRemoteBd(user: User): Boolean =
         runCatching {
             //val generateId = firebaseFirestore.collection("cities").document()
-            firebaseFirestore.collection(USERS_COLLECTION).document(user.uid).set(user).await()
+            firebaseFirestore.collection(Constants.USER_COLLECTION).document(user.uid).set(user)
+                .await()
         }.isSuccess
+
+
+    override suspend fun updateLoginUserFirebaseRemoteBd(
+        uid: String,
+        lastLoginDate: Date,
+        isLoginSuccessfully: Boolean
+    ): Boolean = kotlin.runCatching {
+
+        firebaseFirestore.collection(Constants.USER_COLLECTION).document(uid)
+            .update("lastLoginDate", lastLoginDate, "isLoginSuccessfully", isLoginSuccessfully)
+            .await()
+
+    }.isSuccess
+
+
+    override suspend fun getUserFirebaseRemoteBd(uid: String): User? {
+        return firebaseFirestore.collection(Constants.USER_COLLECTION).document(uid).get().await()
+            .toObject(User::class.java)
+    }
 
 }

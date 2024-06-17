@@ -93,14 +93,17 @@ class AuthenticationRepository @Inject constructor(
             val date = simpleDateFormat1.format(Date())
             val dateToString: Date = simpleDateFormat1.parse(date!!)
 
-            Constants.USER_LOCAL = User(
-                uid = Constants.USER_LOCAL.uid,
-                emailUser = Constants.USER_LOCAL.emailUser,
-                nameUser = name,
-                lastNameUser = lastName,
-                dateCreateAt = dateToString,
-                registerSuccesfull = true
-            )
+            Constants.USER_LOCAL.apply {
+                uid = Constants.USER_LOCAL.uid
+                nameUser = name
+                lastNameUser = lastName
+                emailUser = Constants.USER_LOCAL.emailUser
+                phoneNumber = ""
+                dateRegisterAt = dateToString
+                isRegisterSuccessfully = true
+                lastLoginDate = dateToString
+                isLoginSuccessfully = true
+            }
 
             val createDocumentBd: Boolean =
                 networkHostFirebaseRemoteBd.createUserFirebaseRemoteBd(Constants.USER_LOCAL)
@@ -113,8 +116,53 @@ class AuthenticationRepository @Inject constructor(
         passwordLogin: String
     ): Flow<StateNetwork<Boolean>> = flow {
 
-        val loginResult: AuthResult = networkServiceAuthenticator.loginWithEmailAndPasswordAuthService(emailLogin, passwordLogin)
-        emit(StateNetwork.Success(true))
+        val pattern = "dd-MM-yyyy - HH:mm:ss z"
+        val simpleDateFormat1: SimpleDateFormat = SimpleDateFormat(pattern, Locale.getDefault())
+        val date = simpleDateFormat1.format(Date())
+        val dateToString: Date = simpleDateFormat1.parse(date!!)
+
+
+        //login with email and password in firebase auth
+        val loginResult: AuthResult =
+            networkServiceAuthenticator.loginWithEmailAndPasswordAuthService(
+                emailLogin,
+                passwordLogin
+            )
+
+        //update lastLoginDate and isLoginSuccessfully in firebase remote bd
+        var updateStatusLogin: Boolean = networkHostFirebaseRemoteBd.updateLoginUserFirebaseRemoteBd(
+            loginResult.user!!.uid,
+            lastLoginDate = dateToString,
+            isLoginSuccessfully = true
+        )
+
+        //get data User from firebase remote bd
+        var getDataLoginUser: User? = networkHostFirebaseRemoteBd.getUserFirebaseRemoteBd(loginResult.user!!.uid)
+
+        if (loginResult.user != null && updateStatusLogin && getDataLoginUser != null) {
+
+            //update object USER_LOCAL with data User remote bd
+            Constants.USER_LOCAL.apply {
+                this.uid = loginResult.user!!.uid
+                this.nameUser = getDataLoginUser.nameUser
+                this.lastNameUser = getDataLoginUser.lastNameUser
+                this.emailUser = getDataLoginUser.emailUser
+                this.phoneNumber = getDataLoginUser.phoneNumber
+                this.dateRegisterAt = getDataLoginUser.dateRegisterAt
+                this.isRegisterSuccessfully = getDataLoginUser.isRegisterSuccessfully
+                this.lastLoginDate = getDataLoginUser.lastLoginDate
+                this.isLoginSuccessfully = getDataLoginUser.isLoginSuccessfully
+            }
+
+            //-SAVE data User in bd Local
+
+            var datme = Constants.USER_LOCAL
+
+            emit(StateNetwork.Success(true))
+
+        }else{
+            emit(StateNetwork.Success(false))
+        }
 
     }
 
