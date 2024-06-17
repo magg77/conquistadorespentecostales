@@ -9,5 +9,7 @@ data class User(
     var nameUser: String = "",
     var lastNameUser: String = "",
     var dateCreateAt: Date = Date(),
+    var phoneNumber: String = "",
+    var lastLoginDate: Date = Date(),
     var registerSuccesfull: Boolean = false
 )

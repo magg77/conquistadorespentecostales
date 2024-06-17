@@ -53,5 +53,15 @@ class NetworkServiceAuthenticator @Inject constructor(private val serviceAuthent
         return serviceAuthenticator.currentUser?.isEmailVerified ?: false
     }
 
+    override suspend fun loginWithEmailAndPasswordAuthService(
+        emailLogin: String,
+        passwordLogin: String
+    ): AuthResult {
+
+        var result: AuthResult =
+            serviceAuthenticator.signInWithEmailAndPassword(emailLogin, passwordLogin).await()
+        return result
+    }
+
 
 }

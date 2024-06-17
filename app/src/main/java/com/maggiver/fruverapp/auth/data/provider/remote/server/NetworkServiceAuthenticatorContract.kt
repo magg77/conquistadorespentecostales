@@ -26,14 +26,18 @@ import com.google.firebase.auth.AuthResult
 
 interface NetworkServiceAuthenticatorContract {
 
-    /*currentUser
-    login
-    logout
-    recoveryPassword
-    valideteEmail
+    /*
+
+    currentUser:
     createAccountWithEmailAndPassword
     sendEmailVerification
     verifyEmail
+
+    login with email and password
+    login with google
+    register with google
+    logout
+    recoveryPassword
     */
 
     suspend fun createAccountWithEmailAndPasswordFirebaseAuthService(
@@ -43,6 +47,8 @@ interface NetworkServiceAuthenticatorContract {
     suspend fun sendEmailVerificationFirebaseAuthService(): Boolean
 
     suspend fun verifyEmailFirebaseAuthService(): Boolean
+
+    suspend fun loginWithEmailAndPasswordAuthService(emailLogin: String, passwordLogin: String): AuthResult
 
 
 

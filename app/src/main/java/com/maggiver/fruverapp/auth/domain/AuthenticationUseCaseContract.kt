@@ -37,4 +37,6 @@ interface AuthenticationUseCaseContract {
 
     suspend fun createUserFirebaseRemoteBdUseCase(name: String, lastName: String): Flow<StateNetwork<Boolean>>
 
+    suspend fun loginWithEmailAndPasswordAuthUseCase(emailLogin: String, passwordLogin: String): Flow<StateNetwork<Boolean>>
+
 }

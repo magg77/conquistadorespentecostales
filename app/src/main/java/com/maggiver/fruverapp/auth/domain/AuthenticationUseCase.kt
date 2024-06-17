@@ -51,5 +51,12 @@ class AuthenticationUseCase @Inject constructor(private val authenticationReposi
        return  authenticationRepositoryContract.createUserFirebaseRemoteBdRepository(name, lastName)
     }
 
+    override suspend fun loginWithEmailAndPasswordAuthUseCase(
+        emailLogin: String,
+        passwordLogin: String
+    ): Flow<StateNetwork<Boolean>> {
+        return authenticationRepositoryContract.loginWithEmailAndPasswordAuthRepository(emailLogin, passwordLogin)
+    }
+
 
 }

@@ -1,6 +1,5 @@
 package com.maggiver.fruverapp.auth.ui
 
-import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image

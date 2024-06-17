@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -856,7 +857,7 @@ class AuthViewModel @Inject constructor(
 
     }
 
-    fun registerPersonalData(name: String, lastName: String) = viewModelScope.launch {
+    suspend fun registerPersonalData(name: String, lastName: String) = viewModelScope.launch {
         authenticationUseCaseContract.createUserFirebaseRemoteBdUseCase(name, lastName)
             .onStart { _uiStateResponseRegister.value = StateNetwork.Loading(true) }
             .catch { _uiStateResponseRegister.value = StateNetwork.Error(it, it.message) }
@@ -1053,8 +1054,31 @@ class AuthViewModel @Inject constructor(
         val isPasswordValidLogin = isPasswordLoginValid(passwordLogin)
 
         _buttonLoginNextEnable.value = isEmailValidLogin && isPasswordValidLogin
-
     }
+
+    suspend fun loginWithEmailAndPassword(emailLogin: String, passwordLogin: String) =
+        viewModelScope.launch {
+            authenticationUseCaseContract.loginWithEmailAndPasswordAuthUseCase(
+                emailLogin,
+                passwordLogin
+            )
+                .onStart { _uiStateResponseRegister.value = StateNetwork.Loading(true) }
+                .catch {
+                    when (it) {
+                        is FirebaseAuthInvalidCredentialsException -> {
+                            _uiStateResponseRegister.value = StateNetwork.Error(it, "La credencial de autenticación proporcionada es incorrecta, tiene un formato incorrecto o ha caducado.")
+                        }
+                        is com.google.firebase.FirebaseTooManyRequestsException -> {
+                            _uiStateResponseRegister.value = StateNetwork.Error(it, "Acceso desabilitado temporalmente, demasiados intentos fallidos de inicio de sesión.")
+                        }
+                        else -> {
+                            _uiStateResponseRegister.value = StateNetwork.Error(it, it.message)
+                        }
+                    }
+
+                }
+                .collect { _uiStateResponseRegister.value = it }
+        }
 
 
 }

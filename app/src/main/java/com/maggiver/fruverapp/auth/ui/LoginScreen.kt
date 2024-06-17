@@ -31,9 +31,13 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
@@ -51,6 +55,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
@@ -66,8 +71,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.animateLottieCompositionAsState
+import com.airbnb.lottie.compose.rememberLottieComposition
 import com.maggiver.fruverapp.R
 import com.maggiver.fruverapp.appCore.valueObject.Constants
+import com.maggiver.fruverapp.appCore.valueObject.StateNetwork
 import com.maggiver.fruverapp.auth.presentation.AuthViewModel
 import com.maggiver.fruverapp.auth.presentation.ListErrorLoginUiState
 import kotlinx.coroutines.launch
@@ -108,7 +119,7 @@ fun LoginScreen(
     val authViewModel: AuthViewModel = hiltViewModel<AuthViewModel>()
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
-    val showLoadingProgress by remember { mutableStateOf(false) }
+    var showLoadingProgress by remember { mutableStateOf(false) }
     val showDialogFullScreen by remember { mutableStateOf(false) }
     var buttonClickNavigate by remember { mutableStateOf(false) }
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -131,7 +142,8 @@ fun LoginScreen(
 
 
     Scaffold(
-        modifier = Modifier
+        modifier = Modifier,
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
     ) { paddingValues ->
 
         Column(
@@ -141,6 +153,20 @@ fun LoginScreen(
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+
+            if (buttonClickNavigate) {
+                ObserverResponseStatusLogin(
+                    uiStateResponseLogin = uiStateResponseLogin,
+                    snackbarHostState = snackbarHostState,
+                    showLoadingProgress = { showLoadingProgress = it },
+                    navigateToMain = { buttonNavigate ->
+                        buttonClickNavigate = buttonNavigate
+                        navigateToMain()
+                    }
+                )
+            }
+
+            CircularProgressIndicatorLogin(showLoadingProgress)
 
             TitleLogin()
             ImageLogin()
@@ -161,7 +187,7 @@ fun LoginScreen(
                         it
                     )
                 },
-                focusManager = focusManager,
+                keyboardController = keyboardController,
                 loginErrorsUiState = loginErrorsUiState,
                 clearPasswordLogin = { authViewModel.clearPasswordLogin() }
             )
@@ -173,7 +199,7 @@ fun LoginScreen(
                 buttonClickNavigate = { buttonClickNavigate = it },
                 buttonLoginNext = {
                     coroutineScope.launch {
-
+                        authViewModel.loginWithEmailAndPassword(emailLogin.value, passwordLogin)
                     }
                 }
             )
@@ -377,7 +403,7 @@ fun EmailLogin(
 fun PasswordLogin(
     passwordLogin: String,
     onTextFieldPasswordLoginChange: (String) -> Unit,
-    focusManager: FocusManager,
+    keyboardController: SoftwareKeyboardController?,
     loginErrorsUiState: ListErrorLoginUiState,
     clearPasswordLogin: () -> Unit
 ) {
@@ -424,11 +450,11 @@ fun PasswordLogin(
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.None,
             keyboardType = KeyboardType.Text,
-            imeAction = ImeAction.Next
+            imeAction = ImeAction.Done
         ),
         keyboardActions = KeyboardActions(
-            onNext = {
-                focusManager.moveFocus(FocusDirection.Down)
+            onDone = {
+                keyboardController!!.hide()
             }
         ),
         singleLine = true,
@@ -604,5 +630,70 @@ fun GoToRegisterAccount() {
             fontWeight = FontWeight.Bold,
             style = MaterialTheme.typography.bodyMedium
         )
+    }
+}
+
+@Composable
+fun ObserverResponseStatusLogin(
+    uiStateResponseLogin: StateNetwork<Boolean>,
+    snackbarHostState: SnackbarHostState,
+    showLoadingProgress: (Boolean) -> Unit,
+    navigateToMain: (buttonNavigate: Boolean) -> Unit,
+) {
+
+    when (uiStateResponseLogin) {
+
+        is StateNetwork.Loading -> {
+            showLoadingProgress(true)
+        }
+
+        is StateNetwork.Success -> {
+            navigateToMain(false)
+        }
+
+        is StateNetwork.Error -> {
+            val messageError = uiStateResponseLogin.message
+            //Toast.makeText(context, messageError, Toast.LENGTH_LONG).show()
+
+            showLoadingProgress(false)
+
+            LaunchedEffect(snackbarHostState) {
+                val resultSnackbar = snackbarHostState.showSnackbar(
+                    message = "$messageError",
+                    actionLabel = "",
+                    withDismissAction = true,
+                    duration = SnackbarDuration.Indefinite
+                )
+                when (resultSnackbar) {
+                    SnackbarResult.ActionPerformed -> {}
+
+                    SnackbarResult.Dismissed -> {}
+                }
+            }
+        }
+
+        else -> {}
+    }
+}
+
+@Composable
+fun CircularProgressIndicatorLogin(statusLoading: Boolean) {
+    if (statusLoading) {
+
+        /*Box(modifier = Modifier.fillMaxSize()) {
+            CircularProgressIndicator(Modifier.align(Alignment.Center))
+        }*/
+
+        val preloaderLottieComposition by rememberLottieComposition(
+            spec = LottieCompositionSpec.RawRes(
+                R.raw.animation_loading
+            )
+        )
+        val preloaderProgress by animateLottieCompositionAsState(
+            composition = preloaderLottieComposition,
+            iterations = LottieConstants.IterateForever,
+            isPlaying = true
+        )
+        LottieAnimation(composition = preloaderLottieComposition, progress = { preloaderProgress })
     }
 }

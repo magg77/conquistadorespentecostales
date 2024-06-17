@@ -108,5 +108,15 @@ class AuthenticationRepository @Inject constructor(
             emit(StateNetwork.Success(createDocumentBd))
         }
 
+    override suspend fun loginWithEmailAndPasswordAuthRepository(
+        emailLogin: String,
+        passwordLogin: String
+    ): Flow<StateNetwork<Boolean>> = flow {
+
+        val loginResult: AuthResult = networkServiceAuthenticator.loginWithEmailAndPasswordAuthService(emailLogin, passwordLogin)
+        emit(StateNetwork.Success(true))
+
+    }
+
 
 }
