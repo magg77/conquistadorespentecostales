@@ -1,6 +1,5 @@
 package com.maggiver.fruverapp.auth.domain.domainEntities
 
-import com.google.firebase.encoders.annotations.Encodable.Field
 import java.util.Date
 
 data class User(
@@ -9,6 +8,8 @@ data class User(
     var nameUser: String = "",
     var lastNameUser: String = "",
     var emailUser: String = "",
+    @field: JvmField
+    var isEmailVerified: Boolean = false,
     var phoneNumber: String = "",
     var dateRegisterAt: Date = Date(),
     @field: JvmField
@@ -16,4 +17,6 @@ data class User(
     var lastLoginDate: Date = Date(),
     @field: JvmField
     var isLoginSuccessfully: Boolean = false //al cerrar sesion cambiar valor a false
-)
+){
+    constructor(): this("", "", "", "", false, "", Date(), false, Date(), false)
+}

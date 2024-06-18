@@ -165,7 +165,7 @@ fun LoginScreen(
                 )
             }
 
-            CircularProgressIndicatorLogin(showLoadingProgress)
+            CircularProgressIndicatorLogin(statusLoading = showLoadingProgress)
 
             TitleLogin()
             ImageLogin()
@@ -202,6 +202,7 @@ fun LoginScreen(
                     }
                 }
             )
+
             GoToRegisterAccount()
 
         }

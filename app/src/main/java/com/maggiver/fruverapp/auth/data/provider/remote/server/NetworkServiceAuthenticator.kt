@@ -63,5 +63,9 @@ class NetworkServiceAuthenticator @Inject constructor(private val serviceAuthent
         return result
     }
 
+    override suspend fun logoutFirebaseAuthService() {
+        serviceAuthenticator.signOut()
+    }
+
 
 }

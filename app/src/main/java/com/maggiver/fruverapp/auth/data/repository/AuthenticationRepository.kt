@@ -1,6 +1,5 @@
 package com.maggiver.fruverapp.auth.data.repository
 
-import android.util.Log
 import com.google.firebase.auth.AuthResult
 import com.maggiver.fruverapp.appCore.valueObject.Constants
 import com.maggiver.fruverapp.appCore.valueObject.StateNetwork
@@ -76,7 +75,13 @@ class AuthenticationRepository @Inject constructor(
         while (true) {
             val verifiedEmail = networkServiceAuthenticator.verifyEmailFirebaseAuthService()
             emit(StateNetwork.Success(verifiedEmail))
-            if (verifiedEmail) break
+
+            if (verifiedEmail) {
+
+                Constants.USER_LOCAL.isEmailVerified = true
+                break
+
+            }
             delay(1000L)
         }
     }
@@ -98,6 +103,7 @@ class AuthenticationRepository @Inject constructor(
                 nameUser = name
                 lastNameUser = lastName
                 emailUser = Constants.USER_LOCAL.emailUser
+                isEmailVerified = Constants.USER_LOCAL.isEmailVerified
                 phoneNumber = ""
                 dateRegisterAt = dateToString
                 isRegisterSuccessfully = true
@@ -147,6 +153,7 @@ class AuthenticationRepository @Inject constructor(
                 this.nameUser = getDataLoginUser.nameUser
                 this.lastNameUser = getDataLoginUser.lastNameUser
                 this.emailUser = getDataLoginUser.emailUser
+                this.isEmailVerified = getDataLoginUser.isEmailVerified
                 this.phoneNumber = getDataLoginUser.phoneNumber
                 this.dateRegisterAt = getDataLoginUser.dateRegisterAt
                 this.isRegisterSuccessfully = getDataLoginUser.isRegisterSuccessfully
@@ -154,9 +161,8 @@ class AuthenticationRepository @Inject constructor(
                 this.isLoginSuccessfully = getDataLoginUser.isLoginSuccessfully
             }
 
-            //-SAVE data User in bd Local
 
-            var datme = Constants.USER_LOCAL
+            /*TODO: -SAVE data User in bd Local*/
 
             emit(StateNetwork.Success(true))
 
@@ -164,6 +170,12 @@ class AuthenticationRepository @Inject constructor(
             emit(StateNetwork.Success(false))
         }
 
+    }
+
+    override suspend fun logoutFirebaseAuthRepository(): Flow<StateNetwork<Boolean>>  = flow{
+        delay(2000L)
+        networkServiceAuthenticator.logoutFirebaseAuthService()
+        emit(StateNetwork.Success(true))
     }
 
 

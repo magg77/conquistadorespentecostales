@@ -39,5 +39,7 @@ interface AuthenticationRepositoryContract {
 
     suspend fun loginWithEmailAndPasswordAuthRepository(emailLogin: String, passwordLogin: String): Flow<StateNetwork<Boolean>>
 
+    suspend fun logoutFirebaseAuthRepository(): Flow<StateNetwork<Boolean>>
+
 
 }

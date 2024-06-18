@@ -1,6 +1,7 @@
 package com.maggiver.fruverapp.appCore.activity
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
@@ -16,7 +17,7 @@ import com.maggiver.fruverapp.auth.presentation.AuthViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+class MainActivity : ComponentActivity(), ActivityCallback {
 
     private val authViewModel by viewModels<AuthViewModel>()
 
@@ -31,6 +32,18 @@ class MainActivity : ComponentActivity() {
                 //val authViewModel: AuthViewModel by viewModels()
 
 
+                /*NavHost(
+                    navController = navController,
+                    startDestination = RootGraph.ROOT_ROUTE_MAIN,
+                    route = RootGraph.ROOT_DESTINATION_MAIN
+                ) {
+                    navigationGraphAuth(navController = navController, authViewModel)
+
+                    composable(route = RootGraph.ROOT_ROUTE_MAIN) {
+                        NavigationGraphMasterApp()
+                    }
+                }*/
+
                 NavHost(
                     navController = navController,
                     startDestination = RootGraph.ROOT_DESTINATION_AUTH,
@@ -39,7 +52,7 @@ class MainActivity : ComponentActivity() {
                     navigationGraphAuth(navController = navController, authViewModel)
 
                     composable(route = RootGraph.ROOT_ROUTE_MAIN) {
-                        NavigationGraphMasterApp()
+                        NavigationGraphMasterApp(this@MainActivity)
                     }
                 }
 
@@ -83,5 +96,14 @@ class MainActivity : ComponentActivity() {
 
     }
 
+    override fun finishActivity() {
+        Log.i("lifeACTIVITY", "finish activity ***")
+        finish()
+    }
 
+
+}
+
+interface ActivityCallback {
+    fun finishActivity()
 }

@@ -1,6 +1,7 @@
 package com.maggiver.fruverapp.auth.presentation
 
 import android.app.Application
+import android.util.Log
 import android.util.Patterns
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -26,7 +27,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -60,32 +60,6 @@ class AuthViewModel @Inject constructor(
     private val authenticationUseCaseContract: AuthenticationUseCaseContract,
     private val application: Application
 ) : ViewModel() {
-
-    /* Login Screen
-    * *******************************************************************************
-    * *******************************************************************************
-    * *******************************************************************************
-    * *******************************************************************************
-    * *******************************************************************************
-    * ******************************************************************************/
-    private val _emailLogin: MutableLiveData<String> = MutableLiveData("")
-    val emailLogin: LiveData<String> = _emailLogin
-
-    private val _passwordLogin: MutableLiveData<String> = MutableLiveData("")
-    val passwordLogin: LiveData<String> get() = _passwordLogin
-
-    private val _buttonLoginNextEnable = MutableStateFlow<Boolean>(false)
-    val buttonLoginNextEnable: StateFlow<Boolean> = _buttonLoginNextEnable.asStateFlow().stateIn(
-        initialValue = false,
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000)
-    )
-
-    //handleStatusUI
-    private var _loginErrorsUiState =
-        MutableLiveData<ListErrorLoginUiState>(ListErrorLoginUiState())
-    val loginErrorsUiState: LiveData<ListErrorLoginUiState> = _loginErrorsUiState
-
 
     /* Register Screen
     * *******************************************************************************
@@ -186,7 +160,48 @@ class AuthViewModel @Inject constructor(
         _registerPersonalDataErrorsUiState
 
 
-    /* register email with password
+    /* Login Screen
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * ******************************************************************************/
+    private val _emailLogin: MutableLiveData<String> = MutableLiveData("")
+    val emailLogin: LiveData<String> = _emailLogin
+
+    private val _passwordLogin: MutableLiveData<String> = MutableLiveData("")
+    val passwordLogin: LiveData<String> get() = _passwordLogin
+
+    private val _buttonLoginNextEnable = MutableStateFlow<Boolean>(false)
+    val buttonLoginNextEnable: StateFlow<Boolean> = _buttonLoginNextEnable.asStateFlow().stateIn(
+        initialValue = false,
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000)
+    )
+
+    //handleStatusUI
+    private var _loginErrorsUiState =
+        MutableLiveData<ListErrorLoginUiState>(ListErrorLoginUiState())
+    val loginErrorsUiState: LiveData<ListErrorLoginUiState> = _loginErrorsUiState
+
+
+    /* Account Screen
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * ******************************************************************************/
+    private val _buttonCloseSessionAccountEnable = MutableStateFlow<Boolean>(false)
+    val buttonCloseSessionAccountEnable: StateFlow<Boolean> = _buttonCloseSessionAccountEnable.asStateFlow().stateIn(
+        initialValue = false,
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000)
+    )
+
+
+    /* register email with password - init
     * *******************************************************************************
     * *******************************************************************************
     * *******************************************************************************
@@ -1079,6 +1094,32 @@ class AuthViewModel @Inject constructor(
                 }
                 .collect { _uiStateResponseRegister.value = it }
         }
+
+
+    /* Account Screen
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * ******************************************************************************/
+    suspend fun logout() = viewModelScope.launch {
+        authenticationUseCaseContract.logoutFirebaseAuthUseCase()
+            .onStart {
+                Log.i("dialog", "onStart VIEWMODEL response labmda...")
+                _uiStateResponseRegister.value = StateNetwork.Loading(true)
+            }
+            .catch {
+                _uiStateResponseRegister.value = StateNetwork.Error(it, it.message)
+            }
+            .collect {
+                _uiStateResponseRegister.value = it
+            }
+    }
+
 
 
 }

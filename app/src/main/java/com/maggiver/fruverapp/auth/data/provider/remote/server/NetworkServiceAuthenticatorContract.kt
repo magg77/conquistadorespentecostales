@@ -50,6 +50,8 @@ interface NetworkServiceAuthenticatorContract {
 
     suspend fun loginWithEmailAndPasswordAuthService(emailLogin: String, passwordLogin: String): AuthResult
 
+    suspend fun logoutFirebaseAuthService()
+
 
 
 }

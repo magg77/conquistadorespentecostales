@@ -39,4 +39,6 @@ interface AuthenticationUseCaseContract {
 
     suspend fun loginWithEmailAndPasswordAuthUseCase(emailLogin: String, passwordLogin: String): Flow<StateNetwork<Boolean>>
 
+    suspend fun logoutFirebaseAuthUseCase(): Flow<StateNetwork<Boolean>>
+
 }

@@ -142,6 +142,12 @@ dependencies {
         // optional - Paging 3 Integration
         //implementation("androidx.room:room-paging:${rootProject.extra["room_version"]}")
 
+    //appsearch
+        /*val appsearch_version = "1.1.0-alpha03"
+        implementation("androidx.appsearch:appsearch:$appsearch_version")
+        implementation("androidx.appsearch:appsearch-local-storage:$appsearch_version")
+        implementation("androidx.appsearch:appsearch-platform-storage:$appsearch_version")*/ //android +12
+
     //compose : such as input and measurement/layout
         implementation(platform("androidx.compose:compose-bom:2024.03.00"))
         implementation("androidx.compose.ui:ui")

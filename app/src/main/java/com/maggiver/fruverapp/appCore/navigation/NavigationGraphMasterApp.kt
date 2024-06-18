@@ -12,7 +12,6 @@ import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -33,6 +32,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.maggiver.fruverapp.appCore.activity.ActivityCallback
 import com.maggiver.fruverapp.appCore.navigation.routes.RootGraph
 import com.maggiver.fruverapp.appCore.navigation.routes.RoustesMaster
 import com.maggiver.fruverapp.cart.CartScreen
@@ -62,14 +62,17 @@ import com.maggiver.fruverapp.profile.AccountScreen
  */
 
 @Composable
-fun NavigationGraphMasterApp(navController: NavHostController = rememberNavController()) {
+fun NavigationGraphMasterApp(
+    activityCallback: ActivityCallback,
+    navController: NavHostController = rememberNavController()
+) {
 
     Scaffold(
         modifier = Modifier,
         topBar = {},
         bottomBar = { NavigationBarMaster(navController = navController) },
         content = {
-            NavigationMasterApp(navController = navController, paddingValues = it)
+            NavigationMasterApp(navController = navController, paddingValues = it, activityCallback = activityCallback)
         }
     )
 
@@ -92,7 +95,6 @@ fun NavigationBarMaster(navController: NavController) {
     if (bottonBarDestination) {
         NavigationBar(
             modifier = Modifier,
-            containerColor = MaterialTheme.colorScheme.surface
         ) {
             screens.forEachIndexed { index, item ->
                 AddItemNavigation(
@@ -194,7 +196,11 @@ fun RowScope.AddItemNavigation(
 
 
 @Composable
-fun NavigationMasterApp(navController: NavHostController, paddingValues: PaddingValues) {
+fun NavigationMasterApp(
+    navController: NavHostController,
+    paddingValues: PaddingValues,
+    activityCallback: ActivityCallback
+) {
 
     NavHost(
         navController = navController,
@@ -211,7 +217,16 @@ fun NavigationMasterApp(navController: NavHostController, paddingValues: Padding
         }
 
         composable(RoustesMaster.AccountRoute.route) {
-            AccountScreen()
+            AccountScreen(
+                navigateToStartApp = {
+
+                    activityCallback.finishActivity()
+
+                    /*val activity: MainActivity = MainActivity()
+                    activity.finish()
+                    exitProcess(0)*/
+                }
+            )
         }
 
     }

@@ -42,6 +42,7 @@ fun NavGraphBuilder.navigationGraphAuth(
     navController: NavController,
     authViewModel: AuthViewModel
 ) {
+
     navigation(
         startDestination = RoutesAuth.StartAuthRoute.route,
         route = RootGraph.ROOT_DESTINATION_AUTH
@@ -76,7 +77,7 @@ fun NavGraphBuilder.navigationGraphAuth(
             LoginScreen(
                 navigateToMasterApp = {
                     navController.navigate(route = RootGraph.ROOT_ROUTE_MAIN) {
-                        popUpTo(RoutesAuth.LoginRoute.route) {
+                        popUpTo(RootGraph.ROOT_DESTINATION_AUTH) {
                             inclusive = true
                             saveState = true
                         }
