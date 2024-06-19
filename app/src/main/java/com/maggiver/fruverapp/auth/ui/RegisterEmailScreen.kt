@@ -287,7 +287,7 @@ fun RegisterEmailScreen(
                 }
             )
 
-            GoToLoginAccount()
+            GoToLoginAccount(navigateToLogin = { navigateToLogin() })
 
         }
     }
@@ -894,7 +894,9 @@ fun ButtonRegisterEmailNextEnable(
 }
 
 @Composable
-fun GoToLoginAccount() {
+fun GoToLoginAccount(
+    navigateToLogin: () -> Unit
+) {
     Spacer(modifier = Modifier.height(32.dp))
     Row(
         horizontalArrangement = Arrangement.Center
@@ -908,7 +910,7 @@ fun GoToLoginAccount() {
         )
         Text(
             text = "Acceso",
-            modifier = Modifier.padding(start = 8.dp),
+            modifier = Modifier.padding(start = 8.dp).clickable { navigateToLogin() },
             color = Color(0XFFFF5E00),
             textDecoration = TextDecoration.Underline,
             textAlign = TextAlign.End,

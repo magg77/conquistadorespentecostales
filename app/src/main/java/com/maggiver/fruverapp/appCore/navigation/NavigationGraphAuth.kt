@@ -86,10 +86,23 @@ fun NavGraphBuilder.navigationGraphAuth(
                     }
                 },
                 navigateToRegister = {
-                    navController.navigate(RoutesAuth.RegisterRoute.route)
+                    navController.navigate(RoutesAuth.RegisterRoute.route){
+                        popUpTo(RoutesAuth.LoginRoute.route){
+                            inclusive = true
+                            saveState = false
+                        }
+                        launchSingleTop = true
+                    }
                 },
                 navigateToForgotePassword = {
-
+                    navController.navigate(RoutesAuth.ForgotePasswordRoute.route){
+                        popUpTo(RoutesAuth.LoginRoute.route){
+                            inclusive = false
+                            saveState = false
+                        }
+                        launchSingleTop = true
+                        restoreState = false
+                    }
                 }
             )
         }
@@ -105,7 +118,13 @@ fun NavGraphBuilder.navigationGraphAuth(
         composable(RoutesAuth.RegisterRoute.route) {
             RegisterEmailScreen(
                 navigateToLogin = {
-
+                    navController.navigate(RoutesAuth.LoginRoute.route) {
+                        popUpTo(RoutesAuth.RegisterRoute.route) {
+                            inclusive = true
+                            saveState = false
+                        }
+                        launchSingleTop = true
+                    }
                 },
                 navigateToValidateEmail = { emailRegister ->
                     navController.navigate(RoutesAuth.ValidateEmailRoute.route + "/" + emailRegister) {

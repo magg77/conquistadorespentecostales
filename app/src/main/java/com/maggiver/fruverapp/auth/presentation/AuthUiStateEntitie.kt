@@ -108,4 +108,18 @@ data class ListErrorLoginUiState(
     )
 ) : Parcelable
 
+@Parcelize
+data class ListErrorRecoveryPasswordUiState(
+    var RecoveryPassword: MutableList<RegisterErrorsUiState> = mutableListOf(
+        RegisterErrorsUiState(
+            titleError = Constants.EMAIL_RECOVERY_PASSWORD,
+            messageError = "",
+            focusInput = false,
+            showErrorFieldBorder = false,
+            validationStatusField = false,
+            listErrorsRegisterUiState = mutableListOf()
+        )
+    )
+) : Parcelable
+
 

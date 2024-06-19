@@ -61,6 +61,7 @@ class AuthViewModel @Inject constructor(
     private val application: Application
 ) : ViewModel() {
 
+
     /* Register Screen
     * *******************************************************************************
     * *******************************************************************************
@@ -194,11 +195,36 @@ class AuthViewModel @Inject constructor(
     * *******************************************************************************
     * ******************************************************************************/
     private val _buttonCloseSessionAccountEnable = MutableStateFlow<Boolean>(false)
-    val buttonCloseSessionAccountEnable: StateFlow<Boolean> = _buttonCloseSessionAccountEnable.asStateFlow().stateIn(
-        initialValue = false,
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000)
-    )
+    val buttonCloseSessionAccountEnable: StateFlow<Boolean> =
+        _buttonCloseSessionAccountEnable.asStateFlow().stateIn(
+            initialValue = false,
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000)
+        )
+
+    /* Recovery Password Screen
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * ************************************************************* ******************
+    * ******************************************************************************/
+    private var _emailRecoveryPassword: MutableLiveData<String> = MutableLiveData("")
+    val emailRecoveryPassword: LiveData<String> get() = _emailRecoveryPassword
+
+    private var _buttonRecoveryPasswordNextEnable = MutableStateFlow<Boolean>(false)
+    val buttonRecoveryPasswordNextEnable: StateFlow<Boolean> =
+        _buttonRecoveryPasswordNextEnable.asStateFlow().stateIn(
+            initialValue = false,
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000)
+        )
+
+    //handleStatusUI
+    private var _recoveryPasswordErrorsUiState =
+        MutableLiveData<ListErrorRecoveryPasswordUiState>(ListErrorRecoveryPasswordUiState())
+    val recoveryPasswordErrorsUiState: LiveData<ListErrorRecoveryPasswordUiState> =
+        _recoveryPasswordErrorsUiState
 
 
     /* register email with password - init
@@ -1081,11 +1107,19 @@ class AuthViewModel @Inject constructor(
                 .catch {
                     when (it) {
                         is FirebaseAuthInvalidCredentialsException -> {
-                            _uiStateResponseRegister.value = StateNetwork.Error(it, "La credencial de autenticación proporcionada es incorrecta, tiene un formato incorrecto o ha caducado.")
+                            _uiStateResponseRegister.value = StateNetwork.Error(
+                                it,
+                                "La credencial de autenticación proporcionada es incorrecta, tiene un formato incorrecto o ha caducado."
+                            )
                         }
+
                         is com.google.firebase.FirebaseTooManyRequestsException -> {
-                            _uiStateResponseRegister.value = StateNetwork.Error(it, "Acceso desabilitado temporalmente, demasiados intentos fallidos de inicio de sesión.")
+                            _uiStateResponseRegister.value = StateNetwork.Error(
+                                it,
+                                "Acceso desabilitado temporalmente, demasiados intentos fallidos de inicio de sesión."
+                            )
                         }
+
                         else -> {
                             _uiStateResponseRegister.value = StateNetwork.Error(it, it.message)
                         }
@@ -1120,7 +1154,96 @@ class AuthViewModel @Inject constructor(
             }
     }
 
+    /* Recovery Password Screen
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * *******************************************************************************
+    * ******************************************************************************/
 
+    //email recovery password -------------------------------------------------------
+    fun onTextFieldEmailRecoveryChange(email: String) {
+        _emailRecoveryPassword.value = email
+
+        onRecoveryPasswordFieldsValid(
+            emailRecoveryPassword = emailRecoveryPassword.value.toString(),
+        )
+    }
+
+    private fun isEmailRecoveryPasswordValid(emailRecovery: String): Boolean{
+        var emailIsNotEmpty: Boolean = false
+        var emailRegisterValid: Boolean = false
+
+        var messageError: String = "Validación de Email"
+        var focusInput: Boolean = false
+        var showErrorFieldBorder: Boolean = false
+        var validationStatusField = false
+        val listErrorsRegisterUiState = mutableListOf<String>()
+
+        val dataState: MutableList<RegisterErrorsUiState>? =
+            _recoveryPasswordErrorsUiState.value?.RecoveryPassword
+
+        emailIsNotEmpty = if (emailRecovery.isNotEmpty()) {
+            true
+        } else {
+            listErrorsRegisterUiState.add("- Campo vacio.")
+            false
+        }
+
+        emailRegisterValid = if (Patterns.EMAIL_ADDRESS.matcher(emailRecovery).matches()) {
+            true
+        } else {
+            listErrorsRegisterUiState.add("Ingresa un correo valido")
+            false
+        }
+
+
+        dataState?.let {
+            it.forEach { registerErrorsUiState ->
+                if (registerErrorsUiState.titleError == Constants.EMAIL_RECOVERY_PASSWORD) {
+
+                    validationStatusField =
+                        if (emailIsNotEmpty && emailRegisterValid) {
+                            showErrorFieldBorder = false
+                            true
+                        } else {
+
+                            showErrorFieldBorder = if (emailIsNotEmpty) {
+                                true //se muestra el error, porque alguna validacion no paso
+                            } else {
+                                false //esta vacio, no se muestra el error
+                            }
+
+                            false //se muestra el error
+                        }
+
+                    registerErrorsUiState.messageError = messageError
+                    registerErrorsUiState.focusInput = focusInput
+                    registerErrorsUiState.showErrorFieldBorder = showErrorFieldBorder
+                    registerErrorsUiState.validationStatusField = validationStatusField
+                    registerErrorsUiState.listErrorsRegisterUiState = listErrorsRegisterUiState
+                }
+            }
+        }
+
+        return validationStatusField
+
+
+    }
+
+    fun clearEmailRecovery(){
+        _emailRecoveryPassword.value = ""
+        onRecoveryPasswordFieldsValid(emailRecoveryPassword = emailRecoveryPassword.value.toString())
+    }
+
+    private fun onRecoveryPasswordFieldsValid(
+        emailRecoveryPassword: String,
+    ) {
+        val isEmailRecoveryPasswordValid = isEmailRecoveryPasswordValid(emailRecoveryPassword)
+
+        _buttonRecoveryPasswordNextEnable.value = isEmailRecoveryPasswordValid
+    }
 
 }
 

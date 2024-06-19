@@ -191,7 +191,7 @@ fun LoginScreen(
                 clearPasswordLogin = { authViewModel.clearPasswordLogin() }
             )
 
-            RecoverKey()
+            RecoverKey(navigateToForgotePassword = { navigateToForgotePassword() })
 
             ButtonLoginNextEnable(
                 buttonLoginNextEnable = buttonLoginNextEnable,
@@ -203,7 +203,7 @@ fun LoginScreen(
                 }
             )
 
-            GoToRegisterAccount()
+            GoToRegisterAccount(navigateToRegister = { navigateToRegister() })
 
         }
     }
@@ -568,11 +568,11 @@ fun PasswordLogin(
 }
 
 @Composable
-fun RecoverKey() {
+fun RecoverKey(navigateToForgotePassword: () -> Unit) {
     Spacer(modifier = Modifier.height(16.dp))
     Text(
         text = "Has olvidado tu contraseña",
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().clickable { navigateToForgotePassword() },
         color = Color(0XFFFF5E00),
         textDecoration = TextDecoration.Underline,
         textAlign = TextAlign.End,
@@ -609,7 +609,7 @@ fun ButtonLoginNextEnable(
 }
 
 @Composable
-fun GoToRegisterAccount() {
+fun GoToRegisterAccount(navigateToRegister: () -> Unit) {
     Spacer(modifier = Modifier.height(32.dp))
     Row(
         horizontalArrangement = Arrangement.Center
@@ -623,7 +623,7 @@ fun GoToRegisterAccount() {
         )
         Text(
             text = "Registrarse",
-            modifier = Modifier.padding(start = 8.dp),
+            modifier = Modifier.padding(start = 8.dp).clickable { navigateToRegister() },
             color = Color(0XFFFF5E00),
             textDecoration = TextDecoration.Underline,
             textAlign = TextAlign.End,
