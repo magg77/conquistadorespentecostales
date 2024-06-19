@@ -67,5 +67,9 @@ class NetworkServiceAuthenticator @Inject constructor(private val serviceAuthent
         serviceAuthenticator.signOut()
     }
 
+    override suspend fun recoveryPasswordFirebaseAuthService(emailRecovery: String) {
+       serviceAuthenticator.sendPasswordResetEmail(emailRecovery).await()
+    }
+
 
 }

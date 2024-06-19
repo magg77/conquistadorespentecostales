@@ -136,14 +136,16 @@ class AuthenticationRepository @Inject constructor(
             )
 
         //update lastLoginDate and isLoginSuccessfully in firebase remote bd
-        var updateStatusLogin: Boolean = networkHostFirebaseRemoteBd.updateLoginUserFirebaseRemoteBd(
-            loginResult.user!!.uid,
-            lastLoginDate = dateToString,
-            isLoginSuccessfully = true
-        )
+        var updateStatusLogin: Boolean =
+            networkHostFirebaseRemoteBd.updateLoginUserFirebaseRemoteBd(
+                loginResult.user!!.uid,
+                lastLoginDate = dateToString,
+                isLoginSuccessfully = true
+            )
 
         //get data User from firebase remote bd
-        var getDataLoginUser: User? = networkHostFirebaseRemoteBd.getUserFirebaseRemoteBd(loginResult.user!!.uid)
+        var getDataLoginUser: User? =
+            networkHostFirebaseRemoteBd.getUserFirebaseRemoteBd(loginResult.user!!.uid)
 
         if (loginResult.user != null && updateStatusLogin && getDataLoginUser != null) {
 
@@ -166,13 +168,13 @@ class AuthenticationRepository @Inject constructor(
 
             emit(StateNetwork.Success(true))
 
-        }else{
+        } else {
             emit(StateNetwork.Success(false))
         }
 
     }
 
-    override suspend fun logoutFirebaseAuthRepository(): Flow<StateNetwork<Boolean>>  = flow{
+    override suspend fun logoutFirebaseAuthRepository(): Flow<StateNetwork<Boolean>> = flow {
 
         val pattern = "dd-MM-yyyy - HH:mm:ss z"
         val simpleDateFormat1: SimpleDateFormat = SimpleDateFormat(pattern, Locale.getDefault())
@@ -180,13 +182,19 @@ class AuthenticationRepository @Inject constructor(
         val dateToString: Date = simpleDateFormat1.parse(date!!)
 
         //update lastLoginDate and isLoginSuccessfully in firebase remote bd
-        var updateStatusLogin: Boolean = networkHostFirebaseRemoteBd.updateLoginUserFirebaseRemoteBd(
-            Constants.USER_LOCAL.uid,
-            lastLoginDate = dateToString,
-            isLoginSuccessfully = false
-        )
+        var updateStatusLogin: Boolean =
+            networkHostFirebaseRemoteBd.updateLoginUserFirebaseRemoteBd(
+                Constants.USER_LOCAL.uid,
+                lastLoginDate = dateToString,
+                isLoginSuccessfully = false
+            )
 
         networkServiceAuthenticator.logoutFirebaseAuthService()
+        emit(StateNetwork.Success(true))
+    }
+
+    override suspend fun recoveryPasswordFirebaseAuthRepository(emailResetPassword: String): Flow<StateNetwork<Boolean>> = flow {
+        networkServiceAuthenticator.recoveryPasswordFirebaseAuthService(emailResetPassword)
         emit(StateNetwork.Success(true))
     }
 

@@ -62,5 +62,9 @@ class AuthenticationUseCase @Inject constructor(private val authenticationReposi
         return authenticationRepositoryContract.logoutFirebaseAuthRepository()
     }
 
+    override suspend fun recoveryPasswordFirebaseAuthUseCase(emailResetPassword: String): Flow<StateNetwork<Boolean>> {
+        return authenticationRepositoryContract.recoveryPasswordFirebaseAuthRepository(emailResetPassword)
+    }
+
 
 }

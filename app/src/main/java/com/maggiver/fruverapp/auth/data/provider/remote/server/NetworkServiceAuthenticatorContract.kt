@@ -32,12 +32,13 @@ interface NetworkServiceAuthenticatorContract {
     createAccountWithEmailAndPassword
     sendEmailVerification
     verifyEmail
-
     login with email and password
+    recoveryPassword
+
     login with google
     register with google
     logout
-    recoveryPassword
+
     */
 
     suspend fun createAccountWithEmailAndPasswordFirebaseAuthService(
@@ -51,6 +52,8 @@ interface NetworkServiceAuthenticatorContract {
     suspend fun loginWithEmailAndPasswordAuthService(emailLogin: String, passwordLogin: String): AuthResult
 
     suspend fun logoutFirebaseAuthService()
+
+    suspend fun recoveryPasswordFirebaseAuthService(emailRecovery: String)
 
 
 

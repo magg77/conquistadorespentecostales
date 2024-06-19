@@ -110,7 +110,13 @@ fun NavGraphBuilder.navigationGraphAuth(
         composable(RoutesAuth.ForgotePasswordRoute.route) {
             ForgotePasswordScreen(
                 navigateToLogin = {
-
+                    navController.navigate(RoutesAuth.LoginRoute.route) {
+                        popUpTo(RoutesAuth.ForgotePasswordRoute.route) {
+                            inclusive = true
+                            saveState = false
+                        }
+                        launchSingleTop = true
+                    }
                 }
             )
         }

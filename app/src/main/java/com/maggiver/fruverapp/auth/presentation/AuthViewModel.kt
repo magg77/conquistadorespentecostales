@@ -1245,6 +1245,18 @@ class AuthViewModel @Inject constructor(
         _buttonRecoveryPasswordNextEnable.value = isEmailRecoveryPasswordValid
     }
 
+    suspend fun recoveryPassword(emailRecovery: String) = viewModelScope.launch {
+        authenticationUseCaseContract.recoveryPasswordFirebaseAuthUseCase(emailRecovery)
+            .onStart {
+                _uiStateResponseRegister.value = StateNetwork.Loading(true)
+            }
+            .catch {
+                _uiStateResponseRegister.value = StateNetwork.Error(it, it.message)
+            }
+            .collect {
+                _uiStateResponseRegister.value = it
+            }
+    }
 }
 
 
