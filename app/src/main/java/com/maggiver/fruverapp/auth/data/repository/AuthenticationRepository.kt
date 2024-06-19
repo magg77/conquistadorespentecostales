@@ -173,7 +173,19 @@ class AuthenticationRepository @Inject constructor(
     }
 
     override suspend fun logoutFirebaseAuthRepository(): Flow<StateNetwork<Boolean>>  = flow{
-        delay(2000L)
+
+        val pattern = "dd-MM-yyyy - HH:mm:ss z"
+        val simpleDateFormat1: SimpleDateFormat = SimpleDateFormat(pattern, Locale.getDefault())
+        val date = simpleDateFormat1.format(Date())
+        val dateToString: Date = simpleDateFormat1.parse(date!!)
+
+        //update lastLoginDate and isLoginSuccessfully in firebase remote bd
+        var updateStatusLogin: Boolean = networkHostFirebaseRemoteBd.updateLoginUserFirebaseRemoteBd(
+            Constants.USER_LOCAL.uid,
+            lastLoginDate = dateToString,
+            isLoginSuccessfully = false
+        )
+
         networkServiceAuthenticator.logoutFirebaseAuthService()
         emit(StateNetwork.Success(true))
     }
