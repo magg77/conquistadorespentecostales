@@ -111,7 +111,7 @@ class AuthenticationRepository @Inject constructor(
                 isRegisterSuccessfully = true
                 lastLoginDate = dateToString
                 isLoginSuccessfully = true
-                providerTypeLogin = "EmailAndPassword"
+                providerTypeLogin = Constants.EMAIL_AND_PASSWORD
             }
 
             val createDocumentBd: Boolean =
@@ -231,7 +231,7 @@ class AuthenticationRepository @Inject constructor(
                             isRegisterSuccessfully = true
                             lastLoginDate = dateToString
                             isLoginSuccessfully = true
-                            providerTypeLogin = "GoogleAuth"
+                            providerTypeLogin = Constants.GOOGLE_AUTH
                         }
                     }
                 } else {
@@ -247,7 +247,7 @@ class AuthenticationRepository @Inject constructor(
                             isRegisterSuccessfully = true
                             lastLoginDate = dateToString
                             isLoginSuccessfully = true
-                            providerTypeLogin = "GoogleAuth"
+                            providerTypeLogin = Constants.GOOGLE_AUTH
                         }
                     }
                 }

@@ -1,5 +1,10 @@
 package com.maggiver.fruverapp.auth.ui
 
+import android.content.Intent
+import androidx.activity.compose.ManagedActivityResultLauncher
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.ActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -87,6 +92,10 @@ import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
+import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount
+import com.google.android.gms.auth.api.signin.GoogleSignInClient
+import com.google.firebase.auth.GoogleAuthProvider
 import com.maggiver.fruverapp.R
 import com.maggiver.fruverapp.appCore.valueObject.Constants
 import com.maggiver.fruverapp.appCore.valueObject.StateNetwork
@@ -120,7 +129,8 @@ import kotlinx.coroutines.launch
 fun RegisterEmailScreen(
     navigateToLogin: () -> Unit,
     navigateToValidateEmail: (emailRegister: String) -> Unit,
-    lifecycleOwner: LifecycleOwner = LocalLifecycleOwner.current
+    lifecycleOwner: LifecycleOwner = LocalLifecycleOwner.current,
+    navigateToMasterApp: () -> Unit
 ) {
 
     /*val currentOnStart by rememberUpdatedState(onStart)
@@ -172,6 +182,25 @@ fun RegisterEmailScreen(
     //state response request network
     val uiStateResponseRegister =
         authViewModel.uiStateResponseRegister.collectAsStateWithLifecycle().value
+
+    //mostrar cuadro de dialog con el listado de todas las cuentas que hayan iniciado sesion en ese telefono
+    val googleSignInLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        when (val account: GoogleSignInAccount? =
+            authViewModel.handleSignInResult(task = GoogleSignIn.getSignedInAccountFromIntent(result.data))) {
+            is GoogleSignInAccount -> {
+                val credential = GoogleAuthProvider.getCredential(account.idToken, null)
+                coroutineScope.launch {
+                    authViewModel.signInWithGoogleCredential(credential)
+                }
+            }
+
+            else -> {
+                //mostrar errores
+            }
+        }
+    }
 
 
     /*DisposableEffect(lifecycleOwner) {
@@ -230,6 +259,10 @@ fun RegisterEmailScreen(
                     navigateToValidateEmail = { buttonNavigate ->
                         buttonClickNavigate = buttonNavigate
                         navigateToValidateEmail(emailRegister.value)
+                    },
+                    navigateToMasterApp = { buttonNavigate ->
+                        buttonClickNavigate = buttonNavigate
+                        navigateToMasterApp()
                     }
                 )
             }
@@ -289,6 +322,14 @@ fun RegisterEmailScreen(
 
             GoToLoginAccount(navigateToLogin = { navigateToLogin() })
 
+
+            SignWithGoogleRegister(
+                buttonClickNavigate = { buttonClickNavigate = it },
+                showDialogSignIn = {
+                    signInWithGoogleLauncher(authViewModel.googleSignInClient, googleSignInLauncher)
+                }
+            )
+
         }
     }
 }
@@ -346,7 +387,7 @@ fun ImageRegister() {
         imageVector = ImageVector.vectorResource(id = R.drawable.auth_register_email),
         contentDescription = null,
         modifier = Modifier
-            .size(230.dp)
+            .size(130.dp)
         //.border(1.dp, Color.Black, RectangleShape)
     )
 }
@@ -910,7 +951,9 @@ fun GoToLoginAccount(
         )
         Text(
             text = "Acceso",
-            modifier = Modifier.padding(start = 8.dp).clickable { navigateToLogin() },
+            modifier = Modifier
+                .padding(start = 8.dp)
+                .clickable { navigateToLogin() },
             color = Color(0XFFFF5E00),
             textDecoration = TextDecoration.Underline,
             textAlign = TextAlign.End,
@@ -925,6 +968,7 @@ fun ObserverResponseStatusRegisterEmail(
     uiStateResponseRegisterEmailAndPassword: StateNetwork<Boolean>,
     snackbarHostState: SnackbarHostState,
     showLoadingProgress: (Boolean) -> Unit,
+    navigateToMasterApp: (buttonNavigate: Boolean) -> Unit,
     navigateToValidateEmail: (buttonNavigate: Boolean) -> Unit,
 ) {
 
@@ -935,7 +979,34 @@ fun ObserverResponseStatusRegisterEmail(
         }
 
         is StateNetwork.Success -> {
-            navigateToValidateEmail(false)
+
+            if (uiStateResponseRegisterEmailAndPassword.data) {
+
+                if (Constants.USER_LOCAL.providerTypeLogin.equals(Constants.GOOGLE_AUTH)) {
+                    navigateToMasterApp(false)
+                } else {
+                    navigateToValidateEmail(false)
+                }
+
+            } else {
+
+                showLoadingProgress(false)
+                val messageError = "No fue posible inicar con Google"
+
+                LaunchedEffect(snackbarHostState) {
+                    val resultSnackbar = snackbarHostState.showSnackbar(
+                        message = "$messageError",
+                        actionLabel = "",
+                        withDismissAction = true,
+                        duration = SnackbarDuration.Indefinite
+                    )
+                    when (resultSnackbar) {
+                        SnackbarResult.ActionPerformed -> {}
+
+                        SnackbarResult.Dismissed -> {}
+                    }
+                }
+            }
         }
 
         is StateNetwork.Error -> {
@@ -983,4 +1054,50 @@ fun CircularProgressIndicatorRegister(statusLoading: Boolean) {
         )
         LottieAnimation(composition = preloaderLottieComposition, progress = { preloaderProgress })
     }
+}
+
+@Composable
+fun SignWithGoogleRegister(
+    buttonClickNavigate: (Boolean) -> Unit,
+    showDialogSignIn: () -> Unit
+) {
+
+    Spacer(modifier = Modifier.height(32.dp))
+
+    Button(
+        onClick = {
+            buttonClickNavigate(true)
+            showDialogSignIn()
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(50.dp),
+        enabled = true,
+        colors = ButtonDefaults.elevatedButtonColors(
+            containerColor = Color(0xFF425410),
+            contentColor = Color(0XFFFFFFFF)
+        )
+    ) {
+        Image(
+            imageVector = ImageVector.vectorResource(id = R.drawable.google_icon),
+            contentDescription = null
+        )
+        Text(
+            text = "Registrarse con Google",
+            modifier = Modifier.padding(start = 8.dp),
+            color = Color(0XFFFFFFFF),
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Normal
+        )
+    }
+
+
+}
+
+fun signInWithGoogleLauncherRegister(
+    googleSignInClient: GoogleSignInClient,
+    googleSignInLauncher: ManagedActivityResultLauncher<Intent, ActivityResult>,
+) {
+    val signInIntent = googleSignInClient.signInIntent
+    googleSignInLauncher.launch(signInIntent)
 }

@@ -240,8 +240,9 @@ fun LoginScreen(
             SignWithGoogle(
                 buttonClickNavigate = { buttonClickNavigate = it },
                 showDialogSignIn = {
-                signInWithGoogleLauncher(authViewModel.googleSignInClient, googleSignInLauncher)
-            })
+                    signInWithGoogleLauncher(authViewModel.googleSignInClient, googleSignInLauncher)
+                }
+            )
 
         }
     }
@@ -693,12 +694,13 @@ fun ObserverResponseStatusLogin(
         }
 
         is StateNetwork.Success -> {
-            if (uiStateResponseLogin.data){
+
+            if (uiStateResponseLogin.data) {
                 navigateToMasterApp(false)
-            }else{
+            } else {
 
                 showLoadingProgress(false)
-                val messageError = "No fue posible inicar con Google"
+                val messageError = "No fue posible iniciar sesión con Google"
 
                 LaunchedEffect(snackbarHostState) {
                     val resultSnackbar = snackbarHostState.showSnackbar(
@@ -766,15 +768,17 @@ fun CircularProgressIndicatorLogin(statusLoading: Boolean) {
 
 @Composable
 fun SignWithGoogle(
-    buttonClickNavigate : (Boolean) -> Unit,
-    showDialogSignIn: () -> Unit) {
+    buttonClickNavigate: (Boolean) -> Unit,
+    showDialogSignIn: () -> Unit
+) {
 
     Spacer(modifier = Modifier.height(32.dp))
 
     Button(
         onClick = {
             buttonClickNavigate(true)
-            showDialogSignIn() },
+            showDialogSignIn()
+        },
         modifier = Modifier
             .fillMaxWidth()
             .height(50.dp),

@@ -143,7 +143,17 @@ fun NavGraphBuilder.navigationGraphAuth(
                     }
 
                     //navController.popBackStack(RoutesAuth.RegisterRoute.route, inclusive = false)
-                }
+                },
+                navigateToMasterApp = {
+                    navController.navigate(route = RootGraph.ROOT_ROUTE_MAIN) {
+                        popUpTo(RootGraph.ROOT_DESTINATION_AUTH) {
+                            inclusive = true
+                            saveState = true
+                        }
+                        launchSingleTop = true
+                        restoreState = false
+                    }
+                },
             )
         }
 
