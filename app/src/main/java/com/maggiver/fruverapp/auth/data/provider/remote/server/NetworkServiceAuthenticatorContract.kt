@@ -1,5 +1,7 @@
 package com.maggiver.fruverapp.auth.data.provider.remote.server
 
+import android.content.Context
+import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.AuthResult
 
 
@@ -34,10 +36,11 @@ interface NetworkServiceAuthenticatorContract {
     verifyEmail
     login with email and password
     recoveryPassword
-
     login with google
-    register with google
     logout
+
+    register with google
+
 
     */
 
@@ -51,10 +54,11 @@ interface NetworkServiceAuthenticatorContract {
 
     suspend fun loginWithEmailAndPasswordAuthService(emailLogin: String, passwordLogin: String): AuthResult
 
-    suspend fun logoutFirebaseAuthService()
+    suspend fun logoutFirebaseAuthService(context: Context)
 
     suspend fun recoveryPasswordFirebaseAuthService(emailRecovery: String)
 
+    suspend fun signInWithCredentialService(credential: AuthCredential): AuthResult
 
 
 }

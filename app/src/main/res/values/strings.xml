@@ -2,4 +2,5 @@
     <string name="app_name">FruverApp</string>
     <string name="title_activity_auth">FruverApp</string>
     <string name="title_activity_main">MainActivity</string>
+    <string name="default_web_client_id">791662252412-ut9uq11tvuff46qu9n9u15u58frcgi8e.apps.googleusercontent.com</string>
 </resources>

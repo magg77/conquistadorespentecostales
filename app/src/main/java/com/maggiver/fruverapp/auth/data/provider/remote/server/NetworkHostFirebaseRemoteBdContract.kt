@@ -36,6 +36,11 @@ interface NetworkHostFirebaseRemoteBdContract {
         isLoginSuccessfully: Boolean
     ): Boolean
 
+    suspend fun updateLogoutUserFirebaseRemoteBd(
+        uid: String,
+        isLoginSuccessfully: Boolean
+    ): Boolean
+
     suspend fun getUserFirebaseRemoteBd(uid: String): User?
 
 

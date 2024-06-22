@@ -1,5 +1,7 @@
 package com.maggiver.fruverapp.auth.data.repository
 
+import android.content.Context
+import com.google.firebase.auth.AuthCredential
 import com.maggiver.fruverapp.appCore.valueObject.StateNetwork
 import kotlinx.coroutines.flow.Flow
 
@@ -39,9 +41,11 @@ interface AuthenticationRepositoryContract {
 
     suspend fun loginWithEmailAndPasswordAuthRepository(emailLogin: String, passwordLogin: String): Flow<StateNetwork<Boolean>>
 
-    suspend fun logoutFirebaseAuthRepository(): Flow<StateNetwork<Boolean>>
+    suspend fun logoutFirebaseAuthRepository(context: Context): Flow<StateNetwork<Boolean>>
 
     suspend fun recoveryPasswordFirebaseAuthRepository(emailResetPassword: String): Flow<StateNetwork<Boolean>>
+
+    suspend fun signInWithCredentialRepository(credential: AuthCredential): Flow<StateNetwork<Boolean>>
 
 
 }

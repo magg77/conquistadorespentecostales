@@ -129,6 +129,9 @@ dependencies {
         implementation("com.google.firebase:firebase-auth-ktx")
         implementation("com.google.firebase:firebase-firestore-ktx")
 
+    //Google play services
+        implementation("com.google.android.gms:play-services-auth")
+
     //hilt
         implementation("com.google.dagger:hilt-android:${rootProject.extra["hilt_version"]}")
         implementation("androidx.hilt:hilt-navigation-compose:1.2.0")

@@ -1,5 +1,11 @@
 package com.maggiver.fruverapp.auth.ui
 
+import android.content.Intent
+import android.util.Log
+import androidx.activity.compose.ManagedActivityResultLauncher
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.ActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -53,6 +59,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController
@@ -76,6 +83,10 @@ import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
+import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount
+import com.google.android.gms.auth.api.signin.GoogleSignInClient
+import com.google.firebase.auth.GoogleAuthProvider
 import com.maggiver.fruverapp.R
 import com.maggiver.fruverapp.appCore.valueObject.Constants
 import com.maggiver.fruverapp.appCore.valueObject.StateNetwork
@@ -123,6 +134,7 @@ fun LoginScreen(
     var buttonClickNavigate by remember { mutableStateOf(false) }
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
+    val context = LocalContext.current
 
 
     //observables e interaction user
@@ -138,6 +150,26 @@ fun LoginScreen(
     //state response request network
     val uiStateResponseLogin =
         authViewModel.uiStateResponseRegister.collectAsStateWithLifecycle().value
+
+
+    //mostrar cuadro de dialog con el listado de todas las cuentas que hayan iniciado sesion en ese telefono
+    val googleSignInLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        when (val account: GoogleSignInAccount? =
+            authViewModel.handleSignInResult(task = GoogleSignIn.getSignedInAccountFromIntent(result.data))) {
+            is GoogleSignInAccount -> {
+                val credential = GoogleAuthProvider.getCredential(account.idToken, null)
+                coroutineScope.launch {
+                    authViewModel.signInWithGoogleCredential(credential)
+                }
+            }
+
+            else -> {
+                //mostrar errores
+            }
+        }
+    }
 
 
     Scaffold(
@@ -205,6 +237,12 @@ fun LoginScreen(
 
             GoToRegisterAccount(navigateToRegister = { navigateToRegister() })
 
+            SignWithGoogle(
+                buttonClickNavigate = { buttonClickNavigate = it },
+                showDialogSignIn = {
+                signInWithGoogleLauncher(authViewModel.googleSignInClient, googleSignInLauncher)
+            })
+
         }
     }
 }
@@ -221,7 +259,7 @@ fun ImageLogin() {
     Image(
         imageVector = ImageVector.vectorResource(id = R.drawable.auth_start_car),
         contentDescription = null,
-        modifier = Modifier.size(180.dp)
+        modifier = Modifier.size(130.dp)
     )
 }
 
@@ -572,7 +610,9 @@ fun RecoverKey(navigateToForgotePassword: () -> Unit) {
     Spacer(modifier = Modifier.height(16.dp))
     Text(
         text = "Has olvidado tu contraseña",
-        modifier = Modifier.fillMaxWidth().clickable { navigateToForgotePassword() },
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { navigateToForgotePassword() },
         color = Color(0XFFFF5E00),
         textDecoration = TextDecoration.Underline,
         textAlign = TextAlign.End,
@@ -610,7 +650,9 @@ fun ButtonLoginNextEnable(
 
 @Composable
 fun GoToRegisterAccount(navigateToRegister: () -> Unit) {
+
     Spacer(modifier = Modifier.height(32.dp))
+
     Row(
         horizontalArrangement = Arrangement.Center
     ) {
@@ -623,7 +665,9 @@ fun GoToRegisterAccount(navigateToRegister: () -> Unit) {
         )
         Text(
             text = "Registrarse",
-            modifier = Modifier.padding(start = 8.dp).clickable { navigateToRegister() },
+            modifier = Modifier
+                .padding(start = 8.dp)
+                .clickable { navigateToRegister() },
             color = Color(0XFFFF5E00),
             textDecoration = TextDecoration.Underline,
             textAlign = TextAlign.End,
@@ -644,11 +688,33 @@ fun ObserverResponseStatusLogin(
     when (uiStateResponseLogin) {
 
         is StateNetwork.Loading -> {
+            Log.i("authgoogle", "Loading... google")
             showLoadingProgress(true)
         }
 
         is StateNetwork.Success -> {
-            navigateToMasterApp(false)
+            if (uiStateResponseLogin.data){
+                navigateToMasterApp(false)
+            }else{
+
+                showLoadingProgress(false)
+                val messageError = "No fue posible inicar con Google"
+
+                LaunchedEffect(snackbarHostState) {
+                    val resultSnackbar = snackbarHostState.showSnackbar(
+                        message = "$messageError",
+                        actionLabel = "",
+                        withDismissAction = true,
+                        duration = SnackbarDuration.Indefinite
+                    )
+                    when (resultSnackbar) {
+                        SnackbarResult.ActionPerformed -> {}
+
+                        SnackbarResult.Dismissed -> {}
+                    }
+                }
+            }
+
         }
 
         is StateNetwork.Error -> {
@@ -696,4 +762,48 @@ fun CircularProgressIndicatorLogin(statusLoading: Boolean) {
         )
         LottieAnimation(composition = preloaderLottieComposition, progress = { preloaderProgress })
     }
+}
+
+@Composable
+fun SignWithGoogle(
+    buttonClickNavigate : (Boolean) -> Unit,
+    showDialogSignIn: () -> Unit) {
+
+    Spacer(modifier = Modifier.height(32.dp))
+
+    Button(
+        onClick = {
+            buttonClickNavigate(true)
+            showDialogSignIn() },
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(50.dp),
+        enabled = true,
+        colors = ButtonDefaults.elevatedButtonColors(
+            containerColor = Color(0xFF425410),
+            contentColor = Color(0XFFFFFFFF)
+        )
+    ) {
+        Image(
+            imageVector = ImageVector.vectorResource(id = R.drawable.google_icon),
+            contentDescription = null
+        )
+        Text(
+            text = "Iniciar sesión con Google",
+            modifier = Modifier.padding(start = 8.dp),
+            color = Color(0XFFFFFFFF),
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Normal
+        )
+    }
+
+
+}
+
+fun signInWithGoogleLauncher(
+    googleSignInClient: GoogleSignInClient,
+    googleSignInLauncher: ManagedActivityResultLauncher<Intent, ActivityResult>,
+) {
+    val signInIntent = googleSignInClient.signInIntent
+    googleSignInLauncher.launch(signInIntent)
 }

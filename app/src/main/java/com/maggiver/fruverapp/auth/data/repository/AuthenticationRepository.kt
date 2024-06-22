@@ -1,5 +1,7 @@
 package com.maggiver.fruverapp.auth.data.repository
 
+import android.content.Context
+import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.AuthResult
 import com.maggiver.fruverapp.appCore.valueObject.Constants
 import com.maggiver.fruverapp.appCore.valueObject.StateNetwork
@@ -109,6 +111,7 @@ class AuthenticationRepository @Inject constructor(
                 isRegisterSuccessfully = true
                 lastLoginDate = dateToString
                 isLoginSuccessfully = true
+                providerTypeLogin = "EmailAndPassword"
             }
 
             val createDocumentBd: Boolean =
@@ -125,7 +128,7 @@ class AuthenticationRepository @Inject constructor(
         val pattern = "dd-MM-yyyy - HH:mm:ss z"
         val simpleDateFormat1: SimpleDateFormat = SimpleDateFormat(pattern, Locale.getDefault())
         val date = simpleDateFormat1.format(Date())
-        val dateToString: Date = simpleDateFormat1.parse(date!!)
+        val dateToString: Date = simpleDateFormat1.parse(date)!!
 
 
         //login with email and password in firebase auth
@@ -174,29 +177,92 @@ class AuthenticationRepository @Inject constructor(
 
     }
 
-    override suspend fun logoutFirebaseAuthRepository(): Flow<StateNetwork<Boolean>> = flow {
+    override suspend fun logoutFirebaseAuthRepository(context: Context): Flow<StateNetwork<Boolean>> =
+        flow {
 
-        val pattern = "dd-MM-yyyy - HH:mm:ss z"
-        val simpleDateFormat1: SimpleDateFormat = SimpleDateFormat(pattern, Locale.getDefault())
-        val date = simpleDateFormat1.format(Date())
-        val dateToString: Date = simpleDateFormat1.parse(date!!)
+            val pattern = "dd-MM-yyyy - HH:mm:ss z"
+            val simpleDateFormat1: SimpleDateFormat = SimpleDateFormat(pattern, Locale.getDefault())
+            val date = simpleDateFormat1.format(Date())
+            val dateToString: Date = simpleDateFormat1.parse(date)!!
 
-        //update lastLoginDate and isLoginSuccessfully in firebase remote bd
-        var updateStatusLogin: Boolean =
-            networkHostFirebaseRemoteBd.updateLoginUserFirebaseRemoteBd(
-                Constants.USER_LOCAL.uid,
-                lastLoginDate = dateToString,
-                isLoginSuccessfully = false
-            )
+            //update lastLoginDate and isLoginSuccessfully in firebase remote bd
+            var updateStatusLogin: Boolean =
+                networkHostFirebaseRemoteBd.updateLogoutUserFirebaseRemoteBd(
+                    Constants.USER_LOCAL.uid,
+                    isLoginSuccessfully = false
+                )
 
-        networkServiceAuthenticator.logoutFirebaseAuthService()
-        emit(StateNetwork.Success(true))
-    }
+            networkServiceAuthenticator.logoutFirebaseAuthService(context)
+            emit(StateNetwork.Success(true))
+        }
 
-    override suspend fun recoveryPasswordFirebaseAuthRepository(emailResetPassword: String): Flow<StateNetwork<Boolean>> = flow {
-        networkServiceAuthenticator.recoveryPasswordFirebaseAuthService(emailResetPassword)
-        emit(StateNetwork.Success(true))
-    }
+    override suspend fun recoveryPasswordFirebaseAuthRepository(emailResetPassword: String): Flow<StateNetwork<Boolean>> =
+        flow {
+            networkServiceAuthenticator.recoveryPasswordFirebaseAuthService(emailResetPassword)
+            emit(StateNetwork.Success(true))
+        }
+
+    override suspend fun signInWithCredentialRepository(credential: AuthCredential): Flow<StateNetwork<Boolean>> =
+        flow {
+            val authCredential = networkServiceAuthenticator.signInWithCredentialService(credential)
+
+            if (authCredential != null) {
+
+                val pattern = "dd-MM-yyyy - HH:mm:ss z"
+                val simpleDateFormat1: SimpleDateFormat =
+                    SimpleDateFormat(pattern, Locale.getDefault())
+                val date = simpleDateFormat1.format(Date())
+                val dateToString: Date = simpleDateFormat1.parse(date)!!
+
+
+                //consultar si existe el documento en firebase bd
+                var getData =
+                    networkHostFirebaseRemoteBd.getUserFirebaseRemoteBd(authCredential.user!!.uid)
+                if (getData != null) {
+                    authCredential.user?.let { authCredential ->
+                        Constants.USER_LOCAL.apply {
+                            uid = authCredential.uid
+                            nameUser = authCredential.displayName.toString()
+                            lastNameUser = ""
+                            emailUser = authCredential.email.toString()
+                            isEmailVerified = authCredential.isEmailVerified
+                            phoneNumber = authCredential.phoneNumber.toString()
+                            dateRegisterAt = getData.dateRegisterAt
+                            isRegisterSuccessfully = true
+                            lastLoginDate = dateToString
+                            isLoginSuccessfully = true
+                            providerTypeLogin = "GoogleAuth"
+                        }
+                    }
+                } else {
+                    authCredential.user?.let { authCredential ->
+                        Constants.USER_LOCAL.apply {
+                            uid = authCredential.uid
+                            nameUser = authCredential.displayName.toString()
+                            lastNameUser = ""
+                            emailUser = authCredential.email.toString()
+                            isEmailVerified = authCredential.isEmailVerified
+                            phoneNumber = authCredential.phoneNumber.toString()
+                            dateRegisterAt = dateToString
+                            isRegisterSuccessfully = true
+                            lastLoginDate = dateToString
+                            isLoginSuccessfully = true
+                            providerTypeLogin = "GoogleAuth"
+                        }
+                    }
+                }
+
+                var temp = Constants.USER_LOCAL
+                networkHostFirebaseRemoteBd.createUserFirebaseRemoteBd(Constants.USER_LOCAL)
+
+
+                /*TODO: -SAVE data User in bd Local*/
+
+                emit(StateNetwork.Success(true))
+            } else {
+                emit(StateNetwork.Success(false))
+            }
+        }
 
 
 }

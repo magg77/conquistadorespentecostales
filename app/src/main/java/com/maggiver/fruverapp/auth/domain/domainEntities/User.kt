@@ -16,7 +16,8 @@ data class User(
     var isRegisterSuccessfully: Boolean = false,
     var lastLoginDate: Date = Date(),
     @field: JvmField
-    var isLoginSuccessfully: Boolean = false //al cerrar sesion cambiar valor a false
+    var isLoginSuccessfully: Boolean = false, //al cerrar sesion cambiar valor a false
+    var providerTypeLogin: String = ""
 ){
-    constructor(): this("", "", "", "", false, "", Date(), false, Date(), false)
+    constructor(): this("", "", "", "", false, "", Date(), false, Date(), false, "")
 }

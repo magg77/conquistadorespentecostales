@@ -1,5 +1,7 @@
 package com.maggiver.fruverapp.auth.domain
 
+import android.content.Context
+import com.google.firebase.auth.AuthCredential
 import com.maggiver.fruverapp.appCore.valueObject.StateNetwork
 import kotlinx.coroutines.flow.Flow
 
@@ -39,8 +41,10 @@ interface AuthenticationUseCaseContract {
 
     suspend fun loginWithEmailAndPasswordAuthUseCase(emailLogin: String, passwordLogin: String): Flow<StateNetwork<Boolean>>
 
-    suspend fun logoutFirebaseAuthUseCase(): Flow<StateNetwork<Boolean>>
+    suspend fun logoutFirebaseAuthUseCase(context: Context): Flow<StateNetwork<Boolean>>
 
     suspend fun recoveryPasswordFirebaseAuthUseCase(emailResetPassword: String): Flow<StateNetwork<Boolean>>
+
+    suspend fun signInWithCredentialUseCase(credential: AuthCredential): Flow<StateNetwork<Boolean>>
 
 }

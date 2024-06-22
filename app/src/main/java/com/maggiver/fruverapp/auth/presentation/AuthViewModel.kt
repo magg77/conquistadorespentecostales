@@ -7,7 +7,12 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount
+import com.google.android.gms.auth.api.signin.GoogleSignInClient
+import com.google.android.gms.common.api.ApiException
+import com.google.android.gms.tasks.Task
 import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.FirebaseAuthActionCodeException
 import com.google.firebase.auth.FirebaseAuthEmailException
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
@@ -60,6 +65,51 @@ class AuthViewModel @Inject constructor(
     private val authenticationUseCaseContract: AuthenticationUseCaseContract,
     private val application: Application
 ) : ViewModel() {
+
+    //devuelve un cliente para el inicio se sesion con google -> obtiene un token de authenticacion y un correo del usuario
+    @Inject
+    lateinit var googleSignInClient: GoogleSignInClient
+
+
+    //state response request network with credential google
+    private var _uiStateResponseWithCredential: MutableStateFlow<StateNetwork<Boolean>> =
+        MutableStateFlow(StateNetwork.Loading(false))
+    val uiStateResponseWithCredential: StateFlow<StateNetwork<Boolean>> =
+        _uiStateResponseWithCredential.asStateFlow().stateIn(
+            initialValue = StateNetwork.Loading(false),
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000)
+        )
+
+    //obtener credencial: controla el resultado de la seleccion de un usuairo
+    fun handleSignInResult(task: Task<GoogleSignInAccount>): GoogleSignInAccount? {
+        return try {
+            task.getResult(ApiException::class.java)
+        } catch (e: Exception) {
+            //e.message
+            //e.printStackTrace()
+            null
+        }
+    }
+
+
+    //iniciar session con credencial
+    suspend fun signInWithGoogleCredential(credential: AuthCredential) = viewModelScope.launch {
+        /*return try {
+            val firebaseUser = auth.signInWithCredential(credential).await()
+            firebaseUser.user?.let {
+                //_stateNetwork.value = StateNetwork.SUCCESS
+            }?: throw Exception("Error al iniciar sesion con google")
+        } catch (e: Exception) {
+            //fallo inicio de session con google
+        }*/
+
+        authenticationUseCaseContract.signInWithCredentialUseCase(credential)
+            .onStart { _uiStateResponseRegister.value = StateNetwork.Loading(false) }
+            .catch { _uiStateResponseRegister.value = StateNetwork.Error(it, it.message) }
+            .collect { _uiStateResponseRegister.value = it }
+
+    }
 
 
     /* Register Screen
@@ -1141,7 +1191,7 @@ class AuthViewModel @Inject constructor(
     * *******************************************************************************
     * ******************************************************************************/
     suspend fun logout() = viewModelScope.launch {
-        authenticationUseCaseContract.logoutFirebaseAuthUseCase()
+        authenticationUseCaseContract.logoutFirebaseAuthUseCase(application.applicationContext)
             .onStart {
                 Log.i("dialog", "onStart VIEWMODEL response labmda...")
                 _uiStateResponseRegister.value = StateNetwork.Loading(true)
@@ -1171,7 +1221,7 @@ class AuthViewModel @Inject constructor(
         )
     }
 
-    private fun isEmailRecoveryPasswordValid(emailRecovery: String): Boolean{
+    private fun isEmailRecoveryPasswordValid(emailRecovery: String): Boolean {
         var emailIsNotEmpty: Boolean = false
         var emailRegisterValid: Boolean = false
 
@@ -1232,7 +1282,7 @@ class AuthViewModel @Inject constructor(
 
     }
 
-    fun clearEmailRecovery(){
+    fun clearEmailRecovery() {
         _emailRecoveryPassword.value = ""
         onRecoveryPasswordFieldsValid(emailRecoveryPassword = emailRecoveryPassword.value.toString())
     }

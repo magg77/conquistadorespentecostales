@@ -1,5 +1,8 @@
 package com.maggiver.fruverapp.auth.data.provider.remote.server
 
+import android.content.Context
+import com.google.android.gms.auth.api.identity.Identity
+import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.AuthResult
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.tasks.await
@@ -63,13 +66,21 @@ class NetworkServiceAuthenticator @Inject constructor(private val serviceAuthent
         return result
     }
 
-    override suspend fun logoutFirebaseAuthService() {
+    override suspend fun logoutFirebaseAuthService(context: Context) {
         serviceAuthenticator.signOut()
+
+        val signInClient = Identity.getSignInClient(context)
+        signInClient.signOut()
+
     }
 
     override suspend fun recoveryPasswordFirebaseAuthService(emailRecovery: String) {
        serviceAuthenticator.sendPasswordResetEmail(emailRecovery).await()
     }
 
+    override suspend fun signInWithCredentialService(credential: AuthCredential): AuthResult {
+        val loging: AuthResult = serviceAuthenticator.signInWithCredential(credential).await()
+        return loging
+    }
 
 }

@@ -1,6 +1,7 @@
 package com.maggiver.fruverapp.auth.data.provider.remote.server
 
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
 import com.maggiver.fruverapp.appCore.valueObject.Constants
 import com.maggiver.fruverapp.auth.domain.domainEntities.User
 import kotlinx.coroutines.tasks.await
@@ -35,7 +36,7 @@ class NetworkHostFirebaseRemoteBd @Inject constructor(private val firebaseFirest
     override suspend fun createUserFirebaseRemoteBd(user: User): Boolean =
         runCatching {
             //val generateId = firebaseFirestore.collection("cities").document()
-            firebaseFirestore.collection(Constants.USER_COLLECTION).document(user.uid).set(user)
+            firebaseFirestore.collection(Constants.USER_COLLECTION).document(user.uid).set(user, SetOptions.merge())
                 .await()
         }.isSuccess
 
@@ -50,6 +51,15 @@ class NetworkHostFirebaseRemoteBd @Inject constructor(private val firebaseFirest
             .update("lastLoginDate", lastLoginDate, "isLoginSuccessfully", isLoginSuccessfully)
             .await()
 
+    }.isSuccess
+
+    override suspend fun updateLogoutUserFirebaseRemoteBd(
+        uid: String,
+        isLoginSuccessfully: Boolean
+    ): Boolean = runCatching {
+        firebaseFirestore.collection(Constants.USER_COLLECTION).document(uid)
+            .update( "isLoginSuccessfully", isLoginSuccessfully)
+            .await()
     }.isSuccess
 
 
