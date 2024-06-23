@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "FruverApp"
+rootProject.name = "Congreso DTO26"
 include(":app")

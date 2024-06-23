@@ -1,45 +1,81 @@
 {
   "project_info": {
-    "project_number": "791662252412",
-    "project_id": "fruverapp-1a5c9",
-    "storage_bucket": "fruverapp-1a5c9.appspot.com"
+    "project_number": "129630606513",
+    "project_id": "conquistadorespentecosta-2edaf",
+    "storage_bucket": "conquistadorespentecosta-2edaf.appspot.com"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:791662252412:android:ac33994dada5bd2508d4f9",
+        "mobilesdk_app_id": "1:129630606513:android:2ed85441c20f0d3f12fe90",
         "android_client_info": {
-          "package_name": "com.maggiver.fruverapp"
+          "package_name": "com.maggiver.conquistadorespentecostales"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "129630606513-c39tgdrgouhfper763snpikidggfvfoh.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.maggiver.conquistadorespentecostales",
+            "certificate_hash": "67ac0bbd6d777a4a39bf53e9cf32d63d8388977a"
+          }
+        },
+        {
+          "client_id": "129630606513-kl0laj1v5nsukau8osukts1iguf9445c.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
-          "current_key": "AIzaSyCe692f3L8s1Dqy3jXGN4sW5zVSvAditS8"
+          "current_key": "AIzaSyCgTWpxnvaEWIku0lWi_QQWCJSC4sAZ9EQ"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "129630606513-kl0laj1v5nsukau8osukts1iguf9445c.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     },
     {
       "client_info": {
-        "mobilesdk_app_id": "1:791662252412:android:222ba83306e5ad7408d4f9",
+        "mobilesdk_app_id": "1:129630606513:android:0e9afaac53a5fbad12fe90",
         "android_client_info": {
-          "package_name": "com.maggiver.fruverapp.Debug"
+          "package_name": "com.maggiver.conquistadorespentecostales.Debug"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "129630606513-i5pqtp49qtqjkktod0rqn2lil7jrm2ij.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.maggiver.conquistadorespentecostales.Debug",
+            "certificate_hash": "fc0db665f4f62c46df199a13c814549bff7385ed"
+          }
+        },
+        {
+          "client_id": "129630606513-kl0laj1v5nsukau8osukts1iguf9445c.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
-          "current_key": "AIzaSyCe692f3L8s1Dqy3jXGN4sW5zVSvAditS8"
+          "current_key": "AIzaSyCgTWpxnvaEWIku0lWi_QQWCJSC4sAZ9EQ"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "129630606513-kl0laj1v5nsukau8osukts1iguf9445c.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

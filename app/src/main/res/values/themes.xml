@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.FruverApp" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.CongresoDTO26Theme" parent="android:Theme.Material.Light.NoActionBar" />
 
     <!--SPLASCREEN FOR APIS <= 30 ANDROID 11-->
     <style name="SplashScreenTheme" parent="Theme.SplashScreen.IconBackground">
@@ -16,7 +16,7 @@
         <!--<item name="android:windowEnterAnimation">@android:anim/fade_in</item>
         <item name="android:duration">50</item>
         <item name="windowSplashScreenAnimationDuration">50</item>-->
-        <item name="postSplashScreenTheme">@style/Theme.FruverApp</item>
+        <item name="postSplashScreenTheme">@style/Theme.CongresoDTO26Theme</item>
     </style>
 
 </resources>

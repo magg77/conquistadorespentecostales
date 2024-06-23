@@ -11,7 +11,7 @@
         android:label="@string/nameApp"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.FruverApp"
+        android:theme="@style/Theme.CongresoDTO26Theme"
         android:usesCleartextTraffic="${cleartextTrafficPermitted}"
         tools:targetApi="31" >
         <profileable android:shell="true"/>
@@ -19,7 +19,7 @@
             android:name=".appCore.activity.MainActivity"
             android:exported="false"
             android:label="@string/title_activity_auth"
-            android:theme="@style/Theme.FruverApp" />
+            android:theme="@style/Theme.CongresoDTO26Theme" />
         <activity
             android:name=".appCore.activity.SplashActivity"
             android:exported="true"

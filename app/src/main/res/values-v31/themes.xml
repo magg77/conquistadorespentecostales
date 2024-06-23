@@ -9,7 +9,7 @@
         <item name="windowSplashScreenAnimatedIcon">@drawable/splash_api_android_up_30_img</item>
         <item name="windowSplashScreenIconBackgroundColor">#FFFFFF</item>
         <item name="windowSplashScreenAnimationDuration">10</item>
-        <item name="postSplashScreenTheme">@style/Theme.FruverApp</item>
+        <item name="postSplashScreenTheme">@style/Theme.CongresoDTO26Theme</item>
         <!--<item name="android:windowSplashScreenBrandingImage">@drawable/splash_11_4x</item>-->
 
     </style>

@@ -17,27 +17,27 @@ android {
     signingConfigs {
         getByName("debug") {
             storeFile = file("C:\\Users\\User\\.android\\debug.keystore")
-            keyAlias = "androiddebugkey"
             storePassword = "android"
+            keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
         create("release") {
             storeFile =
-                file("D:\\Documentos\\Development-android\\myprojects\\apk_signing\\fruver_app\\fruver_app_release.jks")
+                file("D:\\Documentos\\Development-android\\myprojects\\apk_signing\\conquistadores_pentecostales\\signing_conquistadores_app.jks")
+            storePassword = "conquistadoresP"
             keyAlias = "key0"
-            storePassword = "FruverApp_70#"
-            keyPassword = "FruverApp_70#"
+            keyPassword = "conquistadoresP"
         }
     }
-    namespace = "com.maggiver.fruverapp"
+    namespace = "com.maggiver.conquistadorespentecostales"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.maggiver.fruverapp"
+        applicationId = "com.maggiver.conquistadorespentecostales"
         minSdk = 23
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -56,8 +56,8 @@ android {
                 "proguard-rules.pro"
             )
             manifestPlaceholders["cleartextTrafficPermitted"] = true
-            resValue("string", "nameApp", "Fruver App")
-            buildConfigField("String", "API_FRUVER_APP_PROD", "\"${rootProject.extra["API_URL_BASE_PROD"]}\"")
+            resValue("string", "nameApp", "Congreso DTO26")
+            buildConfigField("String", "API_CONGRESO_APP_PROD", "\"${rootProject.extra["API_URL_BASE_PROD"]}\"")
             signingConfig = signingConfigs.getByName("release")
         }
 
@@ -65,8 +65,8 @@ android {
             applicationIdSuffix = ".Debug"
             isDebuggable = true
             manifestPlaceholders["cleartextTrafficPermitted"] = true
-            resValue("string", "nameApp", "Fruver App[DEBUG]")
-            buildConfigField("String", "API_FRUVER_APP_DEBUG", "\"${rootProject.extra["API_URL_BASE_DEV"]}\"")
+            resValue("string", "nameApp", "Congreso DTO26 App[DEBUG]")
+            buildConfigField("String", "API_CONGRESO_APP_DEBUG", "\"${rootProject.extra["API_URL_BASE_DEV"]}\"")
         }
     }
     compileOptions {
@@ -130,7 +130,7 @@ dependencies {
         implementation("com.google.firebase:firebase-firestore-ktx")
 
     //Google play services
-        implementation("com.google.android.gms:play-services-auth")
+        implementation("com.google.android.gms:play-services-auth:21.2.0")
 
     //hilt
         implementation("com.google.dagger:hilt-android:${rootProject.extra["hilt_version"]}")
