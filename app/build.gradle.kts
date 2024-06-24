@@ -36,8 +36,8 @@ android {
         applicationId = "com.maggiver.conquistadorespentecostales"
         minSdk = 23
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 5
+        versionName = "1.0.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -47,7 +47,7 @@ android {
 
     buildTypes {
         getByName("release") {
-            isDebuggable = true
+            isDebuggable = false
             manifestPlaceholders += mapOf()
             isMinifyEnabled = true
             isShrinkResources = true

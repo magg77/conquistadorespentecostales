@@ -1,7 +1,9 @@
 package com.maggiver.conquistadorespentecostales.auth.domain.domainEntities
 
+import androidx.annotation.Keep
 import java.util.Date
 
+//@Keep
 data class User(
     //@DocumentId val id: String = ""
     var uid: String = "",

@@ -20,4 +20,5 @@
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
 
--keep class com.maggiver.conquistadorespentecostales.auth.domain.domainEntities.** { <fields>; }
+-keep class com.maggiver.conquistadorespentecostales.auth.domain.domainEntities.User { <fields>; }
+-keep class com.maggiver.conquistadorespentecostales.auth.domain.domainEntities.User { public <init>(); }

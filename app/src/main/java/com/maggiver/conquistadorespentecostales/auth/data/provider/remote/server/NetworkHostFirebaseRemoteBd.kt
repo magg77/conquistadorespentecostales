@@ -36,9 +36,6 @@ class NetworkHostFirebaseRemoteBd @Inject constructor(private val firebaseFirest
     override suspend fun createUserFirebaseRemoteBd(user: User): Boolean =
         runCatching {
             //val generateId = firebaseFirestore.collection("cities").document()
-
-            var temp = user
-
             firebaseFirestore.collection(Constants.USER_COLLECTION).document(user.uid).set(user, SetOptions.merge())
                 .await()
         }.isSuccess
