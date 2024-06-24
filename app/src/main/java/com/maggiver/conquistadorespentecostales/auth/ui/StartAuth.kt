@@ -2,8 +2,10 @@ package com.maggiver.conquistadorespentecostales.auth.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -19,11 +21,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.constraintlayout.compose.ConstraintLayout
 import com.maggiver.conquistadorespentecostales.R
 
 
@@ -54,87 +59,64 @@ fun StartAuth(
     navigateToRegister: () -> Unit
 ) {
 
-    Scaffold(modifier = Modifier) { paddingValues ->
+    Scaffold(modifier = Modifier) {it ->
 
-        Column(
-            modifier = Modifier
-                .padding(paddingValues)
-                .fillMaxWidth()
-                .padding(8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
+        val paddingValues = it
 
-            ImagenStartAuth()
-            TituloStartAuth()
-            DescriptionStartAuth()
-            GoToRegister { navigateToRegister() }
-            GoToSingIn { navigateToLogin() }
+        ConstraintLayout(modifier = Modifier.fillMaxSize()) {
+
+            val (imageRef, button1Ref, button2Ref) = createRefs()
+
+            Image(
+                painter = painterResource(id = R.drawable.poster_congreso),
+                contentDescription = "Imagen de fondo de la pantalla de inicio",
+                modifier = Modifier
+                    .fillMaxSize()
+                    .constrainAs(imageRef) {
+                        top.linkTo(parent.top)
+                        start.linkTo(parent.start)
+                        end.linkTo(parent.end)
+                        bottom.linkTo(parent.bottom)
+                    },
+                contentScale = ContentScale.FillBounds
+            )
+
+            Button(
+                onClick = { navigateToRegister() },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+                    .padding(start = 16.dp, end = 16.dp)
+                    .constrainAs(button1Ref) {
+                        bottom.linkTo(button2Ref.top, margin = 16.dp)
+                    },
+                colors = ButtonDefaults.elevatedButtonColors(
+                    containerColor = Color(0xFFFF0000),
+                    contentColor = Color(0XFFFFFFFF)
+                )
+            ) {
+                Text(text = "Crear cuenta", fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            }
+
+            Button(
+                onClick = { navigateToLogin() },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+                    .padding(start = 16.dp, end = 16.dp)
+                    .constrainAs(button2Ref) {
+                        bottom.linkTo(parent.bottom, margin = 16.dp)
+                    },
+                colors = ButtonDefaults.elevatedButtonColors(
+                    containerColor = Color(0XFFFFFFFF),
+                    contentColor = Color(0xFFFF0000)
+                ),
+                border = BorderStroke(1.dp, SolidColor(Color(0xFFFF0000)))
+            ) {
+                Text(text = "Iniciar Sesión", fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            }
+
+
         }
-    }
-}
-
-@Composable
-fun ImagenStartAuth() {
-    Spacer(modifier = Modifier.height(32.dp))
-    Image(
-        imageVector = ImageVector.vectorResource(id = R.drawable.auth_start_car),
-        contentDescription = null,
-        modifier = Modifier.size(280.dp)
-    )
-}
-
-@Composable
-fun TituloStartAuth() {
-    Spacer(modifier = Modifier.height(32.dp))
-    Text(
-        text = "¡Relajarse y a comprar!",
-        style = MaterialTheme.typography.titleMedium
-    )
-}
-
-@Composable
-fun DescriptionStartAuth() {
-    Spacer(modifier = Modifier.height(8.dp))
-    Text(
-        text = "Compre en línea y reciba tu pedido desde las tiendas hasta su hogar en tan solo 1 hora",
-        modifier = Modifier.padding(start = 32.dp, end = 32.dp),
-        color = Color(0XFF7F4E1D),
-        textAlign = TextAlign.Justify,
-        style = MaterialTheme.typography.bodyLarge
-    )
-}
-
-@Composable
-fun GoToRegister(navigateToRegister: () -> Unit) {
-    Spacer(modifier = Modifier.height(64.dp))
-    Button(
-        onClick = { navigateToRegister() },
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(50.dp),
-        colors = ButtonDefaults.elevatedButtonColors(
-            containerColor = Color(0xFFFF5E00),
-            contentColor = Color(0XFFFFFFFF)
-        )
-    ) {
-        Text(text = "Crear cuenta", fontSize = 17.sp, fontWeight = FontWeight.Bold)
-    }
-}
-
-@Composable
-fun GoToSingIn(navigateToLogin: () -> Unit) {
-    Spacer(modifier = Modifier.height(16.dp))
-    Button(
-        onClick = { navigateToLogin() },
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(50.dp),
-        colors = ButtonDefaults.elevatedButtonColors(
-            containerColor = Color(0XFFFFFFFF),
-            contentColor = Color(0xFFFF5E00)
-        ),
-        border = BorderStroke(1.dp, SolidColor(Color(0xFFFF5E00)))
-    ) {
-        Text(text = "Iniciar Sesión", fontSize = 17.sp, fontWeight = FontWeight.Bold)
     }
 }

@@ -63,6 +63,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
@@ -199,7 +200,7 @@ fun LoginScreen(
 
             CircularProgressIndicatorLogin(statusLoading = showLoadingProgress)
 
-            TitleLogin()
+            //TitleLogin()
             ImageLogin()
             DescriptionLogin()
 
@@ -256,11 +257,11 @@ fun TitleLogin() {
 
 @Composable
 fun ImageLogin() {
-    Spacer(modifier = Modifier.height(24.dp))
+    //Spacer(modifier = Modifier.height(24.dp))
     Image(
-        imageVector = ImageVector.vectorResource(id = R.drawable.auth_start_car),
+        painter = painterResource(id = R.drawable.titlecongreso),
         contentDescription = null,
-        modifier = Modifier.size(130.dp)
+        modifier = Modifier.fillMaxWidth().height(210.dp)
     )
 }
 
