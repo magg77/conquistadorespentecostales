@@ -1,16 +1,29 @@
-package com.maggiver.conquistadorespentecostales.home
+package com.maggiver.conquistadorespentecostales.home.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FabPosition
+import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.FloatingActionButtonElevation
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 
@@ -37,24 +50,52 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun HomeScreen(
-
+    navigateToHomeDetail: () -> Unit
 ) {
+
+    //vars locales
+    val snackbarHostState = remember { SnackbarHostState() }
+
     Scaffold(
-        modifier = Modifier,
+        modifier = Modifier
+            .padding(bottom = 64.dp)
+            .background(Color(0xFF686868)),
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        floatingActionButton = {
+            ExtendedFloatingActionButton(
+                onClick = { navigateToHomeDetail() },
+                modifier = Modifier.padding(bottom = 32.dp),
+                containerColor = Color(0xFFFF0000),
+                contentColor = Color.White,
+                elevation = FloatingActionButtonDefaults.elevation(12.dp),
+                content = {
+                    Icon(Icons.Filled.FavoriteBorder, contentDescription = "Edit", tint = Color.White)
+                    Text(text = " Registrarme", style = MaterialTheme.typography.bodyMedium)
+                }
+            )
+        },
+        floatingActionButtonPosition = FabPosition.End
     ) { paddingValues ->
 
         Column(
             modifier = Modifier
                 .padding(paddingValues)
                 .fillMaxSize()
-                .padding(16.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 64.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(text = "Home Screen", style = MaterialTheme.typography.headlineSmall)
+            TitleHome()
         }
 
     }
 
 
+}
+
+@Composable
+fun TitleHome() {
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    Text(text = "Asistencia de Conquistadores por Municipio", style = MaterialTheme.typography.headlineSmall)
 }

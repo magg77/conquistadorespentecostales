@@ -250,14 +250,8 @@ fun LoginScreen(
 }
 
 @Composable
-fun TitleLogin() {
-    Spacer(modifier = Modifier.height(8.dp))
-    Text(text = "Iniciar sesión", style = MaterialTheme.typography.headlineSmall)
-}
-
-@Composable
 fun ImageLogin() {
-    //Spacer(modifier = Modifier.height(24.dp))
+
     Image(
         painter = painterResource(id = R.drawable.titlecongreso),
         contentDescription = null,

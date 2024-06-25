@@ -25,6 +25,8 @@ package com.maggiver.conquistadorespentecostales.appCore.navigation.routes
 sealed class RoustesMaster(val route: String){
 
     data object HomeRoute: RoustesMaster(route = "HOME_ROUTE")
+    data object HomeDetailRoute: RoustesMaster(route = "HOME_DETAIL_ROUTE")
+
     data object CartRoute: RoustesMaster(route = "Cart_ROUTE")
     data object AccountRoute: RoustesMaster(route = "ACCOUNT_ROUTE")
 

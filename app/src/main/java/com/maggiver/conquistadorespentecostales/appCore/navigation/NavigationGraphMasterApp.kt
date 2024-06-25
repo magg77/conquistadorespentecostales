@@ -36,7 +36,8 @@ import com.maggiver.conquistadorespentecostales.appCore.activity.ActivityCallbac
 import com.maggiver.conquistadorespentecostales.appCore.navigation.routes.RootGraph
 import com.maggiver.conquistadorespentecostales.appCore.navigation.routes.RoustesMaster
 import com.maggiver.conquistadorespentecostales.cart.CartScreen
-import com.maggiver.conquistadorespentecostales.home.HomeScreen
+import com.maggiver.conquistadorespentecostales.home.ui.HomeDetailScreen
+import com.maggiver.conquistadorespentecostales.home.ui.HomeScreen
 import com.maggiver.conquistadorespentecostales.profile.AccountScreen
 
 
@@ -72,7 +73,11 @@ fun NavigationGraphMasterApp(
         topBar = {},
         bottomBar = { NavigationBarMaster(navController = navController) },
         content = {
-            NavigationMasterApp(navController = navController, paddingValues = it, activityCallback = activityCallback)
+            NavigationMasterApp(
+                navController = navController,
+                paddingValues = it,
+                activityCallback = activityCallback
+            )
         }
     )
 
@@ -209,7 +214,11 @@ fun NavigationMasterApp(
     ) {
 
         composable(RoustesMaster.HomeRoute.route) {
-            HomeScreen()
+            HomeScreen(navigateToHomeDetail = { navController.navigate(RoustesMaster.HomeDetailRoute.route) })
+        }
+
+        composable(RoustesMaster.HomeDetailRoute.route) {
+            HomeDetailScreen()
         }
 
         composable(RoustesMaster.CartRoute.route) {
