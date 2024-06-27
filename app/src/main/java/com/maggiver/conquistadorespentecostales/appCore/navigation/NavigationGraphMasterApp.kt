@@ -218,7 +218,18 @@ fun NavigationMasterApp(
         }
 
         composable(RoustesMaster.HomeDetailRoute.route) {
-            HomeDetailScreen()
+            HomeDetailScreen(
+                navigateToHome = {
+                    navController.navigate(RoustesMaster.HomeRoute.route) {
+                        popUpTo(RoustesMaster.HomeDetailRoute.route) {
+                            inclusive = true
+                            saveState = true
+                        }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                }
+            )
         }
 
         composable(RoustesMaster.CartRoute.route) {

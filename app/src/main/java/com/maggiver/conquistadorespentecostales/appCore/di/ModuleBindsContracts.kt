@@ -8,6 +8,12 @@ import com.maggiver.conquistadorespentecostales.auth.data.repository.Authenticat
 import com.maggiver.conquistadorespentecostales.auth.data.repository.AuthenticationRepositoryContract
 import com.maggiver.conquistadorespentecostales.auth.domain.AuthenticationUseCase
 import com.maggiver.conquistadorespentecostales.auth.domain.AuthenticationUseCaseContract
+import com.maggiver.conquistadorespentecostales.home.data.provider.remote.HomeNetworkHostFirebaseRemoteBd
+import com.maggiver.conquistadorespentecostales.home.data.provider.remote.HomeNetworkHostFirebaseRemoteBdContract
+import com.maggiver.conquistadorespentecostales.home.data.repository.HomeRepository
+import com.maggiver.conquistadorespentecostales.home.data.repository.HomeRepositoryContract
+import com.maggiver.conquistadorespentecostales.home.domain.HomeUseCase
+import com.maggiver.conquistadorespentecostales.home.domain.HomeUseCaseContract
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -39,6 +45,7 @@ import dagger.hilt.android.components.ViewModelComponent
 @InstallIn(ViewModelComponent::class)
 abstract class ModuleBindsContracts {
 
+    //Autenticacion
     @Binds
     abstract fun registerUseCase(registerUseCase: AuthenticationUseCase): AuthenticationUseCaseContract
 
@@ -49,8 +56,18 @@ abstract class ModuleBindsContracts {
     abstract fun networkServiceAuthenticator(networkServiceAuthenticator: NetworkServiceAuthenticator): NetworkServiceAuthenticatorContract
 
     @Binds
-    abstract fun netWorkHostFirebaseRemoteBd(networkHostFirebaseRemoteBd: NetworkHostFirebaseRemoteBd): NetworkHostFirebaseRemoteBdContract
+    abstract fun networkHostFirebaseRemoteBd(networkHostFirebaseRemoteBd: NetworkHostFirebaseRemoteBd): NetworkHostFirebaseRemoteBdContract
 
+
+    //HOME MASTER APP
+    @Binds
+    abstract fun homeUseCase(homeUseCase: HomeUseCase): HomeUseCaseContract
+
+    @Binds
+    abstract fun homeRepository(homeRepository: HomeRepository): HomeRepositoryContract
+
+    @Binds
+    abstract fun networkHostHomeFirebaseRemoteBd(networkHostHomeFirebaseRemoteBd: HomeNetworkHostFirebaseRemoteBd): HomeNetworkHostFirebaseRemoteBdContract
 
 
 }

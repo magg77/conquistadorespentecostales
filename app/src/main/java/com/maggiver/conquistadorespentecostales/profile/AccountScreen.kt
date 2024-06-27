@@ -186,7 +186,7 @@ fun ButtonCloseSessionNextEnable(
             .height(50.dp),
         enabled = true,
         colors = ButtonDefaults.elevatedButtonColors(
-            containerColor = Color(0xFFFF5E00),
+            containerColor = Color(0xFFFF0000),
             contentColor = Color(0XFFFFFFFF)
         )
     ) {

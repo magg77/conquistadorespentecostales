@@ -19,7 +19,11 @@ object Constants {
     val EMAIL_RECOVERY_PASSWORD = "EMAIL_RECOVERY_PASSWORD"
     val GOOGLE_AUTH = "GOOGLE_AUTH"
     val EMAIL_AND_PASSWORD = "EMAIL_AND_PASSWORD"
+
+    //COLLECTION
     val USER_COLLECTION = "User"
+    val SEDE_COLLECTION = "Sede"
+    val ATTENDANCE_COLLECTION = "Attendance"
 
     //DATA*****************************************************
     var USER_LOCAL : User = User()

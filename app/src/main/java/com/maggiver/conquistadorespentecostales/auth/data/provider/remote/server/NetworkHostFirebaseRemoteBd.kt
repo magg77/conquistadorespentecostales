@@ -45,7 +45,7 @@ class NetworkHostFirebaseRemoteBd @Inject constructor(private val firebaseFirest
         uid: String,
         lastLoginDate: Date,
         isLoginSuccessfully: Boolean
-    ): Boolean = kotlin.runCatching {
+    ): Boolean = runCatching {
 
         firebaseFirestore.collection(Constants.USER_COLLECTION).document(uid)
             .update("lastLoginDate", lastLoginDate, "isLoginSuccessfully", isLoginSuccessfully)
