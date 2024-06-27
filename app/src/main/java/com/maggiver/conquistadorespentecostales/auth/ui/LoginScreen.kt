@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -59,6 +60,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -75,6 +77,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -93,6 +96,7 @@ import com.maggiver.conquistadorespentecostales.appCore.valueObject.Constants
 import com.maggiver.conquistadorespentecostales.appCore.valueObject.StateNetwork
 import com.maggiver.conquistadorespentecostales.auth.presentation.AuthViewModel
 import com.maggiver.conquistadorespentecostales.auth.presentation.ListErrorLoginUiState
+import com.maggiver.conquistadorespentecostales.home.ui.HomeScreen
 import kotlinx.coroutines.launch
 
 
@@ -117,6 +121,11 @@ import kotlinx.coroutines.launch
  * @Derecho_de_transformacion_distribucion_y_reproduccion_de_la_obra: facultad que tiene el titular o autor de un software de realizar cambios totales o parciales al código de su obra; ponerla a disposición del público o autorizar su difusión.
  */
 
+@Preview()
+@Composable
+fun LoginScreenScreenPreview() {
+    LoginScreen({}, {}, {})
+}
 
 @Composable
 fun LoginScreen(
@@ -178,73 +187,86 @@ fun LoginScreen(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
     ) { paddingValues ->
 
-        Column(
-            modifier = Modifier
-                .padding(paddingValues)
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
 
-            if (buttonClickNavigate) {
-                ObserverResponseStatusLogin(
-                    uiStateResponseLogin = uiStateResponseLogin,
-                    snackbarHostState = snackbarHostState,
-                    showLoadingProgress = { showLoadingProgress = it },
-                    navigateToMasterApp = { buttonNavigate ->
-                        buttonClickNavigate = buttonNavigate
-                        navigateToMasterApp()
-                    }
-                )
-            }
+        Column {
 
             CircularProgressIndicatorLogin(statusLoading = showLoadingProgress)
 
-            //TitleLogin()
-            ImageLogin()
-            DescriptionLogin()
+            Column(
+                modifier = Modifier
+                    .padding(paddingValues)
+                    .fillMaxWidth()
+                    .padding(0.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                ImageLogin()
+            }
 
-            EmailLogin(
-                emailLogin = emailLogin.value,
-                onTextFieldEmailLoginChange = { authViewModel.onTextFieldEmailLoginChange(it) },
-                focusManager = focusManager,
-                loginErrorsUiState = loginErrorsUiState,
-                clearEmailRegister = { authViewModel.clearEmailLogin() }
-            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
 
-            PasswordLogin(
-                passwordLogin = passwordLogin,
-                onTextFieldPasswordLoginChange = {
-                    authViewModel.onTextFieldPasswordLoginChange(
-                        it
+                if (buttonClickNavigate) {
+                    ObserverResponseStatusLogin(
+                        uiStateResponseLogin = uiStateResponseLogin,
+                        snackbarHostState = snackbarHostState,
+                        showLoadingProgress = { showLoadingProgress = it },
+                        navigateToMasterApp = { buttonNavigate ->
+                            buttonClickNavigate = buttonNavigate
+                            navigateToMasterApp()
+                        }
                     )
-                },
-                keyboardController = keyboardController,
-                loginErrorsUiState = loginErrorsUiState,
-                clearPasswordLogin = { authViewModel.clearPasswordLogin() }
-            )
+                }
 
-            RecoverKey(navigateToForgotePassword = { navigateToForgotePassword() })
+                //TitleLogin()
 
-            ButtonLoginNextEnable(
-                buttonLoginNextEnable = buttonLoginNextEnable,
-                buttonClickNavigate = { buttonClickNavigate = it },
-                buttonLoginNext = {
-                    coroutineScope.launch {
-                        authViewModel.loginWithEmailAndPassword(emailLogin.value, passwordLogin)
+                //DescriptionLogin()
+
+                EmailLogin(
+                    emailLogin = emailLogin.value,
+                    onTextFieldEmailLoginChange = { authViewModel.onTextFieldEmailLoginChange(it) },
+                    focusManager = focusManager,
+                    loginErrorsUiState = loginErrorsUiState,
+                    clearEmailRegister = { authViewModel.clearEmailLogin() }
+                )
+
+                PasswordLogin(
+                    passwordLogin = passwordLogin,
+                    onTextFieldPasswordLoginChange = {
+                        authViewModel.onTextFieldPasswordLoginChange(
+                            it
+                        )
+                    },
+                    keyboardController = keyboardController,
+                    loginErrorsUiState = loginErrorsUiState,
+                    clearPasswordLogin = { authViewModel.clearPasswordLogin() }
+                )
+
+                RecoverKey(navigateToForgotePassword = { navigateToForgotePassword() })
+
+                ButtonLoginNextEnable(
+                    buttonLoginNextEnable = buttonLoginNextEnable,
+                    buttonClickNavigate = { buttonClickNavigate = it },
+                    buttonLoginNext = {
+                        coroutineScope.launch {
+                            authViewModel.loginWithEmailAndPassword(emailLogin.value, passwordLogin)
+                        }
                     }
-                }
-            )
+                )
 
-            GoToRegisterAccount(navigateToRegister = { navigateToRegister() })
+                GoToRegisterAccount(navigateToRegister = { navigateToRegister() })
 
-            SignWithGoogle(
-                buttonClickNavigate = { buttonClickNavigate = it },
-                showDialogSignIn = {
-                    signInWithGoogleLauncher(authViewModel.googleSignInClient, googleSignInLauncher)
-                }
-            )
+                SignWithGoogle(
+                    buttonClickNavigate = { buttonClickNavigate = it },
+                    showDialogSignIn = {
+                        signInWithGoogleLauncher(authViewModel.googleSignInClient, googleSignInLauncher)
+                    }
+                )
 
+            }
         }
     }
 }
@@ -255,7 +277,9 @@ fun ImageLogin() {
     Image(
         painter = painterResource(id = R.drawable.titlecongreso),
         contentDescription = null,
-        modifier = Modifier.fillMaxWidth().height(210.dp)
+        modifier = Modifier
+            .fillMaxWidth(),
+        contentScale = ContentScale.FillWidth
     )
 }
 
