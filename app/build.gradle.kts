@@ -36,8 +36,8 @@ android {
         applicationId = "com.maggiver.conquistadorespentecostales"
         minSdk = 23
         targetSdk = 34
-        versionCode = 5
-        versionName = "1.0.4"
+        versionCode = 9
+        versionName = "1.0.8"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -59,6 +59,9 @@ android {
             resValue("string", "nameApp", "Congreso DTO26")
             buildConfigField("String", "API_CONGRESO_APP_PROD", "\"${rootProject.extra["API_URL_BASE_PROD"]}\"")
             signingConfig = signingConfigs.getByName("release")
+
+            //android.defaultConfig.ndk.debugSymbolLevel = "FULL"
+            ndk.debugSymbolLevel = "FULL"
         }
 
         getByName("debug") {
@@ -92,6 +95,7 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+    ndkVersion = "27.0.11902837 rc2"
 }
 
 dependencies {
