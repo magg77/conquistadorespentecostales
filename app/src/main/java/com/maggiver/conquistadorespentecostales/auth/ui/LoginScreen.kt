@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -96,7 +95,6 @@ import com.maggiver.conquistadorespentecostales.appCore.valueObject.Constants
 import com.maggiver.conquistadorespentecostales.appCore.valueObject.StateNetwork
 import com.maggiver.conquistadorespentecostales.auth.presentation.AuthViewModel
 import com.maggiver.conquistadorespentecostales.auth.presentation.ListErrorLoginUiState
-import com.maggiver.conquistadorespentecostales.home.ui.HomeScreen
 import kotlinx.coroutines.launch
 
 
@@ -177,6 +175,7 @@ fun LoginScreen(
 
             else -> {
                 //mostrar errores
+                var error = "No fue posible iniciar sesión con Google"
             }
         }
     }

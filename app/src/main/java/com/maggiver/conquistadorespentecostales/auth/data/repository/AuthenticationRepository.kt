@@ -216,8 +216,7 @@ class AuthenticationRepository @Inject constructor(
 
 
                 //consultar si existe el documento en firebase bd
-                var getData =
-                    networkHostFirebaseRemoteBd.getUserFirebaseRemoteBd(authCredential.user!!.uid)
+                var getData = networkHostFirebaseRemoteBd.getUserFirebaseRemoteBd(authCredential.user!!.uid)
                 if (getData != null) {
                     authCredential.user?.let { authCredential ->
                         Constants.USER_LOCAL.apply {
@@ -251,10 +250,7 @@ class AuthenticationRepository @Inject constructor(
                         }
                     }
                 }
-
-                var temp = Constants.USER_LOCAL
                 networkHostFirebaseRemoteBd.createUserFirebaseRemoteBd(Constants.USER_LOCAL)
-
 
                 /*TODO: -SAVE data User in bd Local*/
 
