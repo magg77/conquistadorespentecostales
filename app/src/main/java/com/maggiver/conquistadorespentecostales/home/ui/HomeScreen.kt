@@ -147,7 +147,9 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.height(48.dp))
 
-            var listSortd = listMunicipiosAttendance.sortedByDescending { it.asistenciaMunicipio }
+            var listSortd = listMunicipiosAttendance.sortedByDescending {
+                it.asistenciaMunicipio
+            }
             listSortd.forEachIndexed { index, countAttendance ->
 
                 //Log.i("porcentaje", "municipio = ${countAttendance.municipio} - asistenciaMunicipio = ${countAttendance.asistenciaMunicipio} - asistenciaTotal = ${countAttendance.asistenciaTotal}")
