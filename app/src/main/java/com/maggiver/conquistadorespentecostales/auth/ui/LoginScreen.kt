@@ -2,6 +2,7 @@ package com.maggiver.conquistadorespentecostales.auth.ui
 
 import android.content.Intent
 import android.util.Log
+import android.widget.Toast
 import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.ActivityResult
@@ -740,6 +741,7 @@ fun ObserverResponseStatusLogin(
         is StateNetwork.Error -> {
             val messageError = uiStateResponseLogin.message
             //Toast.makeText(context, messageError, Toast.LENGTH_LONG).show()
+            Log.d("auth", "error: ${uiStateResponseLogin.message}")
 
             showLoadingProgress(false)
 

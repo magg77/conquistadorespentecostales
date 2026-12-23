@@ -91,11 +91,29 @@ object ModuleProvideObject {
         GoogleSignIn.getClient(context, gso)
     }*/
 
-    @Provides
+    /*@Provides
     @Singleton
     fun provideGoogleSignInOptions(@ApplicationContext context: Context): GoogleSignInOptions{
         return GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
             .requestIdToken(context.getString(R.string.default_web_client_id))
+            .requestEmail()
+            .build()
+    }*/
+
+    @Provides
+    @Singleton
+    fun provideGoogleSignInOptions(@ApplicationContext context: Context): GoogleSignInOptions {
+        val webClientId = context.resources.getIdentifier(
+            "default_web_client_id",
+            "string",
+            context.packageName
+        ).let { resId ->
+            if (resId != 0) context.getString(resId)
+            else "https://googleusercontent.com"
+        }
+
+        return GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+            .requestIdToken(webClientId)
             .requestEmail()
             .build()
     }

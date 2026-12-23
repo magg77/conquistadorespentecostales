@@ -86,8 +86,8 @@ class AuthViewModel @Inject constructor(
         return try {
             task.getResult(ApiException::class.java)
         } catch (e: Exception) {
-            //e.message
-            //e.printStackTrace()
+            e.message
+            e.printStackTrace()
             null
         }
     }
@@ -96,7 +96,7 @@ class AuthViewModel @Inject constructor(
     //iniciar session con credencial
     suspend fun signInWithGoogleCredential(credential: AuthCredential) = viewModelScope.launch {
         /*return try {
-            val firebaseUser = auth.signInWithCredential(credential).await()
+            val firebaseUser = auth.signInWithCredential(credential).awa it()
             firebaseUser.user?.let {
                 //_stateNetwork.value = StateNetwork.SUCCESS
             }?: throw Exception("Error al iniciar sesion con google")

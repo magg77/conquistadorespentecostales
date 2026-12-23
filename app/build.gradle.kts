@@ -15,15 +15,15 @@ plugins {
 
 android {
     signingConfigs {
-        getByName("debug") {
+        /*getByName("debug") {
             storeFile = file("C:\\Users\\User\\.android\\debug.keystore")
             storePassword = "android"
             keyAlias = "androiddebugkey"
             keyPassword = "android"
-        }
+        }*/
         create("release") {
             storeFile =
-                file("D:\\Documentos\\Development-android\\myprojects\\apk_signing\\conquistadores_pentecostales\\signing_conquistadores_app.jks")
+                file("D:\\DOCUMENTOS\\android\\myprojects\\apk_signing\\conquistadores_pentecostales\\signing_conquistadores_app.jks")
             storePassword = "conquistadoresP"
             keyAlias = "key0"
             keyPassword = "conquistadoresP"
@@ -36,8 +36,8 @@ android {
         applicationId = "com.maggiver.conquistadorespentecostales"
         minSdk = 23
         targetSdk = 34
-        versionCode = 9
-        versionName = "1.0.8"
+        versionCode = 10
+        versionName = "1.0.9"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -47,6 +47,7 @@ android {
 
     buildTypes {
         getByName("release") {
+            signingConfig = signingConfigs.getByName("release")
             isDebuggable = false
             manifestPlaceholders += mapOf()
             isMinifyEnabled = true

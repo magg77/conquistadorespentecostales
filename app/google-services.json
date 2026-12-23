@@ -2,7 +2,7 @@
   "project_info": {
     "project_number": "129630606513",
     "project_id": "conquistadorespentecosta-2edaf",
-    "storage_bucket": "conquistadorespentecosta-2edaf.appspot.com"
+    "storage_bucket": "conquistadorespentecosta-2edaf.firebasestorage.app"
   },
   "client": [
     {
@@ -22,7 +22,15 @@
           }
         },
         {
-          "client_id": "129630606513-kl0laj1v5nsukau8osukts1iguf9445c.apps.googleusercontent.com",
+          "client_id": "129630606513-l1mn8dtjt6kg75ctgbidr7401skr3gus.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.maggiver.conquistadorespentecostales",
+            "certificate_hash": "b1790bc66b14d756d0398071bd860047d92e9b49"
+          }
+        },
+        {
+          "client_id": "129630606513-9ne4a1e5pqhgu5i60610acnisv2clcpd.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
@@ -35,7 +43,7 @@
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "129630606513-kl0laj1v5nsukau8osukts1iguf9445c.apps.googleusercontent.com",
+              "client_id": "129630606513-9ne4a1e5pqhgu5i60610acnisv2clcpd.apps.googleusercontent.com",
               "client_type": 3
             }
           ]
@@ -51,15 +59,15 @@
       },
       "oauth_client": [
         {
-          "client_id": "129630606513-i5pqtp49qtqjkktod0rqn2lil7jrm2ij.apps.googleusercontent.com",
+          "client_id": "129630606513-34ags1auoqk9cr2gnoc6uancakuco92n.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.maggiver.conquistadorespentecostales.Debug",
-            "certificate_hash": "fc0db665f4f62c46df199a13c814549bff7385ed"
+            "certificate_hash": "a44d5a985e90c459586d7ef3452f33a37424e714"
           }
         },
         {
-          "client_id": "129630606513-kl0laj1v5nsukau8osukts1iguf9445c.apps.googleusercontent.com",
+          "client_id": "129630606513-9ne4a1e5pqhgu5i60610acnisv2clcpd.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
@@ -72,7 +80,7 @@
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "129630606513-kl0laj1v5nsukau8osukts1iguf9445c.apps.googleusercontent.com",
+              "client_id": "129630606513-9ne4a1e5pqhgu5i60610acnisv2clcpd.apps.googleusercontent.com",
               "client_type": 3
             }
           ]
